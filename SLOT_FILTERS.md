@@ -1,33 +1,63 @@
-# 슬롯 필터 사용법
+# Slot filters
 
-기계 아이템 슬롯이 있는 GUI의 자물쇠 버튼으로 필터 편집 모드를 켜고 끈다. 단일 기계는 전압 탭 아래, 그 외 GUI는 왼쪽 바깥쪽에 버튼이 표시된다. 편집을 꺼도 필터는 계속 적용된다. 플레이어 인벤토리와 핫바는 대상이 아니다.
+Use the **Slot Filter** lock button beside a machine's inventory to enter or leave **Filter Configuration**. Filters remain active when you finish editing. They apply to machine slots, including individual bus slots. Your inventory and hotbar stay available for picking up and returning samples.
 
-- 빈손으로 빈 슬롯 클릭: 삽입 차단.
-- 실제 아이템이 있는 슬롯 클릭: 그 아이템 종류로 고정.
-- 커서 아이템 또는 EMI 드래그: 아이템을 소비하지 않고 고스트 필터 지정.
-- Shift + 좌클릭/우클릭: 필터 해제.
-- Ctrl + 좌클릭/우클릭: 비교 설정창. 커서에 새 아이템을 들고 열면 새 고스트를 기준으로 설정한다.
+## Set a filter
 
-비교 설정창의 `아이템 종류 비교`를 끄고 `데이터 비교`를 켜면 종류가 달라도 데이터가 일치하는 아이템을 허용한다. 데이터 식별자는 쉼표로 구분한다. 비우면 전체 데이터 컴포넌트를 비교한다. 예를 들어 `minecraft:damage`는 내구도 데이터를, `minecraft:custom_data#machine.level`은 사용자 데이터의 `machine.level` 경로를 비교한다. 식별자는 모드의 실제 컴포넌트 ID를 사용한다. 두 비교를 동시에 끄는 설정은 저장하지 않는다. 실제 내용물이 새 조건에 맞지 않으면 서버가 설정을 거부한다.
+A yellow outline marks slots you can edit. Pick up a sample from your inventory and click the target slot. The sample stays on your cursor. While editing, Shift-clicking, dragging a stack, or pressing a hotbar key cannot move items into the machine.
 
-초록색 표시와 반투명 아이템은 아이템 필터, 빨간색 표시는 삽입 차단이다. 실제 내용물이 있어도 필터 표시가 남는다. 고스트는 꺼낼 수 있는 아이템이 아니다.
+| Action | Result |
+| --- | --- |
+| Click an empty slot with an empty cursor | Block all insertion into that slot. |
+| Click an occupied slot with an empty cursor | Match the item already in the slot. |
+| Click an unfiltered slot with an item on the cursor | Use that item as the filter sample. |
+| Drag an item from EMI onto a slot | Set the filter without needing the item in your inventory. |
+| Shift + left or right click | Clear the filter. |
+| Ctrl + left or right click | Open comparison settings. A sample on the cursor takes precedence over the stored item and the current filter. |
 
-입력 필터는 삽입만 제한한다. 출력 필터는 레시피 후보 선택과 전체 출력 배치를 제한한다. 확정 출력이 모두 들어갈 수 있어야 시작하며, 출력 순서와 슬롯 순서는 같을 필요가 없다. 처리 중 필터가 결과를 막으면 작업·진행도·소비 완료 상태를 유지하고 전력을 더 쓰지 않는다. 필터를 복구하면 이어서 처리한다. Kmutliblock 버스의 필터는 컨트롤러가 아닌 각 버스의 실제 슬롯 번호로 저장한다. 페이지를 바꿔도 독립적으로 유지된다.
+After you leave edit mode, a **green outline** indicates a matching rule and a **red outline** indicates a blocked slot. An empty slot with a matching rule displays a translucent preview. The preview is only a reference and cannot be extracted. If you insert an item that fails the rule, you keep the full stack.
 
-## 확률 출력 JSON
+## Match item data
 
-일반 기계 `orionstech:machine` 레시피와 `data/<namespace>/kmutliblock/recipes/`의 멀티블록 레시피에 다음 선택 항목을 추가할 수 있다. 기존 `item_outputs`는 확정 출력으로 유지된다.
+**Match Item** checks the item ID. **Match Components** checks the item's data. Enable both to require the same item and data, or enable only **Match Components** to allow different items with matching data. At least one option must stay enabled.
+
+Enter component IDs separated by commas. Leave the field empty to compare all components.
+
+| Entry | What it checks |
+| --- | --- |
+| `minecraft:damage` | The amount of durability damage |
+| `minecraft:custom_data#machine.level` | The nested `machine.level` value in custom data |
+
+The server rejects a rule that conflicts with the current contents of a slot.
+
+## Inputs and outputs
+
+Input filters restrict insertion. You can still remove stored items.
+
+Output filters affect recipe selection and output placement. A machine needs room for every guaranteed result before it starts. Results can go into any compatible slot, regardless of recipe order.
+
+If a filter blocks the results of a running job, the machine pauses without drawing more power. It keeps its progress and remembers which inputs it has already consumed. Restore a compatible output arrangement to resume.
+
+An item bus stores filters by its actual inventory slot number. Each page retains its own rules.
+
+## Chance outputs
+
+Add the optional `chance_item_outputs` field to an `orionstech:machine` recipe or a multiblock recipe under `data/<namespace>/kmutliblock/recipes/`. Keep guaranteed outputs in `item_outputs`. This example gives a 10% chance of one extra diamond.
 
 ```json
-"chance_item_outputs": [
-  { "item": "minecraft:diamond", "count": 1, "chance": 0.1 }
-]
+{
+  "chance_item_outputs": [
+    { "item": "minecraft:diamond", "count": 1, "chance": 0.1 }
+  ]
+}
 ```
 
-`chance`는 0~1이다. 이 목록은 시작 조건·진행 중 공간 검사에서 제외한다. 완료 시 확정 출력을 먼저 배치하고 항목마다 한 번 판정한다. 당첨되었으나 넣을 공간이 없으면 그 확률 출력만 생략하며 재추첨하지 않는다. 작업을 시작할 때 확률 출력 명세도 저장하므로 처리 도중 재접속·데이터 리로드가 발생해도 진행 중 배치가 다른 확률 명세로 바뀌지 않는다. 일반 기계의 EMI 결과에는 확률도 표시된다.
+Each probability ranges from 0 to 1. The machine reserves space for guaranteed outputs and places them first. It then rolls once per optional entry. If a successful roll has no compatible space, the machine skips that extra result without rerolling.
 
-## 코드와 검증
+The machine saves the chance table when the batch starts. Reconnecting or reloading data keeps the current batch's probabilities intact. EMI displays the chances for single-block machines.
 
-활성 위치는 `neoforge-1.21.1/src/main/java/dev/oriontech/neoforge/filter/`이며, GUI는 `client/SlotFilterClient`, Kmutliblock 연결은 `mixin/SlotFilterBusMixin` 및 `SlotFilterControllerMixin`을 사용한다. 기존 외부 JAR는 수정하지 않았다. 필터는 BlockEntity의 NeoForge 영속 데이터에 `orionstech_slot_filters`로 저장한다. 필터 데이터가 없는 기존 월드는 제한 없음으로 시작한다.
+## Implementation and testing
 
-자동 검증은 `.setup/CheckSlotFilters.init.gradle`의 `checkSlotFilters` 작업이다. 비교·NBT 왕복·확률 JSON과 출력 배치를 검사하며, 출력 배치는 독립적인 전수 탐색과 무작위 3,000개 사례를 비교한다. 실제 GUI 클릭·멀티플레이·청크 이동·멀티블록 처리 전체의 게임 내 검증을 대체하지 않는다.
+[Filter rules and output placement](neoforge-1.21.1/src/main/java/dev/oriontech/neoforge/filter/) use the block entity's persistent data key `orionstech_slot_filters`. Existing worlds without this key start with unrestricted slots. [SlotFilterClient](neoforge-1.21.1/src/main/java/dev/oriontech/neoforge/client/SlotFilterClient.java) handles editing. The [slot and controller mixins](neoforge-1.21.1/src/main/java/dev/oriontech/neoforge/mixin/) enforce the rules during transfers and processing.
+
+The local `checkSlotFilters` test suite checks component matching, NBT round trips, chance-output JSON, and output placement. It compares 3,000 randomized layouts against an exhaustive search. The local test harness is outside this repository. In-game checks also cover the assembler and both standard and super input buses. Multiplayer, chunk transitions, and full multiblock workflows need separate testing.

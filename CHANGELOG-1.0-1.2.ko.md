@@ -1,6 +1,6 @@
 # Orion's Tech 1.2 업데이트 로그
 
-Minecraft 1.21.1 · NeoForge | 첨부된 1.0 배포본 대비 | 2026-12-13
+Minecraft 1.21.1 · NeoForge | 첨부된 1.0 배포본 대비 | 2026-12-13 | [English](CHANGELOG-1.0-1.2.md)
 
 이번 버전에서는 **서브스테이션과 레이저로 공장 전력을 관리하고, AE2 처리 패턴으로 기계가 실행할 레시피를 지정할 수 있습니다.** 석탄 타르에서 포토레지스트를 만드는 반도체 공정과 일메나이트에서 티타늄을 얻는 생산 라인도 추가했습니다.
 
@@ -10,7 +10,7 @@ Minecraft 1.21.1 · NeoForge | 첨부된 1.0 배포본 대비 | 2026-12-13
 
 - **모드 통합** — 1.0에 내장했던 Kmutliblock 1.0과 Spaced Core 0.1.0을 Orion's Tech에 통합했습니다. 모드 목록과 크리에이티브 탭이 하나로 합쳐졌습니다. 별도의 두 모드 JAR은 필요 없습니다. 필수 외부 모드는 Grid Engineering 1.4.3 이상과 Fusion 1.3.9 이상입니다.
 - **자동 이전** — 기존 `kmutliblock:` 해치·버스·코일·컨트롤러와 해당 아이템을 불러올 때 `orionstech:` ID로 연결합니다. 해치와 버스의 SHV는 EV, CHV는 IV, PLV는 LuV로 바뀝니다. 이미 블록이 공기로 저장된 경우에는 데이터가 남아 있는 백업이 필요합니다.
-- **월드 복사본 변환** — 달·화성 차원 폴더나 데이터팩의 기존 ID까지 이전하려면 게임과 서버를 종료한 뒤 [월드 이전 안내](README.md#기존-월드-이전)에 따라 [복사본 변환 도구](tools/world-migration/MigrateIntegratedWorld.py)를 사용하세요. 외부 스크립트는 `--scripts`로 별도 변환할 수 있습니다. 실행 중 조합하는 ID는 직접 확인해 주세요.
+- **월드 복사본 변환** — 달·화성 차원 폴더나 데이터팩의 기존 ID까지 이전하려면 게임과 서버를 종료한 뒤 [월드 이전 안내](README.md#migrate-an-existing-world)에 따라 [복사본 변환 도구](tools/world-migration/MigrateIntegratedWorld.py)를 사용하세요. 외부 스크립트는 `--scripts`로 별도 변환할 수 있습니다. 실행 중 조합하는 ID는 직접 확인해 주세요.
 
 ### 기존 생산 라인에서 바꿔야 할 부분
 
