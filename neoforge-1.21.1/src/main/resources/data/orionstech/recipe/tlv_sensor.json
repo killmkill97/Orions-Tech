@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P S",
+    "PR ",
+    "CPP"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:worldium_plate"
+    },
+    "R": {
+      "item": "orionstech:oganesson_rod"
+    },
+    "S": {
+      "item": "orionstech:reality_anomaly"
+    },
+    "C": {
+      "tag": "c:circuits/tlv"
+    }
+  },
+  "result": {
+    "id": "orionstech:tlv_sensor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:oganesson_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:reality_anomaly"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:tlv_sensor"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:worldium_plate"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:platinum_plate"
+    },
+    "C": {
+      "item": "orionstech:platinum_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:platinum_plate"
+    },
+    "G": {
+      "item": "orionstech:platinum_plate"
+    },
+    "E": {
+      "item": "orionstech:platinum_ring"
+    },
+    "D": {
+      "item": "orionstech:platinum_rod"
+    },
+    "F": {
+      "item": "orionstech:platinum_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:platinum_rotor"
+  }
+}

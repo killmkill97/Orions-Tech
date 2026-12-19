@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "B": {
+      "tag": "c:circuits/luv"
+    },
+    "C": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:coated_rhodium_platinum_wire_4mm"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "item": "orionstech:coated_rhodium_platinum_wire_4mm"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "H": {
+      "tag": "c:circuits/luv"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_electrolyzer",
+    "count": 1
+  }
+}

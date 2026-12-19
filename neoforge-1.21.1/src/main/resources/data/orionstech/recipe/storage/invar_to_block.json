@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "orionstech:metal_storage",
+  "result": {
+    "id": "orionstech:invar_block",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    },
+    {
+      "tag": "c:ingots/invar"
+    }
+  ],
+  "category": "building"
+}

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "segment=none,camo=false": {
+      "model": "spaced_core:block/rocket_fuel_tank_none"
+    },
+    "segment=top,camo=false": {
+      "model": "spaced_core:block/rocket_fuel_tank_top"
+    },
+    "segment=bottom,camo=false": {
+      "model": "spaced_core:block/rocket_fuel_tank_bottom"
+    },
+    "segment=all,camo=false": {
+      "model": "spaced_core:block/rocket_fuel_tank_all"
+    },
+    "segment=none,camo=true": {
+      "model": "spaced_core:block/rocket_fuel_tank_camo"
+    },
+    "segment=top,camo=true": {
+      "model": "spaced_core:block/rocket_fuel_tank_camo"
+    },
+    "segment=bottom,camo=true": {
+      "model": "spaced_core:block/rocket_fuel_tank_camo"
+    },
+    "segment=all,camo=true": {
+      "model": "spaced_core:block/rocket_fuel_tank_camo"
+    }
+  }
+}

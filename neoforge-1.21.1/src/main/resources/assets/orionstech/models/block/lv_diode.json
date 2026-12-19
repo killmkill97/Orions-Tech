@@ -1,0 +1,8 @@
+{
+  "parent": "orionstech:block/transformer_item",
+  "textures": {
+    "casing": "orionstech:block/lv_casing",
+    "particle": "orionstech:block/lv_casing",
+    "mark": "orionstech:block/diode"
+  }
+}

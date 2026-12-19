@@ -1,0 +1,5 @@
+{"parent":"minecraft:block/cube_bottom_top","textures":{
+  "top":"spaced_core:block/cleanroom_controller",
+  "bottom":"spaced_core:block/cleanroom_controller",
+  "side":"spaced_core:block/cleanroom_concrete"
+}}

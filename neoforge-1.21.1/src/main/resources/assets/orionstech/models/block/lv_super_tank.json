@@ -1,0 +1,8 @@
+{
+  "parent": "orionstech:block/super_storage_frame",
+  "textures": {
+    "base": "orionstech:block/lv_super_storage",
+    "overlay": "orionstech:block/machine_front/super_tank",
+    "particle": "orionstech:block/lv_super_storage"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:capacitor",
+    "orionstech:smd_capacitor"
+  ]
+}

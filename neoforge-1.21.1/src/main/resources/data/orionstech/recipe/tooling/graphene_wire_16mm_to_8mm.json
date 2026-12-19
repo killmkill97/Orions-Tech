@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:graphene_wire_16mm"
+    }
+  ],
+  "result": {
+    "id": "orionstech:graphene_wire_8mm",
+    "count": 2
+  }
+}

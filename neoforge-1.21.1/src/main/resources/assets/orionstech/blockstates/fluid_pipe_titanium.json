@@ -1,0 +1,11 @@
+{
+  "multipart": [
+    { "apply": { "model": "spaced_core:block/fluid_pipe_center" } },
+    { "when": { "down": "true" }, "apply": { "model": "spaced_core:block/fluid_pipe_down" } },
+    { "when": { "up": "true" }, "apply": { "model": "spaced_core:block/fluid_pipe_up" } },
+    { "when": { "north": "true" }, "apply": { "model": "spaced_core:block/fluid_pipe_north" } },
+    { "when": { "south": "true" }, "apply": { "model": "spaced_core:block/fluid_pipe_south" } },
+    { "when": { "west": "true" }, "apply": { "model": "spaced_core:block/fluid_pipe_west" } },
+    { "when": { "east": "true" }, "apply": { "model": "spaced_core:block/fluid_pipe_east" } }
+  ]
+}

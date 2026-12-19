@@ -1,0 +1,21 @@
+{
+  "key": {
+    "E": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "H": {
+      "item": "orionstech:rhodium_platinum_plate"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    " E ",
+    " H "
+  ],
+  "result": {
+    "count": 2,
+    "id": "orionstech:rhodium_platinum_foil"
+  }
+}

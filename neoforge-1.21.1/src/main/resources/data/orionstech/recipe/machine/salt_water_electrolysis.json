@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "electrolyzer",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:salt_water",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:salt_dust",
+      "count": 4
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 100
+}

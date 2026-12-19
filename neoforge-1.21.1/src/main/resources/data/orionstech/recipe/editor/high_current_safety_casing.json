@@ -1,0 +1,32 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 192,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_current_safety_casing",
+      "count": 4
+    },
+    {
+      "item": "orionstech:laser_core",
+      "count": 1
+    },
+    {
+      "item": "orionstech:kanthal_wire_4mm",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:active_transform_management_unit",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polyethylene",
+      "amount": 1152
+    }
+  ]
+}

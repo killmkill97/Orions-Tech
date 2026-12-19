@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:iron_hammer",
+    "orionstech:steel_hammer",
+    "orionstech:aluminum_hammer",
+    "orionstech:stainless_steel_hammer",
+    "orionstech:titanium_hammer",
+    "orionstech:tungsten_steel_hammer"
+  ]
+}

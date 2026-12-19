@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:lead_tin_bismuth_alloy_wire",
+    "orionstech:lead_tin_bismuth_alloy_wire_2mm",
+    "orionstech:lead_tin_bismuth_alloy_wire_4mm",
+    "orionstech:lead_tin_bismuth_alloy_wire_8mm",
+    "orionstech:lead_tin_bismuth_alloy_wire_16mm"
+  ]
+}

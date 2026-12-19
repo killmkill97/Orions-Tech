@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:lv_overcurrent_fuse",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:copper_wire"
+    },
+    "B": {
+      "item": "orionstech:fuse"
+    },
+    "C": {
+      "item": "gridengineering:copper_wire"
+    },
+    "D": {
+      "tag": "c:circuits/lv"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/lv"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "item": "orionstech:lv_emitter"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire"
+    }
+  }
+}

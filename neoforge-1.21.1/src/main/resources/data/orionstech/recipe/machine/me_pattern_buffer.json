@@ -1,0 +1,36 @@
+{
+  "type": "orionstech:machine",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_casing",
+      "count": 1
+    },
+    {
+      "item": "ae2:pattern_provider",
+      "count": 4
+    },
+    {
+      "item": "ae2:engineering_processor",
+      "count": 16
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:me_pattern_buffer",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 200
+}

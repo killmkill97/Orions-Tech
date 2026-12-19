@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:mv_rock_generator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "B": {
+      "item": "orionstech:mv_piston"
+    },
+    "C": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "D": {
+      "tag": "c:circuits/mv"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/mv"
+    },
+    "G": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "H": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "item": "orionstech:cupronickel_wire"
+    }
+  }
+}

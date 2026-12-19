@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/black_concrete",
+    "inside": "minecraft:block/black_concrete"
+  },
+  "elements": [
+    {
+      "from": [3, 3, 3],
+      "to": [13, 13, 13],
+      "faces": {
+        "down": { "texture": "#inside" },
+        "north": { "texture": "#inside" },
+        "south": { "texture": "#inside" },
+        "west": { "texture": "#inside" },
+        "east": { "texture": "#inside" }
+      }
+    }
+  ]
+}

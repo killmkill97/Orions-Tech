@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:cupronickel_wire",
+    "orionstech:coated_cupronickel_wire",
+    "orionstech:cupronickel_wire_2mm",
+    "orionstech:coated_cupronickel_wire_2mm",
+    "orionstech:cupronickel_wire_4mm",
+    "orionstech:coated_cupronickel_wire_4mm",
+    "orionstech:cupronickel_wire_8mm",
+    "orionstech:coated_cupronickel_wire_8mm",
+    "orionstech:cupronickel_wire_16mm",
+    "orionstech:coated_cupronickel_wire_16mm"
+  ]
+}

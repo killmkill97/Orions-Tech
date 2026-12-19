@@ -1,0 +1,38 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "preferred": true,
+  "item_inputs": [
+    {
+      "item": "orionstech:advanced1",
+      "count": 2
+    },
+    {
+      "item": "orionstech:wooden_circuit_board"
+    },
+    {
+      "tag": "c:components/resistors"
+    },
+    {
+      "tag": "c:components/diodes"
+    },
+    {
+      "item": "orionstech:ram_chip",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_solder_alloy",
+      "amount": 18
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:advanced2",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 160
+}

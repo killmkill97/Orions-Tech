@@ -1,0 +1,224 @@
+{
+  "display_name": "S7 Entities",
+  "machine_nbt": "orionstech:s7_entities",
+  "casing": "orionstech:basement_universe_expandable_ontologically_oriented_casing",
+  "controller_offset": [
+    4,
+    1,
+    0
+  ],
+  "layers": [
+    [
+      "AAAAAAAAA",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "AAAAAAAAA"
+    ],
+    [
+      "ABBB#BBBA",
+      "BCGGGGGCB",
+      "BGEGEGEGB",
+      "BGGEEEGGB",
+      "BGEEEEEGB",
+      "BGGEEEGGB",
+      "BGEGEGEGB",
+      "BCGGGGGCB",
+      "ABBBBBBBA"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " AD F DA ",
+      "   FFF   ",
+      "  FFDFF  ",
+      "   FFF   ",
+      " AD F DA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " AD F DA ",
+      "         ",
+      "  F D F  ",
+      "         ",
+      " AD F DA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " AD F DA ",
+      "         ",
+      "  F D F  ",
+      "         ",
+      " AD F DA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " ADEEEDA ",
+      "  E   E  ",
+      "  E   E  ",
+      "  E   E  ",
+      " ADEEEDA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " ADE EDA ",
+      "  E   E  ",
+      "    I    ",
+      "  E   E  ",
+      " ADE EDA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " ADEEEDA ",
+      "  E   E  ",
+      "  E   E  ",
+      "  E   E  ",
+      " ADEEEDA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " AD F DA ",
+      "         ",
+      "  F D F  ",
+      "         ",
+      " AD F DA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " AD F DA ",
+      "         ",
+      "  F D F  ",
+      "         ",
+      " AD F DA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "A       A",
+      " CA   AC ",
+      " AD F DA ",
+      "   FFF   ",
+      "  FFDFF  ",
+      "   FFF   ",
+      " AD F DA ",
+      " CA   AC ",
+      "A       A"
+    ],
+    [
+      "ABBBBBBBA",
+      "BCGGGGGCB",
+      "BGHGHGHGB",
+      "BGGHHHGGB",
+      "BGHHHHHGB",
+      "BGGHHHGGB",
+      "BGHGHGHGB",
+      "BCGGGGGCB",
+      "ABBBBBBBA"
+    ],
+    [
+      "AAAAAAAAA",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "A       A",
+      "AAAAAAAAA"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:magmatter_frame"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:basement_universe_expandable_ontologically_oriented_casing"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:ontological_expander"
+      ]
+    },
+    "D": {
+      "blocks": [
+        "orionstech:basement_universe_generator"
+      ]
+    },
+    "E": {
+      "blocks": [
+        "orionstech:field_stabilizer"
+      ]
+    },
+    "F": {
+      "blocks": [
+        "orionstech:basement_universal_near_absolute_zero_hyperoptical_cooling_unit"
+      ]
+    },
+    "G": {
+      "blocks": [
+        "orionstech:basement_universe_expandable_ontologically_oriented_casing"
+      ]
+    },
+    "H": {
+      "blocks": [
+        "orionstech:ontological_sustainer"
+      ]
+    },
+    "I": {
+      "blocks": [
+        "orionstech:matryoshka_void_bubble_s7_intelligence_core"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "B"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output"
+    ],
+    "key_allowed": {
+      "B": [
+        "item_input",
+        "item_output"
+      ]
+    },
+    "minimum": {
+      "item_input": 1,
+      "item_output": 1
+    }
+  }
+}

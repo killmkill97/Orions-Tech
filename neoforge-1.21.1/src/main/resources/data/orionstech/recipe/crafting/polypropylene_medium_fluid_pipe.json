@@ -1,0 +1,30 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:polypropylene_medium_fluid_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "B": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "A": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:polypropylene_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "   "
+  ]
+}

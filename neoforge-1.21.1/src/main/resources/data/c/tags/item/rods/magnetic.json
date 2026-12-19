@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#c:rods/magnetic/samarium",
+    "#c:rods/magnetic/iron",
+    "#c:rods/magnetic/steel"
+  ],
+  "replace": false
+}

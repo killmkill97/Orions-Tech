@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "particle": "orionstech:block/lv_casing",
+    "casing": "orionstech:block/lv_casing",
+    "output": "orionstech:block/machine_front/machine_hull2_16a",
+    "input": "orionstech:block/machine_front/machine_hull_16a"
+  },
+  "parent": "orionstech:block/transformer_item"
+}

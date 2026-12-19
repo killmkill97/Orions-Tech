@@ -1,0 +1,39 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:steel_large_fluid_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "orionstech:steel_plate"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:steel_plate"
+    },
+    "B": {
+      "item": "orionstech:steel_plate"
+    },
+    "G": {
+      "item": "orionstech:steel_plate"
+    },
+    "A": {
+      "item": "orionstech:steel_plate"
+    },
+    "H": {
+      "item": "orionstech:steel_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ]
+}

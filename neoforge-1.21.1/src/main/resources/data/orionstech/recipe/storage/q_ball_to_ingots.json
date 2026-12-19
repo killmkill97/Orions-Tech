@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:q_ball_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:q_ball_block"
+    }
+  ],
+  "category": "misc"
+}

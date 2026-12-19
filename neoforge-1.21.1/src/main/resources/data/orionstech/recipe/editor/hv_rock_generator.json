@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:hv_rock_generator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "B": {
+      "item": "orionstech:hv_piston"
+    },
+    "C": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "D": {
+      "tag": "c:circuits/hv"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/hv"
+    },
+    "G": {
+      "item": "gridengineering:electrum_wire"
+    },
+    "H": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "item": "gridengineering:electrum_wire"
+    }
+  }
+}

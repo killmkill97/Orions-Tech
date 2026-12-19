@@ -1,0 +1,25 @@
+{
+  "ingredients": [
+    {
+      "tag": "c:rods/steel"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "category": "misc",
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:steel_magnetic_rod",
+    "count": 1
+  }
+}

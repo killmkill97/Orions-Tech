@@ -1,0 +1,10 @@
+{
+  "values": [
+    "orionstech:advanced1",
+    {
+      "id": "orionstech:basic_processor",
+      "required": false
+    }
+  ],
+  "replace": false
+}

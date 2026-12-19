@@ -1,0 +1,7 @@
+{
+  "ore": "iron",
+  "chance": 0.4,
+  "item": "orionstech:crushed_raw_manganese",
+  "count": 1,
+  "type": "orionstech:ore_washing_byproduct"
+}

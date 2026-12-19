@@ -1,0 +1,28 @@
+{
+  "feature": "orionstech:ore_neodymium_large",
+  "placement": [
+    {
+      "chance": 12,
+      "type": "minecraft:rarity_filter"
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "height": {
+        "type": "minecraft:trapezoid",
+        "min_inclusive": {
+          "above_bottom": -80
+        },
+        "max_inclusive": {
+          "above_bottom": 80
+        },
+        "plateau": 0
+      },
+      "type": "minecraft:height_range"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

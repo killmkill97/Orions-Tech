@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  C",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "C": { "item": "orionstech:mv_emitter" },
+    "D": { "item": "orionstech:aluminum_plate" },
+    "E": { "item": "minecraft:glass_pane" },
+    "F": { "item": "orionstech:aluminum_plate" },
+    "G": { "item": "orionstech:aluminum_plate" },
+    "H": { "tag": "c:circuits/mv" },
+    "I": { "item": "orionstech:aluminum_plate" }
+  },
+  "result": {
+    "id": "orionstech:vein_finder",
+    "count": 1
+  }
+}

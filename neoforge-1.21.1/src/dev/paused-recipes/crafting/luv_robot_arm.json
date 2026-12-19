@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    " EF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "B": {
+      "item": "orionstech:osmiridium_rod"
+    },
+    "C": {
+      "item": "orionstech:osmiridium_rod"
+    },
+    "E": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "F": {
+      "item": "orionstech:luv_piston"
+    },
+    "G": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "H": {
+      "tag": "c:circuits/luv"
+    },
+    "I": {
+      "item": "orionstech:luv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_robot_arm",
+    "count": 1
+  }
+}

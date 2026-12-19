@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:coated_aluminum_wire_2mm",
+      "count": 2
+    },
+    {
+      "item": "orionstech:kanthal_wire_2mm",
+      "count": 4
+    },
+    {
+      "item": "orionstech:titanium_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:neodymium_magnetic_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:ev_motor",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 200
+}

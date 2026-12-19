@@ -1,0 +1,44 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 512,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:hv_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:laser_safety_casing",
+      "count": 4
+    },
+    {
+      "item": "orionstech:hv_emitter",
+      "count": 1
+    },
+    {
+      "item": "orionstech:coated_kanthal_wire_2mm",
+      "count": 4
+    },
+    {
+      "tag": "c:circuits/hv",
+      "count": 2
+    },
+    {
+      "item": "orionstech:glass_lens",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:precision_laser_engraver_controller",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polyethylene",
+      "amount": 1000
+    }
+  ]
+}

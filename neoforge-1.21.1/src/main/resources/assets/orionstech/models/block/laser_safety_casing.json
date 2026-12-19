@@ -1,0 +1,58 @@
+{
+  "elements": [
+    {
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "west": {
+          "texture": "#all",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#all",
+          "cullface": "south",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#all",
+          "cullface": "north",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#all",
+          "cullface": "down",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#all",
+          "cullface": "up",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#all",
+          "cullface": "east",
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "textures": {
+    "particle": "orionstech:block/machine_front/laser_safety_casing",
+    "all": "orionstech:block/machine_front/laser_safety_casing"
+  },
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "type": "fusion:connecting"
+}

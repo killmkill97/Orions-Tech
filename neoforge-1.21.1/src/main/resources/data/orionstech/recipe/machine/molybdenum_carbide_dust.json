@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:molybdenum_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:molybdenum_carbide_dust",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 64,
+  "duration_ticks": 120
+}

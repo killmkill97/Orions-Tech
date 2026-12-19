@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "gridengineering:item/wire_cutter_iron",
+    "layer1": "orionstech:item/wire_cutter_tint"
+  }
+}

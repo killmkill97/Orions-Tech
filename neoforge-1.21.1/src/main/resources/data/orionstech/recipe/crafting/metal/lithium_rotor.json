@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:lithium_plate"
+    },
+    "C": {
+      "item": "orionstech:lithium_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:lithium_plate"
+    },
+    "G": {
+      "item": "orionstech:lithium_plate"
+    },
+    "E": {
+      "item": "orionstech:lithium_ring"
+    },
+    "D": {
+      "item": "orionstech:lithium_rod"
+    },
+    "F": {
+      "item": "orionstech:lithium_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:lithium_rotor"
+  }
+}

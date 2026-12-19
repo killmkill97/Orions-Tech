@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "BHM",
+    "RCR"
+  ],
+  "key": {
+    "R": {
+      "item": "orionstech:luv_robot_arm"
+    },
+    "C": {
+      "tag": "c:circuits/luv"
+    },
+    "M": {
+      "item": "orionstech:luv_motor"
+    },
+    "H": {
+      "item": "orionstech:luv_hull"
+    },
+    "B": {
+      "item": "orionstech:luv_conveyor"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_disassembler",
+    "count": 1
+  }
+}

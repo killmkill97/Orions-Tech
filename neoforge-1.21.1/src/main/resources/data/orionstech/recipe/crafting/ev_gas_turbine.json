@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "cdc",
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:ev_motor"
+    },
+    "b": {
+      "item": "orionstech:ev_pump"
+    },
+    "c": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "d": {
+      "item": "orionstech:ev_hull"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_gas_turbine",
+    "count": 1
+  }
+}

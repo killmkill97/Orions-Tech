@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/luv"
+    },
+    "B": {
+      "item": "minecraft:nether_star"
+    },
+    "C": {
+      "tag": "c:circuits/luv"
+    },
+    "D": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "E": {
+      "item": "orionstech:coated_rhodium_platinum_wire_4mm"
+    },
+    "F": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "G": {
+      "item": "orionstech:osmiridium_rod"
+    },
+    "I": {
+      "item": "orionstech:osmiridium_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_emitter",
+    "count": 1
+  }
+}

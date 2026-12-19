@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:nichrome_wire",
+    "orionstech:coated_nichrome_wire",
+    "orionstech:nichrome_wire_2mm",
+    "orionstech:coated_nichrome_wire_2mm",
+    "orionstech:nichrome_wire_4mm",
+    "orionstech:coated_nichrome_wire_4mm",
+    "orionstech:nichrome_wire_8mm",
+    "orionstech:coated_nichrome_wire_8mm",
+    "orionstech:nichrome_wire_16mm",
+    "orionstech:coated_nichrome_wire_16mm"
+  ]
+}

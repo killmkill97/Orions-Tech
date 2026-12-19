@@ -1,0 +1,240 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "false",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_face"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_face",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_face",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_face",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_face",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_face",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_active_face"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_active_face",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_active_face",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_active_face",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_active_face",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_active_face",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_face"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_face",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_face",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_face",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_face",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_face",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_active_face"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_active_face",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_active_face",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_active_face",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_active_face",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/grid_controller_input_active_face",
+        "x": 270
+      }
+    }
+  ]
+}

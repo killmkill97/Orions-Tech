@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:silver_ring"
+  },
+  "key": {
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:silver_rod"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " E ",
+    "   "
+  ]
+}

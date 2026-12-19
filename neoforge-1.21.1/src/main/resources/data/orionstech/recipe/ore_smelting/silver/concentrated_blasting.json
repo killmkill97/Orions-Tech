@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:concentrated_silver_ore"
+  },
+  "result": {
+    "count": 8,
+    "id": "orionstech:silver_ingot"
+  },
+  "category": "misc"
+}

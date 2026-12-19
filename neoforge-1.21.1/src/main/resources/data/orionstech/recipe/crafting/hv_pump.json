@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abc",
+    "ded",
+    "cba"
+  ],
+  "key": {
+    "a": {
+      "item": "gridengineering:electrum_wire"
+    },
+    "b": {
+      "tag": "c:plates/any_rubber"
+    },
+    "c": {
+      "item": "orionstech:stainless_steel_medium_fluid_pipe"
+    },
+    "d": {
+      "item": "orionstech:hv_motor"
+    },
+    "e": {
+      "item": "orionstech:stainless_steel_rotor"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_pump",
+    "count": 1
+  }
+}

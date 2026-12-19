@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "orionstech:block/proper_time_acceleration_field_generator"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "loader": "fusion:model",
+    "type": "fusion:connecting",
+    "parent": "minecraft:block/cube_all",
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "all": "spaced_core:block/launch_pad"
+    },
+    "connections": {
+        "type": "fusion:is_same_block"
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:superconcentrated_bismuth_ore"
+  },
+  "result": {
+    "id": "orionstech:bismuth_ingot",
+    "count": 8
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

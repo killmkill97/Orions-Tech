@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:stainless_steel_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:stainless_steel_ring"
+    },
+    "I": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "G": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "A": {
+      "item": "orionstech:stainless_steel_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

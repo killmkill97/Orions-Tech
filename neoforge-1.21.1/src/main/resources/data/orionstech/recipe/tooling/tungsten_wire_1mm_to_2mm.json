@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:tungsten_wire"
+    },
+    {
+      "item": "orionstech:tungsten_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:tungsten_wire_2mm",
+    "count": 1
+  }
+}

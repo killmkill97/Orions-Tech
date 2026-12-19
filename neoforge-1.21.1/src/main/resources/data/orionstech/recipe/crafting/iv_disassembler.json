@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "BHM",
+    "RCR"
+  ],
+  "key": {
+    "R": {
+      "item": "orionstech:iv_robot_arm"
+    },
+    "C": {
+      "tag": "c:circuits/iv"
+    },
+    "M": {
+      "item": "orionstech:iv_motor"
+    },
+    "H": {
+      "item": "orionstech:iv_hull"
+    },
+    "B": {
+      "item": "orionstech:iv_conveyor"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_disassembler",
+    "count": 1
+  }
+}

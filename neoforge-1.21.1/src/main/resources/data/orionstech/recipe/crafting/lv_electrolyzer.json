@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:copper_wire"
+    },
+    "B": {
+      "item": "orionstech:advanced1"
+    },
+    "C": {
+      "item": "gridengineering:copper_wire"
+    },
+    "D": {
+      "item": "gridengineering:coated_tin_wire_4mm"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "item": "gridengineering:coated_tin_wire_4mm"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "item": "orionstech:advanced1"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_electrolyzer",
+    "count": 1
+  }
+}

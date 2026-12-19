@@ -1,0 +1,96 @@
+{
+  "display_name": "Drone Port",
+  "machine_nbt": "orionstech:drone_port",
+  "casing": "orionstech:drone_casing",
+  "controller_offset": [
+    4,
+    0,
+    0
+  ],
+  "layers": [
+    [
+      "AAAA#A",
+      "ADDDDA",
+      "ADDDDA",
+      "AAAAAA"
+    ],
+    [
+      "B     ",
+      "     A",
+      "B    A",
+      "AAAAAA"
+    ],
+    [
+      "B     ",
+      "      ",
+      "B     ",
+      "      "
+    ],
+    [
+      "C     ",
+      "      ",
+      "B     ",
+      "      "
+    ],
+    [
+      "      ",
+      "      ",
+      "B     ",
+      "      "
+    ],
+    [
+      "      ",
+      "      ",
+      "C     ",
+      "      "
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:drone_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:titanium_frame"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:drone_beacon"
+      ]
+    },
+    "D": {
+      "blocks": [
+        "orionstech:drone_landing_pad"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "A"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output",
+      "fluid_input",
+      "fluid_output",
+      "energy_input",
+      "configuration"
+    ],
+    "minimum_blocks": {
+      "A": 8
+    },
+    "minimum": {
+      "energy_input": 1,
+      "configuration": 1
+    },
+    "maximum": {
+      "configuration": 1
+    }
+  }
+}

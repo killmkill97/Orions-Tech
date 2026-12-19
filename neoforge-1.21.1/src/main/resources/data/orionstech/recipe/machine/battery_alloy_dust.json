@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:antimony_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:lead_dust",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:battery_alloy_dust",
+      "count": 5
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 200
+}

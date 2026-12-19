@@ -1,0 +1,1313 @@
+{
+  "machine_nbt": "orionstech:distillation_tower",
+  "display_name": "증류탑",
+  "structures": {
+    "height_2": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_3": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_4": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_5": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_6": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_7": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_8": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_9": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_10": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_11": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_12": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_13": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    },
+    "height_14": {
+      "parts": {
+        "maximum": {},
+        "minimum": {
+          "energy_input": 1,
+          "fluid_input": 1
+        },
+        "allowed": [
+          "energy_input",
+          "fluid_input",
+          "fluid_output"
+        ],
+        "key_allowed": {
+          "A": [
+            "fluid_output"
+          ],
+          "C": [
+            "energy_input",
+            "fluid_input"
+          ]
+        },
+        "replaceable_keys": [
+          "A",
+          "C"
+        ]
+      },
+      "keys": {
+        "D": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "#": {
+          "controller": true
+        },
+        "A": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "C": {
+          "blocks": [
+            "orionstech:corrosion_resistant_aluminum_casing"
+          ]
+        },
+        "B": {
+          "blocks": [
+            "orionstech:aluminum_pipe_casing"
+          ]
+        }
+      },
+      "controller_offset": [
+        1,
+        0,
+        0
+      ],
+      "layers": [
+        [
+          "C#C",
+          "CCC",
+          "CCC"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "AAA",
+          "ABA",
+          "AAA"
+        ],
+        [
+          "DDD",
+          "DDD",
+          "DDD"
+        ]
+      ],
+      "casing": "orionstech:corrosion_resistant_aluminum_casing"
+    }
+  },
+  "casing": "orionstech:corrosion_resistant_aluminum_casing",
+  "variables": {
+    "tower_tier": {
+      "type": "int",
+      "default": -1
+    }
+  }
+}

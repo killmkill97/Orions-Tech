@@ -1,0 +1,39 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:cupronickel_large_item_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "orionstech:cupronickel_plate"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:cupronickel_plate"
+    },
+    "B": {
+      "item": "orionstech:cupronickel_plate"
+    },
+    "G": {
+      "item": "orionstech:cupronickel_plate"
+    },
+    "A": {
+      "item": "orionstech:cupronickel_plate"
+    },
+    "H": {
+      "item": "orionstech:cupronickel_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ]
+}

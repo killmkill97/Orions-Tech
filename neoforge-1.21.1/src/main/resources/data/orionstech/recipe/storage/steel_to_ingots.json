@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:steel_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:steel_block"
+    }
+  ],
+  "category": "misc"
+}

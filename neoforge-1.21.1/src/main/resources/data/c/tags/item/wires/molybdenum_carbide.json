@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:molybdenum_carbide_wire",
+    "orionstech:molybdenum_carbide_wire_2mm",
+    "orionstech:molybdenum_carbide_wire_4mm",
+    "orionstech:molybdenum_carbide_wire_8mm",
+    "orionstech:molybdenum_carbide_wire_16mm"
+  ]
+}

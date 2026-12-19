@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:mv_motor"
+    },
+    "B": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "C": {
+      "item": "orionstech:mv_motor"
+    },
+    "D": {
+      "tag": "c:circuits/mv"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/mv"
+    },
+    "G": {
+      "item": "orionstech:mv_motor"
+    },
+    "H": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "I": {
+      "item": "orionstech:mv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_wiremill",
+    "count": 1
+  }
+}

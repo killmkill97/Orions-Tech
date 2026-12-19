@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:iv_overcurrent_fuse",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:graphene_wire"
+    },
+    "B": {
+      "item": "orionstech:fuse"
+    },
+    "C": {
+      "item": "orionstech:graphene_wire"
+    },
+    "D": {
+      "tag": "c:circuits/iv"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/iv"
+    },
+    "G": {
+      "item": "orionstech:graphene_wire"
+    },
+    "H": {
+      "item": "orionstech:iv_emitter"
+    },
+    "I": {
+      "item": "orionstech:graphene_wire"
+    }
+  }
+}

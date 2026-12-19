@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:washed_vanadium_ore"
+  },
+  "result": {
+    "id": "orionstech:vanadium_ingot",
+    "count": 2
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

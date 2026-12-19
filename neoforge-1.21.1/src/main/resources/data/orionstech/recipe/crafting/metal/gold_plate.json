@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:gold_plate"
+  },
+  "key": {
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "minecraft:gold_ingot"
+    },
+    "H": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ]
+}

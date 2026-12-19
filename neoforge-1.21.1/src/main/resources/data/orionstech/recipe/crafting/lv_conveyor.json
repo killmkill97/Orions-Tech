@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/any_rubber"
+    },
+    "B": {
+      "tag": "c:plates/any_rubber"
+    },
+    "C": {
+      "tag": "c:plates/any_rubber"
+    },
+    "D": {
+      "item": "orionstech:lv_motor"
+    },
+    "E": {
+      "item": "gridengineering:copper_wire"
+    },
+    "F": {
+      "item": "orionstech:lv_motor"
+    },
+    "G": {
+      "tag": "c:plates/any_rubber"
+    },
+    "H": {
+      "tag": "c:plates/any_rubber"
+    },
+    "I": {
+      "tag": "c:plates/any_rubber"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_conveyor",
+    "count": 1
+  }
+}

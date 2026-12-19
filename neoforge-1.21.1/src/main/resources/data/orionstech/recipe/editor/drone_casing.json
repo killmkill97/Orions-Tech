@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 1024,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:titanium_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:aluminum_plate",
+      "count": 6
+    },
+    {
+      "item": "orionstech:steel_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:steel_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:drone_casing",
+      "count": 2
+    }
+  ]
+}

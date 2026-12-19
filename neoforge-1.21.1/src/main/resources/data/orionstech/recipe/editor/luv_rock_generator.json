@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:luv_rock_generator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "B": {
+      "item": "orionstech:luv_piston"
+    },
+    "C": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "D": {
+      "tag": "c:circuits/luv"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/luv"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "H": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire"
+    }
+  }
+}

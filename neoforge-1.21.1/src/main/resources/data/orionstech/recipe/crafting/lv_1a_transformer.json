@@ -1,0 +1,24 @@
+{
+  "pattern": [
+    " AA",
+    "BH ",
+    " AA"
+  ],
+  "key": {
+    "H": {
+      "item": "orionstech:lv_hull"
+    },
+    "A": {
+      "item": "gridengineering:coated_tin_wire"
+    },
+    "B": {
+      "item": "gridengineering:coated_copper_wire"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:lv_1a_transformer",
+    "count": 1
+  },
+  "category": "misc"
+}

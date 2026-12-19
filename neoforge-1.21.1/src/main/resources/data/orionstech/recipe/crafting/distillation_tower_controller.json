@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:advanced2"
+    },
+    "B": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "C": {
+      "item": "orionstech:advanced2"
+    },
+    "D": {
+      "item": "orionstech:coated_cupronickel_wire"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "item": "orionstech:coated_cupronickel_wire"
+    },
+    "G": {
+      "item": "orionstech:mv_motor"
+    },
+    "H": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "I": {
+      "item": "orionstech:mv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:distillation_tower_controller",
+    "count": 1
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:polypropylene_large_fluid_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "B": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "G": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "A": {
+      "item": "orionstech:polypropylene_plate"
+    },
+    "H": {
+      "item": "orionstech:polypropylene_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ]
+}

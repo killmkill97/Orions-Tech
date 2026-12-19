@@ -1,0 +1,11 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "orionstech:block/drone_lading_pad"
+  },
+  "connections": {
+    "type": "fusion:is_same_block"
+  }
+}

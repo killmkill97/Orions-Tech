@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "spaced_core:block/rocket_assembler"
+        },
+        "facing=east": {
+            "model": "spaced_core:block/rocket_assembler",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "spaced_core:block/rocket_assembler",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "spaced_core:block/rocket_assembler",
+            "y": 270
+        }
+    }
+}

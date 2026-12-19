@@ -1,0 +1,6 @@
+{
+  "parent": "gridengineering:block/coated_wire_8mm_inventory",
+  "textures": {
+    "wire": "orionstech:block/graphene_wire_screen"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:iv_rock_generator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "B": {
+      "item": "orionstech:iv_piston"
+    },
+    "C": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "D": {
+      "tag": "c:circuits/iv"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/iv"
+    },
+    "G": {
+      "item": "orionstech:graphene_wire"
+    },
+    "H": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "item": "orionstech:graphene_wire"
+    }
+  }
+}

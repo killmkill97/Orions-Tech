@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:mv_super_tank",
+      "count": 1
+    },
+    {
+      "item": "orionstech:fluid_input_hatch_mv",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:super_fluid_input_hatch_mv",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 200
+}

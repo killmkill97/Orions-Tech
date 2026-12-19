@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "   "
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/any_rubber"
+    },
+    "B": {
+      "item": "orionstech:copper_foil"
+    },
+    "C": {
+      "tag": "c:plates/any_rubber"
+    },
+    "D": {
+      "item": "gridengineering:copper_wire"
+    },
+    "E": {
+      "item": "orionstech:lv_casing"
+    },
+    "F": {
+      "item": "gridengineering:copper_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_hull",
+    "count": 1
+  }
+}

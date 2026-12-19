@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:lead_plate"
+  },
+  "key": {
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:lead_ingot"
+    },
+    "H": {
+      "item": "orionstech:lead_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ]
+}

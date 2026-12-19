@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/super_fluid_input_hatch_mv"
+    },
+    "facing=east": {
+      "model": "orionstech:block/super_fluid_input_hatch_mv",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/super_fluid_input_hatch_mv",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/super_fluid_input_hatch_mv",
+      "y": 270
+    },
+    "facing=up": { "model": "orionstech:block/super_fluid_input_hatch_mv", "x": 270 },
+    "facing=down": { "model": "orionstech:block/super_fluid_input_hatch_mv", "x": 90 }
+  }
+}

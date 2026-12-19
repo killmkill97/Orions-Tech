@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 128,
+  "duration_ticks": 60,
+  "item_inputs": [
+    {
+      "item": "orionstech:mv_casing",
+      "count": 1
+    },
+    {
+      "item": "orionstech:rs_latch",
+      "count": 1
+    },
+    {
+      "item": "orionstech:redstone_cable",
+      "count": 4
+    },
+    {
+      "item": "orionstech:xor_gate",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:memory_toggle",
+      "count": 1
+    }
+  ]
+}

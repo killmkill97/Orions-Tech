@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/foil"
+  },
+  "parent": "minecraft:item/generated"
+}

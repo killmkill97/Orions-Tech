@@ -1,0 +1,44 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:nano3",
+      "count": 2
+    },
+    {
+      "item": "orionstech:titanium_frame",
+      "count": 2
+    },
+    {
+      "item": "orionstech:smd_resistor",
+      "count": 16
+    },
+    {
+      "item": "orionstech:asic_chip",
+      "count": 4
+    },
+    {
+      "item": "orionstech:smd_inductor",
+      "count": 8
+    },
+    {
+      "item": "orionstech:smd_transistor",
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:nano4",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_solder_alloy",
+      "amount": 72
+    }
+  ]
+}

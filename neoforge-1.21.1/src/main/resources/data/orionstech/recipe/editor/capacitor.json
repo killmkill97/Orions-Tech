@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 64,
+  "duration_ticks": 320,
+  "item_inputs": [
+    {
+      "item": "orionstech:aluminum_foil",
+      "count": 2
+    },
+    {
+      "item": "orionstech:polyethylene_foil",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:capacitor",
+      "count": 8
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polyethylene",
+      "amount": 144
+    }
+  ]
+}

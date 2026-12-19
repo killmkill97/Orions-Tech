@@ -1,0 +1,24 @@
+{
+  "pattern": [
+    " AA",
+    "BH ",
+    " AA"
+  ],
+  "key": {
+    "H": {
+      "item": "orionstech:ev_hull"
+    },
+    "A": {
+      "item": "orionstech:coated_aluminum_wire_16mm"
+    },
+    "B": {
+      "item": "orionstech:coated_tungsten_wire_16mm"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:ev_16a_transformer",
+    "count": 1
+  },
+  "category": "misc"
+}

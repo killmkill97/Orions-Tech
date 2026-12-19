@@ -1,0 +1,5 @@
+{
+  "fluid": "orionstech:refinery_gas",
+  "loader": "neoforge:fluid_container",
+  "parent": "neoforge:item/bucket"
+}

@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:diode",
+      "count": 8
+    },
+    {
+      "item": "orionstech:hv_hull"
+    },
+    {
+      "tag": "c:circuits/hv",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:electrum_wire_2mm",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:hv_diode",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 200
+}

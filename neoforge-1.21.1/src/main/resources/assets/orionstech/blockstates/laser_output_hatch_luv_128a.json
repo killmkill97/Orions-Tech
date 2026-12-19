@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/laser_output_hatch_luv_128a"
+    },
+    "facing=east": {
+      "model": "orionstech:block/laser_output_hatch_luv_128a",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/laser_output_hatch_luv_128a",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/laser_output_hatch_luv_128a",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "orionstech:block/laser_output_hatch_luv_128a",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "orionstech:block/laser_output_hatch_luv_128a",
+      "x": 90
+    }
+  }
+}

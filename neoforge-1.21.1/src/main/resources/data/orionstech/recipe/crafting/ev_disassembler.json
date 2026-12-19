@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "BHM",
+    "RCR"
+  ],
+  "key": {
+    "R": {
+      "item": "orionstech:ev_robot_arm"
+    },
+    "C": {
+      "tag": "c:circuits/ev"
+    },
+    "M": {
+      "item": "orionstech:ev_motor"
+    },
+    "H": {
+      "item": "orionstech:ev_hull"
+    },
+    "B": {
+      "item": "orionstech:ev_conveyor"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_disassembler",
+    "count": 1
+  }
+}

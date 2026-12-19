@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extruder",
+  "item_inputs": [
+    {
+      "item": "orionstech:polypropylene_bar",
+      "count": 6
+    },
+    {
+      "item": "orionstech:large_pipe_mold",
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:polypropylene_large_fluid_pipe",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 64,
+  "duration_ticks": 160
+}

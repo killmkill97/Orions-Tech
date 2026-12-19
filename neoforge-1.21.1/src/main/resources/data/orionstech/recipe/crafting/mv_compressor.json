@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "B": {
+      "item": "orionstech:mv_piston"
+    },
+    "C": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "D": {
+      "tag": "c:circuits/mv"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/mv"
+    },
+    "G": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "H": {
+      "item": "orionstech:mv_motor"
+    },
+    "I": {
+      "item": "orionstech:aluminum_plate"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_compressor",
+    "count": 1
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "display_name": "Generated Multiblock",
+  "controller_offset": [2, 1, 0],
+  "layers": [
+    [
+      " AAA ",
+      "AAAAA",
+      "AAAAA",
+      "AAAAA",
+      " AAA "
+    ],
+    [
+      " A#A ",
+      "ABBBA",
+      "ABBBA",
+      "ABBBA",
+      " AAA "
+    ],
+    [
+      " AAA ",
+      "ABABA",
+      "ABBBA",
+      "ABABA",
+      " AAA "
+    ],
+    [
+      " ACA ",
+      "ACCCA",
+      "ACCCA",
+      "ACCCA",
+      " ACA "
+    ],
+    [
+      "     ",
+      " ACA ",
+      " ACA ",
+      " ACA ",
+      "     "
+    ]
+  ],
+  "keys": {
+    "#": {
+      "controller": true
+    },
+    "A": {
+      "blocks": [
+        "orionstech:observation_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:celestial_mechanism"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:astronomical_lens"
+      ]
+    },
+    " ": {
+      "wildcard": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": ["A"],
+    "allowed": [],
+    "key_allowed": {"A": ["data_input"]},
+    "key_voltage_ranges": {},
+    "minimum": {}
+  }
+}

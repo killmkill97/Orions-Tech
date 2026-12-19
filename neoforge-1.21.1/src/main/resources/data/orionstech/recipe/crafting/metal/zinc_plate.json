@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:zinc_plate"
+  },
+  "key": {
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:zinc_ingot"
+    },
+    "H": {
+      "item": "orionstech:zinc_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ]
+}

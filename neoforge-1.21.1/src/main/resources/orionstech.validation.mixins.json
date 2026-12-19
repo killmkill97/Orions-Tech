@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.oriontech.neoforge.validationmixin",
+  "plugin": "dev.oriontech.neoforge.validation.ValidationMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ValidationSectionMixin", "ValidationChunkMixin", "LaserChunkStatusMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

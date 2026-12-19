@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:mv_turbo_charger",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:copper_wire_4mm"
+    },
+    "B": {
+      "tag": "c:circuits/mv"
+    },
+    "C": {
+      "item": "gridengineering:copper_wire_4mm"
+    },
+    "D": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire_4mm"
+    },
+    "H": {
+      "tag": "c:circuits/mv"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire_4mm"
+    }
+  }
+}

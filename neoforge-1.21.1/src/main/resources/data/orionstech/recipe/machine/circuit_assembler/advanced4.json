@@ -1,0 +1,39 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:advanced3",
+      "count": 2
+    },
+    {
+      "item": "orionstech:aluminum_frame",
+      "count": 2
+    },
+    {
+      "item": "orionstech:cpu_chip",
+      "count": 4
+    },
+    {
+      "tag": "c:components/capacitors",
+      "count": 2
+    },
+    {
+      "item": "orionstech:aluminum_wire",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:advanced4"
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 160,
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_solder_alloy",
+      "amount": 72
+    }
+  ]
+}

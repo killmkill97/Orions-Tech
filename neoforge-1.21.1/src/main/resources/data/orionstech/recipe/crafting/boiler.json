@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:bronze_plate"
+    },
+    "B": {
+      "item": "orionstech:bronze_plate"
+    },
+    "C": {
+      "item": "orionstech:bronze_plate"
+    },
+    "D": {
+      "item": "orionstech:bronze_plate"
+    },
+    "E": {
+      "item": "minecraft:furnace"
+    },
+    "F": {
+      "item": "orionstech:bronze_plate"
+    },
+    "G": {
+      "item": "minecraft:bricks"
+    },
+    "H": {
+      "item": "minecraft:bricks"
+    },
+    "I": {
+      "item": "minecraft:bricks"
+    }
+  },
+  "result": {
+    "id": "orionstech:boiler",
+    "count": 1
+  }
+}

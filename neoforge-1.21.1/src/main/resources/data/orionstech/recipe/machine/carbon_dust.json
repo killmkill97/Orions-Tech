@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "electrolyzer",
+  "item_inputs": [
+    {
+      "item": "orionstech:coal_dust",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 100
+}

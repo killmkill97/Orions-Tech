@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:laser_safety_casing", "count": 2 },
+    { "item": "minecraft:glass", "count": 8 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:laser_safety_glass", "count": 2 }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 40
+}

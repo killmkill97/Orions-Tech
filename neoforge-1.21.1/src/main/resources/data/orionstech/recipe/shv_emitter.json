@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "R": {
+      "item": "orionstech:platinum_rod"
+    },
+    "S": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "tag": "c:circuits/shv"
+    }
+  },
+  "result": {
+    "id": "orionstech:shv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:platinum_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:shv_emitter"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:stainless_steel_plate"
+    }
+  ]
+}

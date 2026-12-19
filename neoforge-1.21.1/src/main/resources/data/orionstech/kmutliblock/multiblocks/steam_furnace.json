@@ -1,0 +1,115 @@
+{
+  "display_name": "증기 용광로",
+  "machine_nbt": "orionstech:steam_furnace",
+  "casing": "orionstech:refractory_bricks",
+  "controller_offset": [
+    1,
+    1,
+    0
+  ],
+  "layers": [
+    [
+      "AAA",
+      "AAA",
+      "AAA"
+    ],
+    [
+      "A#A",
+      "A A",
+      "AAA"
+    ],
+    [
+      "AAA",
+      "A A",
+      "AAA"
+    ],
+    [
+      "AAA",
+      "A A",
+      "AAA"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:refractory_bricks"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "A"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output",
+      "fluid_input",
+      "fluid_output"
+    ],
+    "key_allowed": {
+      "A": [
+        "item_input",
+        "item_output",
+        "fluid_input",
+        "fluid_output"
+      ]
+    },
+    "key_voltage_ranges": {},
+    "minimum_blocks": {
+      "A": 16
+    },
+    "minimum": {
+      "fluid_input": 1
+    },
+    "maximum": {}
+  },
+  "variables": {
+    "batch_committed": {
+      "type": "boolean",
+      "default": false
+    },
+    "inventory_0": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_1": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_2": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_3": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_4": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_5": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_6": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_7": {
+      "type": "string",
+      "default": ""
+    },
+    "inventory_8": {
+      "type": "string",
+      "default": ""
+    },
+    "batch_kind": {
+      "type": "string",
+      "default": "coal"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "fluid": "orionstech:ethylene",
+  "loader": "neoforge:fluid_container",
+  "parent": "neoforge:item/bucket"
+}

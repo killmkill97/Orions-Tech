@@ -1,0 +1,12 @@
+{
+  "result": {
+    "count": 3,
+    "id": "orionstech:invar_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "orionstech:iron_dust" },
+    { "item": "orionstech:iron_dust" },
+    { "item": "orionstech:nickel_dust" }
+  ]
+}

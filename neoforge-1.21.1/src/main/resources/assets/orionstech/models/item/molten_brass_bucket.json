@@ -1,0 +1,5 @@
+{
+  "parent": "neoforge:item/bucket",
+  "fluid": "orionstech:molten_brass",
+  "loader": "neoforge:fluid_container"
+}

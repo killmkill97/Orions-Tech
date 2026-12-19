@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "   "
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:polyethylene_plate"
+    },
+    "B": {
+      "item": "orionstech:electrum_foil"
+    },
+    "C": {
+      "item": "orionstech:polyethylene_plate"
+    },
+    "D": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:hv_casing"
+    },
+    "F": {
+      "item": "gridengineering:electrum_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_hull",
+    "count": 1
+  }
+}
+

@@ -1,0 +1,17 @@
+{
+  "display_name":"전기 용광로",
+  "machine_nbt":"orionstech:electric_blast_furnace",
+  "casing":"orionstech:heatproof_casing",
+  "controller_offset":[1,0,0],
+  "layers":[["B#B","BBB","BBB"],["AAA","A A","AAA"],["AAA","A A","AAA"],["BBB","BBB","BBB"]],
+  "keys":{"A":{"tags":["orionstech:ebf_coils"]},"B":{"blocks":["orionstech:heatproof_casing"]},"#":{"controller":true}},
+  "parts":{
+    "replaceable_keys":["B"],
+    "allowed":["item_input","item_output","fluid_input","fluid_output","energy_input"],
+    "key_allowed":{"B":["item_input","item_output","fluid_input","fluid_output","energy_input"]},
+    "minimum_blocks":{"B":5},
+    "minimum":{"item_input":1,"item_output":1,"energy_input":1},
+    "maximum":{}
+  },
+  "variables":{"ebf_gas_acceleration":{"type":"boolean","default":false},"ebf_selected_tier":{"type":"int","default":-1}}
+}

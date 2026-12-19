@@ -1,0 +1,35 @@
+{
+  "required_coil_grade": 3,
+  "energy_per_tick": 512,
+  "required_structure": "main",
+  "multiblock": "orionstech:electric_blast_furnace",
+  "hooks": {
+    "on_processing_tick": "orionstech:ebf/tick",
+    "on_start": "orionstech:ebf/start"
+  },
+  "duration_ticks": 480,
+  "category": "blast_furnace",
+  "item_inputs": [
+    {
+      "item": "orionstech:magnesium_dust",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:titanium_tetrachloride",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:hot_titanium_ingot",
+      "count": 1
+    },
+    {
+      "item": "orionstech:magnesium_chloride_dust",
+      "count": 2
+    }
+  ],
+  "restrict_input_smelting": false
+}

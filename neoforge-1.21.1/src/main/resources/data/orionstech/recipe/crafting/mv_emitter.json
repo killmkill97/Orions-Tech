@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/mv"
+    },
+    "B": {
+      "item": "minecraft:emerald_block"
+    },
+    "C": {
+      "tag": "c:circuits/mv"
+    },
+    "D": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "E": {
+      "item": "gridengineering:coated_copper_wire_4mm"
+    },
+    "F": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "G": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "I": {
+      "item": "orionstech:aluminum_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_emitter",
+    "count": 1
+  }
+}

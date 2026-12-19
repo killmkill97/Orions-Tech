@@ -1,0 +1,55 @@
+{
+    "variants": {
+        "machine_skin=none": {
+            "model": "spaced_core:block/item_bus"
+        },
+        "machine_skin=electric_blast_furnace": {
+            "model": "spaced_core:block/item_bus_electric_blast_furnace"
+        },
+        "machine_skin=mega_electric_blast_furnace": {
+            "model": "spaced_core:block/item_bus_mega_electric_blast_furnace"
+        },
+        "machine_skin=sintering_furnace": {
+            "model": "spaced_core:block/item_bus_sintering_furnace"
+        },
+        "machine_skin=scanner": {
+            "model": "spaced_core:block/item_bus_scanner"
+        },
+        "machine_skin=research_planning_office": {
+            "model": "spaced_core:block/item_bus_research_planning_office"
+        },
+        "machine_skin=supercomputer": {
+            "model": "spaced_core:block/item_bus_supercomputer"
+        },
+        "machine_skin=fabrication_array": {
+            "model": "spaced_core:block/item_bus_fabrication_array"
+        },
+        "machine_skin=particle_accelerator": {
+            "model": "spaced_core:block/item_bus_particle_accelerator"
+        },
+        "machine_skin=cooling_tower": {
+            "model": "spaced_core:block/item_bus_cooling_tower"
+        },
+        "machine_skin=heat_exchanger": {
+            "model": "spaced_core:block/item_bus_heat_exchanger"
+        },
+        "machine_skin=fission_reactor": {
+            "model": "spaced_core:block/item_bus_fission_reactor"
+        },
+        "machine_skin=fusion_reactor": {
+            "model": "spaced_core:block/item_bus_fusion_reactor"
+        },
+        "machine_skin=large_steam_turbine": {
+            "model": "spaced_core:block/item_bus_large_steam_turbine"
+        },
+        "machine_skin=plasma_turbine": {
+            "model": "spaced_core:block/item_bus_plasma_turbine"
+        },
+        "machine_skin=celestial_control_tower": {
+            "model": "spaced_core:block/item_bus_celestial_control_tower"
+        },
+        "machine_skin=observatory": {
+            "model": "spaced_core:block/observation_casing"
+        }
+    }
+}

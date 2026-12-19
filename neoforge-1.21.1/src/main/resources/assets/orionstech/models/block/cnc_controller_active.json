@@ -1,0 +1,17 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/hv_large_chemical_reactor_active",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "casing": "orionstech:block/cosmological_containment_casing",
+    "particle": "#casing"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:cosmological_containment_casing",
+      "orionstech:cnc_controller"
+    ]
+  }
+}

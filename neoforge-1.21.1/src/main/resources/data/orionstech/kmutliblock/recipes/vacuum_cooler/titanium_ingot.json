@@ -1,0 +1,21 @@
+{
+  "multiblock": "orionstech:vacuum_cooler",
+  "required_structure": "main",
+  "category": "vacuum_cooler",
+  "duration_ticks": 120,
+  "energy_per_tick": 128,
+  "on_start": "orionstech:recipe_multiblock/start",
+  "on_processing_tick": "orionstech:recipe_multiblock/tick",
+  "item_inputs": [
+    {
+      "item": "orionstech:hot_titanium_ingot",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:titanium_ingot",
+      "count": 1
+    }
+  ]
+}

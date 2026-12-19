@@ -1,0 +1,12 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {"item": "orionstech:lv_hull", "count": 1},
+    {"tag": "c:circuits/lv", "count": 4}
+  ],
+  "fluid_inputs": [{"fluid": "minecraft:lava", "amount": 1000}],
+  "item_outputs": [{"item": "orionstech:trash_can", "count": 1}],
+  "energy_per_tick": 4,
+  "duration_ticks": 100
+}

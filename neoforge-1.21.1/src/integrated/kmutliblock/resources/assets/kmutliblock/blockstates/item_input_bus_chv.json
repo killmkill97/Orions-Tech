@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "kmutliblock:block/item_input_bus_chv"
+        },
+        "facing=east": {
+            "model": "kmutliblock:block/item_input_bus_chv",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "kmutliblock:block/item_input_bus_chv",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "kmutliblock:block/item_input_bus_chv",
+            "y": 270
+        }
+    }
+}

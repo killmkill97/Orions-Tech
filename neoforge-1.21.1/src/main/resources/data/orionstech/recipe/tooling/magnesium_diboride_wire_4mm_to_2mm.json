@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:magnesium_diboride_wire_4mm"
+    }
+  ],
+  "result": {
+    "id": "orionstech:magnesium_diboride_wire_2mm",
+    "count": 2
+  }
+}

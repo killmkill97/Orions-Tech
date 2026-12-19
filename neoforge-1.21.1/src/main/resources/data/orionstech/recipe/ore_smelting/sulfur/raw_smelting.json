@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:raw_sulfur"
+  },
+  "result": {
+    "count": 2,
+    "id": "orionstech:sulfur_dust"
+  },
+  "category": "misc"
+}

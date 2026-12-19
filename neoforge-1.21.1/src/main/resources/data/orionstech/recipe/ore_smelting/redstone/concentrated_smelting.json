@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:concentrated_redstone_ore"
+  },
+  "result": {
+    "count": 16,
+    "id": "minecraft:redstone"
+  },
+  "category": "misc"
+}

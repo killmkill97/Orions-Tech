@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#c:washed_ores/niobium",
+    "#c:washed_ores/bismuth",
+    "#c:washed_ores/vanadium",
+    "#c:washed_ores/boron",
+    "#c:washed_ores/tin",
+    "#c:washed_ores/nickel",
+    "#c:washed_ores/tungsten",
+    "#c:washed_ores/silver",
+    "#c:washed_ores/aluminum",
+    "#c:washed_ores/zinc",
+    "#c:washed_ores/iron",
+    "#c:washed_ores/copper",
+    "#c:washed_ores/gold",
+    "#c:washed_ores/coal",
+    "#c:washed_ores/redstone",
+    "#c:washed_ores/sulfur",
+    "#c:washed_ores/lead",
+    "#c:washed_ores/neodymium",
+    "#c:washed_ores/lithium",
+    "#c:washed_ores/antimony",
+    "#c:washed_ores/magnesium",
+    "#c:washed_ores/ilmenite",
+    "#c:washed_ores/phosphorus"
+  ],
+  "replace": false
+}

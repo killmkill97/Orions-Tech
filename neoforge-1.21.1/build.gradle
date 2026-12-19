@@ -1,0 +1,136 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+ext.includeCommonSources = false
+apply from: '../gradle/shared.gradle'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main.java.srcDirs 'src/integrated/kmutliblock/java', 'src/integrated/SpacedCore/java'
+sourceSets.main.resources.srcDirs 'src/integrated/kmutliblock/resources', 'src/integrated/SpacedCore/resources'
+sourceSets.main.java.srcDir 'src/dev/java'
+tasks.withType(Jar).configureEach {
+    exclude '**/recipeeditor/**'
+    exclude '**/AutomatedClientMouseMixin.class'
+    filesMatching('orionstech.mixins.json') {
+        filter { String line -> line.contains('"AutomatedClientMouseMixin"') ? null : line }
+    }
+}
+
+// Test init scripts choose their game directory late and may replace options.txt in doFirst.
+// Run after their setup and leave the normal run/client directory alone.
+tasks.withType(JavaExec).matching { it.name == 'runClient' }.configureEach {
+    doFirst {
+        def game = gameDirectory.get().asFile.canonicalFile
+        def tests = project.layout.buildDirectory.get().asFile.canonicalFile
+        if (!game.toPath().startsWith(tests.toPath()) || game == tests) return
+        systemProperty 'orionstech.automatedClient', 'true'
+        def options = new File(game, 'options.txt')
+        def overrides = ['soundCategory_master': '0.0', 'soundCategory_music': '0.0', 'pauseOnLostFocus': 'false']
+        game.mkdirs()
+        def lines = options.exists() ? options.readLines('UTF-8') : []
+        lines.removeAll { line -> overrides.keySet().any { key -> line.startsWith(key + ':') } }
+        overrides.each { key, value -> lines.add(key + ':' + value) }
+        options.setText(lines.join('\n') + '\n', 'UTF-8')
+        logger.lifecycle("Orion's Tech automated client: mouse capture disabled, sound muted")
+    }
+}
+
+dependencies {
+    // Optional integration: available in development, never embedded in the OT distribution.
+    compileOnly "dev.latvian.mods:kubejs-neoforge:2101.7.2-build.377"
+    compileOnly files('../libs/appliedenergistics2-19.2.20.jar')
+    if (!project.hasProperty('withoutAe2')) {
+        runtimeOnly files('../libs/appliedenergistics2-19.2.20.jar', '../libs/guideme-21.1.22.jar')
+    }
+    // Jade는 선택 의존성이다. 플러그인 컴파일에만 사용하고 모드 JAR에는 포함하지 않는다.
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    implementation files("../libs/emi-${emi_version}.jar")
+    implementation files(
+            "../libs/gridengineering-${gridengineering_version}.jar",
+            "../libs/fusion-${fusion_version}-neoforge-mc1.21.1.jar"
+    )
+}
+
+repositories {
+    maven { url = 'https://maven.latvian.dev/releases' }
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            systemProperty 'orionstech.recipeEditorProject', projectDir.absolutePath
+            gameDirectory = project.file('run/client')
+            if (project.hasProperty('verifyFurnace')) {
+                programArguments.addAll '--quickPlaySingleplayer', 'OrionFurnaceVerification'
+                systemProperty 'orionstech.verifyFurnace', 'true'
+                if (project.hasProperty('verifyFurnaceInternal')) {
+                    systemProperty 'orionstech.verifyFurnace.internal', 'true'
+                }
+                if (project.hasProperty('verifyFurnacePause')) {
+                    systemProperty 'orionstech.verifyFurnace.pause', 'true'
+                }
+                if (project.hasProperty('verifyFurnaceBreak')) {
+                    systemProperty 'orionstech.verifyFurnace.break', 'true'
+                }
+            }
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+            programArguments.addAll '--port', '25566'
+        }
+        data {
+            data()
+            gameDirectory = project.file('run/data')
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources').absolutePath,
+                    '--existing', file('src/main/resources').absolutePath
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+def metadataProperties = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
+        mod_authors: mod_authors, mod_license: mod_license, mod_description: mod_description,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neo_version, loader_version_range: loader_version_range,
+        gridengineering_version: gridengineering_version,
+        fusion_version: fusion_version
+]
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties metadataProperties
+    expand metadataProperties
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+idea.module.downloadSources = true
+// 금속 등록 목록 변경 시 가루 제련 자료를 자동 갱신한다.
+def isWindowsHost = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+def powerShellExecutable = isWindowsHost
+        ? new File(System.getenv('SystemRoot') ?: 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe').absolutePath
+        : 'pwsh'
+def generateDustSmelting = tasks.register('generateDustSmelting', Exec) {
+    inputs.file('../.setup/GenerateDustSmelting.ps1')
+    inputs.file('src/main/java/dev/oriontech/neoforge/registry/ModMoltenMetals.java')
+    outputs.files(provider { fileTree('src/main/resources/data/orionstech/recipe/smelting').matching { include '*_dust_to_ingot.json' }.files + file('src/main/resources/data/orionstech/recipe/crafting/coal_dust_from_hammer.json') })
+    commandLine powerShellExecutable, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', file('../.setup/GenerateDustSmelting.ps1').absolutePath
+}
+tasks.named('processResources') { dependsOn generateDustSmelting }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "y": 90,
+      "x": 90,
+      "model": "orionstech:block/stripped_rubber_log"
+    },
+    "axis=y": {
+      "model": "orionstech:block/stripped_rubber_log"
+    },
+    "axis=z": {
+      "model": "orionstech:block/stripped_rubber_log",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:kanthal_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:kanthal_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:kanthal_plate"
+    },
+    "E": {
+      "item": "orionstech:kanthal_ring"
+    },
+    "I": {
+      "item": "orionstech:kanthal_plate"
+    },
+    "D": {
+      "item": "orionstech:kanthal_rod"
+    },
+    "G": {
+      "item": "orionstech:kanthal_plate"
+    },
+    "A": {
+      "item": "orionstech:kanthal_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

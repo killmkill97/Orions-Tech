@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "B": {
+      "tag": "c:circuits/iv"
+    },
+    "C": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:iv_motor"
+    },
+    "G": {
+      "item": "orionstech:iv_piston"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:graphene_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_lathe",
+    "count": 1
+  }
+}

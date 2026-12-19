@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:titanium_plate"
+  },
+  "key": {
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:titanium_ingot"
+    },
+    "H": {
+      "item": "orionstech:titanium_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ]
+}

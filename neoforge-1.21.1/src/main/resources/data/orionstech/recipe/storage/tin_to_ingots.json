@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:tin_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:tin_block"
+    }
+  ],
+  "category": "misc"
+}

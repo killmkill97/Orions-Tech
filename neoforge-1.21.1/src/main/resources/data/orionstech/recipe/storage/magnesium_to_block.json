@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:magnesium_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    },
+    {
+      "tag": "c:ingots/magnesium"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

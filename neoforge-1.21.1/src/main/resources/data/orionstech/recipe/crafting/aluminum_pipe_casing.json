@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "ACA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_small_fluid_pipe"
+    },
+    "C": {
+      "item": "orionstech:aluminum_solid_casing"
+    }
+  },
+  "result": {
+    "id": "orionstech:aluminum_pipe_casing",
+    "count": 1
+  }
+}

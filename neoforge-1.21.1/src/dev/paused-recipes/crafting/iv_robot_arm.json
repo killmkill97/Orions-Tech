@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    " EF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "B": {
+      "item": "orionstech:tungsten_steel_rod"
+    },
+    "C": {
+      "item": "orionstech:tungsten_steel_rod"
+    },
+    "E": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "F": {
+      "item": "orionstech:iv_piston"
+    },
+    "G": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:iv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_robot_arm",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:hv_hull", "count": 1 },
+    { "item": "orionstech:hv_robot_arm", "count": 1 },
+    { "item": "orionstech:hv_emitter", "count": 1 },
+    { "item": "orionstech:stainless_steel_plate", "count": 16 },
+    { "item": "orionstech:stainless_steel_large_fluid_pipe", "count": 2 },
+    { "tag": "c:circuits/hv", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:hv_super_chest", "count": 4 }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 200
+}

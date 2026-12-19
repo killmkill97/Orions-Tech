@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "I": {
+      "item": "orionstech:steel_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:steel_hammer"
+  },
+  "category": "equipment",
+  "pattern": [
+    "II ",
+    "IIS",
+    "II "
+  ]
+}

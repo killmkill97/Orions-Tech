@@ -1,0 +1,19 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/cnc_module",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "overlay": "orionstech:block/cnc_basement_universe_generator",
+    "rainbow": "orionstech:rainbow/cnc_basement_universe_generator"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:proper_time_acceleration_field_generator",
+      "orionstech:cosmological_parameter_regulator",
+      "orionstech:spacetime_contraction_field_generator",
+      "orionstech:cnc_basement_universe_generator"
+    ]
+  }
+}

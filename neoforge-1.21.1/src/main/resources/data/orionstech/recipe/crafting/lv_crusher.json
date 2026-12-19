@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:lv_motor"
+    },
+    "B": {
+      "tag": "c:circuits/lv"
+    },
+    "C": {
+      "item": "orionstech:lv_motor"
+    },
+    "D": {
+      "item": "orionstech:steel_plate"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "item": "orionstech:steel_plate"
+    },
+    "G": {
+      "item": "orionstech:lv_motor"
+    },
+    "H": {
+      "tag": "c:circuits/lv"
+    },
+    "I": {
+      "item": "orionstech:lv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_crusher",
+    "count": 1
+  }
+}

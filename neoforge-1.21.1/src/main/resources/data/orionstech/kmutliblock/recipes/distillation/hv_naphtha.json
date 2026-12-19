@@ -1,0 +1,34 @@
+{
+  "multiblock": "orionstech:distillation_tower",
+  "category": "hv_fractionation",
+  "hooks": {
+    "on_start": "orionstech:tower/start",
+    "on_processing_tick": "orionstech:tower/tick"
+  },
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:naphtha",
+      "amount": 2000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:toluene",
+      "amount": 250
+    },
+    {
+      "fluid": "orionstech:benzene",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:butadiene",
+      "amount": 500
+    },
+    {
+      "fluid": "orionstech:ethylene",
+      "amount": 250
+    }
+  ],
+  "energy_per_tick": 192,
+  "duration_ticks": 400
+}

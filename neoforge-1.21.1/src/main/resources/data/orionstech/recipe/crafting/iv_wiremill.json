@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:iv_motor"
+    },
+    "B": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "C": {
+      "item": "orionstech:iv_motor"
+    },
+    "D": {
+      "tag": "c:circuits/iv"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/iv"
+    },
+    "G": {
+      "item": "orionstech:iv_motor"
+    },
+    "H": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "I": {
+      "item": "orionstech:iv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_wiremill",
+    "count": 1
+  }
+}

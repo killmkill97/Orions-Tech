@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/lv"
+    },
+    "B": {
+      "item": "minecraft:diamond_block"
+    },
+    "C": {
+      "tag": "c:circuits/lv"
+    },
+    "D": {
+      "item": "orionstech:steel_plate"
+    },
+    "E": {
+      "item": "gridengineering:coated_tin_wire_4mm"
+    },
+    "F": {
+      "item": "orionstech:steel_plate"
+    },
+    "G": {
+      "item": "orionstech:iron_rod"
+    },
+    "I": {
+      "item": "orionstech:iron_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_emitter",
+    "count": 1
+  }
+}

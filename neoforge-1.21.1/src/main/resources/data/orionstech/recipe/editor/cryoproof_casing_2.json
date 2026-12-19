@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:cryoproof_casing",
+    "count": 2
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:aluminum_frame"
+    },
+    "F": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "H": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "I": {
+      "item": "orionstech:stainless_steel_plate"
+    }
+  }
+}

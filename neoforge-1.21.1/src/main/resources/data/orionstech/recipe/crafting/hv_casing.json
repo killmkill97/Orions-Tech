@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:hv_casing"
+  },
+  "key": {
+    "C": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "H": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "F": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "I": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "B": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "A": {
+      "item": "orionstech:stainless_steel_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ]
+}

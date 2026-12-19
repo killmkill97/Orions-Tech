@@ -1,0 +1,23 @@
+{
+  "display_name": "진공 냉각기",
+  "machine_nbt": "orionstech:vacuum_cooler",
+  "casing": "orionstech:cryoproof_casing",
+  "controller_offset": [1, 1, 0],
+  "layers": [
+    ["AAA", "AAA", "AAA"],
+    ["A#A", "A A", "AAA"],
+    ["AAA", "AAA", "AAA"]
+  ],
+  "keys": {
+    "A": {"blocks": ["orionstech:cryoproof_casing"]},
+    "#": {"controller": true}
+  },
+  "parts": {
+    "replaceable_keys": ["A"],
+    "allowed": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"],
+    "key_allowed": {"A": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"]},
+    "minimum_blocks": {"A": 12},
+    "minimum": {"item_input": 1, "energy_input": 1},
+    "maximum": {}
+  }
+}

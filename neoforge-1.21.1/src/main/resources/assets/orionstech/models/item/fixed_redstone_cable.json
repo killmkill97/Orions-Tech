@@ -1,0 +1,95 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "trim": "minecraft:block/gold_block",
+    "particle": "orionstech:block/pipe/restone_cable",
+    "wire": "orionstech:block/pipe/restone_cable"
+  },
+  "elements": [
+    {
+      "from": [5, 5, 5],
+      "to": [11, 11, 11],
+      "faces": {
+        "north": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "south": { "texture": "#wire" },
+        "west": { "texture": "#wire" },
+        "up": { "texture": "#wire" },
+        "down": { "texture": "#wire" }
+      }
+    },
+    {
+      "from": [4.98, 4.98, 4.98],
+      "to": [6, 6, 6],
+      "faces": {
+        "west": { "texture": "#trim" },
+        "down": { "texture": "#trim" },
+        "north": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [4.98, 4.98, 10],
+      "to": [6, 6, 11.02],
+      "faces": {
+        "west": { "texture": "#trim" },
+        "down": { "texture": "#trim" },
+        "south": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [4.98, 10, 4.98],
+      "to": [6, 11.02, 6],
+      "faces": {
+        "west": { "texture": "#trim" },
+        "up": { "texture": "#trim" },
+        "north": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [4.98, 10, 10],
+      "to": [6, 11.02, 11.02],
+      "faces": {
+        "west": { "texture": "#trim" },
+        "up": { "texture": "#trim" },
+        "south": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [10, 4.98, 4.98],
+      "to": [11.02, 6, 6],
+      "faces": {
+        "east": { "texture": "#trim" },
+        "down": { "texture": "#trim" },
+        "north": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [10, 4.98, 10],
+      "to": [11.02, 6, 11.02],
+      "faces": {
+        "east": { "texture": "#trim" },
+        "down": { "texture": "#trim" },
+        "south": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [10, 10, 4.98],
+      "to": [11.02, 11.02, 6],
+      "faces": {
+        "east": { "texture": "#trim" },
+        "up": { "texture": "#trim" },
+        "north": { "texture": "#trim" }
+      }
+    },
+    {
+      "from": [10, 10, 10],
+      "to": [11.02, 11.02, 11.02],
+      "faces": {
+        "east": { "texture": "#trim" },
+        "up": { "texture": "#trim" },
+        "south": { "texture": "#trim" }
+      }
+    }
+  ]
+}

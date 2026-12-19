@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:niobium_titanium_wire",
+    "orionstech:coated_niobium_titanium_wire",
+    "orionstech:niobium_titanium_wire_2mm",
+    "orionstech:coated_niobium_titanium_wire_2mm",
+    "orionstech:niobium_titanium_wire_4mm",
+    "orionstech:coated_niobium_titanium_wire_4mm",
+    "orionstech:niobium_titanium_wire_8mm",
+    "orionstech:coated_niobium_titanium_wire_8mm",
+    "orionstech:niobium_titanium_wire_16mm",
+    "orionstech:coated_niobium_titanium_wire_16mm"
+  ]
+}

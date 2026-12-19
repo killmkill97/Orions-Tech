@@ -1,0 +1,19 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/chemical_reaction_pipe_casing",
+  "textures": {
+    "all": "orionstech:block/drone_casing",
+    "particle": "#all",
+    "overlay": "orionstech:block/machine_front/dron_beacon"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:drone_casing",
+      "orionstech:drone_beacon",
+      "orionstech:drone_port_controller"
+    ]
+  },
+  "render_type": "minecraft:cutout"
+}

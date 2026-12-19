@@ -1,0 +1,39 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:titanium_large_fluid_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "orionstech:titanium_plate"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:titanium_plate"
+    },
+    "B": {
+      "item": "orionstech:titanium_plate"
+    },
+    "G": {
+      "item": "orionstech:titanium_plate"
+    },
+    "A": {
+      "item": "orionstech:titanium_plate"
+    },
+    "H": {
+      "item": "orionstech:titanium_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ]
+}

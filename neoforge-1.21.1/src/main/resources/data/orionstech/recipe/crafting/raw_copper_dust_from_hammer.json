@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:copper_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:raw_copper"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

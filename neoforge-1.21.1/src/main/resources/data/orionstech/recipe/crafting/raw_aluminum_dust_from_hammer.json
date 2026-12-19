@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:aluminum_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:raw_aluminum"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/substation_controller"
+    },
+    "facing=east": {
+      "model": "orionstech:block/substation_controller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/substation_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/substation_controller",
+      "y": 270
+    }
+  }
+}

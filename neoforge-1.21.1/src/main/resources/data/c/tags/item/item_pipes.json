@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:tin_small_item_pipe",
+    "orionstech:tin_medium_item_pipe",
+    "orionstech:tin_large_item_pipe",
+    "orionstech:cupronickel_small_item_pipe",
+    "orionstech:cupronickel_medium_item_pipe",
+    "orionstech:cupronickel_large_item_pipe",
+    "orionstech:silicon_small_item_pipe",
+    "orionstech:silicon_medium_item_pipe",
+    "orionstech:silicon_large_item_pipe",
+    "orionstech:invar_small_item_pipe",
+    "orionstech:invar_medium_item_pipe",
+    "orionstech:invar_large_item_pipe"
+  ]
+}

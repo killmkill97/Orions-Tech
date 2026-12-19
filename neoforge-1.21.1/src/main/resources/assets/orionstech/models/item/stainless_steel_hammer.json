@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "orionstech:item/hammer_stick",
+    "layer1": "orionstech:item/hammer_head_tint"
+  }
+}

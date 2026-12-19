@@ -1,0 +1,9 @@
+{
+  "type": "orionstech:generator",
+  "generator": "orionstech:gas_turbine",
+  "fluid": "orionstech:lpg",
+  "fluid_amount": 40,
+  "energy": 768,
+  "duration_ticks": 20,
+  "minimum_voltage": 512
+}

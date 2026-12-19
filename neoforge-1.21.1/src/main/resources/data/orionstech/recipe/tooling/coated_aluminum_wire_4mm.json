@@ -1,0 +1,18 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:coated_aluminum_wire_4mm"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:aluminum_wire_4mm"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ]
+}

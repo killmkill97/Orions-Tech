@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "minecraft:glass", "count": 4 },
+    { "item": "orionstech:aluminum_plate", "count": 8 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:aluminum_fluid_tank", "count": 1 }
+  ],
+  "energy_per_tick": 64,
+  "duration_ticks": 100
+}

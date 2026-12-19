@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "render_type": "minecraft:cutout",
+  "connections": {"type": "fusion:is_same_block"},
+  "textures": {
+    "casing": "orionstech:block/solid_casing",
+    "overlay": "orionstech:block/long_distance_terminal",
+    "particle": "orionstech:block/solid_casing"
+  },
+  "elements": [
+    {"from":[0,0,0],"to":[16,16,16],"faces":{
+      "down":{"texture":"#casing","tintindex":0,"cullface":"down"},
+      "up":{"texture":"#casing","tintindex":0,"cullface":"up"},
+      "north":{"texture":"#casing","tintindex":0,"cullface":"north"},
+      "south":{"texture":"#casing","tintindex":0,"cullface":"south"},
+      "west":{"texture":"#casing","tintindex":0,"cullface":"west"},
+      "east":{"texture":"#casing","tintindex":0,"cullface":"east"}
+    }},
+    {"from":[0,0,-0.015],"to":[16,16,-0.015],"faces":{"north":{"texture":"#overlay"}}},
+    {"from":[0,0,16.015],"to":[16,16,16.015],"faces":{"south":{"texture":"#overlay"}}},
+    {"from":[-0.015,0,0],"to":[-0.015,16,16],"faces":{"west":{"texture":"#overlay"}}},
+    {"from":[16.015,0,0],"to":[16.015,16,16],"faces":{"east":{"texture":"#overlay"}}},
+    {"from":[0,16.015,0],"to":[16,16.015,16],"faces":{"up":{"texture":"#overlay"}}},
+    {"from":[0,-0.015,0],"to":[16,-0.015,16],"faces":{"down":{"texture":"#overlay"}}}
+  ]
+}

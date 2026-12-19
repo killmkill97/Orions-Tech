@@ -1,0 +1,27 @@
+{
+  "energy_per_tick": 64,
+  "hooks": {
+    "on_processing_tick": "orionstech:tower/tick",
+    "on_start": "orionstech:tower/start"
+  },
+  "category": "distillation",
+  "multiblock": "orionstech:distillation_tower",
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:benzene",
+      "amount": 1500
+    },
+    {
+      "fluid": "orionstech:ethylene",
+      "amount": 500
+    }
+  ],
+  "required_structure": "height_14",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:naphtha",
+      "amount": 2000
+    }
+  ],
+  "duration_ticks": 200
+}

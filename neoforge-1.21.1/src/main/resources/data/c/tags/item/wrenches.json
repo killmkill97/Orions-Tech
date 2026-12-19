@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:iron_wrench",
+    "orionstech:steel_wrench",
+    "orionstech:aluminum_wrench",
+    "orionstech:stainless_steel_wrench",
+    "orionstech:titanium_wrench",
+    "orionstech:tungsten_steel_wrench"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 128,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:mv_casing",
+      "count": 1
+    },
+    {
+      "item": "minecraft:observer",
+      "count": 1
+    },
+    {
+      "item": "minecraft:comparator",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:redstone_control_hatch",
+      "count": 1
+    }
+  ]
+}

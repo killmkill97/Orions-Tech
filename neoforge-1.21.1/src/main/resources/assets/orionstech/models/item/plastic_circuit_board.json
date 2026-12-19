@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/ic/plastic_circuit_board"
+  },
+  "parent": "minecraft:item/generated"
+}

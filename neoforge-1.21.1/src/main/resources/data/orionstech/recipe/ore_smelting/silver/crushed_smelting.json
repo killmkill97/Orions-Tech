@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:crushed_raw_silver"
+  },
+  "result": {
+    "count": 2,
+    "id": "orionstech:silver_ingot"
+  },
+  "category": "misc"
+}

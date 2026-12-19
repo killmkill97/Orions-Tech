@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:coated_tin_wire"
+    },
+    "B": {
+      "item": "gridengineering:copper_wire"
+    },
+    "C": {
+      "item": "orionstech:iron_rod"
+    },
+    "D": {
+      "item": "gridengineering:copper_wire"
+    },
+    "E": {
+      "item": "orionstech:iron_magnetic_rod"
+    },
+    "F": {
+      "item": "gridengineering:copper_wire"
+    },
+    "G": {
+      "item": "orionstech:iron_rod"
+    },
+    "H": {
+      "item": "gridengineering:copper_wire"
+    },
+    "I": {
+      "item": "gridengineering:coated_tin_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_motor",
+    "count": 2
+  }
+}

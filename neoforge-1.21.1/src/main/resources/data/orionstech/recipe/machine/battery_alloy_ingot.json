@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "alloy_smelter",
+  "item_inputs": [
+    {
+      "item": "orionstech:antimony_ingot",
+      "count": 1
+    },
+    {
+      "item": "orionstech:lead_ingot",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:battery_alloy_ingot",
+      "count": 5
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 200
+}

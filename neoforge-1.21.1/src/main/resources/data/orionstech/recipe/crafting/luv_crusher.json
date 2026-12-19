@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:luv_motor"
+    },
+    "B": {
+      "tag": "c:circuits/luv"
+    },
+    "C": {
+      "item": "orionstech:luv_motor"
+    },
+    "D": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "G": {
+      "item": "orionstech:luv_motor"
+    },
+    "H": {
+      "tag": "c:circuits/luv"
+    },
+    "I": {
+      "item": "orionstech:luv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_crusher",
+    "count": 1
+  }
+}

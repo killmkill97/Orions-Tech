@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "orionstech:item/ring",
+    "layer1": "orionstech:item/life/ring"
+  }
+}

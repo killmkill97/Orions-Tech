@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:substation_glass",
+    "count": 4
+  },
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "orionstech:substation_casing"
+    },
+    "C": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "orionstech:substation_casing"
+    },
+    "F": {
+      "item": "orionstech:substation_casing"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "H": {
+      "item": "orionstech:substation_casing"
+    },
+    "I": {
+      "item": "minecraft:glass"
+    }
+  }
+}

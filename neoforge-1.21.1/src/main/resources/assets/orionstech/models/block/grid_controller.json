@@ -1,0 +1,14 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "orionstech:block/machine_front/grid_controller"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:grid_controller"
+    ]
+  }
+}

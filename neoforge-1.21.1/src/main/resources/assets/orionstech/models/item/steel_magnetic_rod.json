@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/rod",
+    "layer1": "orionstech:item/magnetic_rod_overlay"
+  },
+  "parent": "minecraft:item/generated"
+}

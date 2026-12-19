@@ -1,0 +1,78 @@
+{
+  "type": "fusion:connecting",
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "connections": {
+    "type": "fusion:is_same_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "up": {
+          "cullface": "up",
+          "tintindex": 0,
+          "texture": "#casing"
+        },
+        "west": {
+          "cullface": "west",
+          "tintindex": 0,
+          "texture": "#casing"
+        },
+        "down": {
+          "cullface": "down",
+          "tintindex": 0,
+          "texture": "#casing"
+        },
+        "south": {
+          "cullface": "south",
+          "tintindex": 0,
+          "texture": "#casing"
+        },
+        "north": {
+          "cullface": "north",
+          "tintindex": 0,
+          "texture": "#casing"
+        },
+        "east": {
+          "cullface": "east",
+          "tintindex": 0,
+          "texture": "#casing"
+        }
+      },
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.01
+      ],
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#overlay"
+        }
+      },
+      "to": [
+        16,
+        16,
+        -0.01
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "orionstech:block/solid_casing",
+    "casing": "orionstech:block/solid_casing",
+    "overlay": "orionstech:block/machine_front/contoller_front_default1"
+  }
+}

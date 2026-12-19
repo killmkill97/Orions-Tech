@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "tag": "c:circuits/iv"
+    },
+    "C": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "orionstech:iv_pump"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:iv_pump"
+    },
+    "G": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:tungsten_steel_plate"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_extractor",
+    "count": 1
+  }
+}

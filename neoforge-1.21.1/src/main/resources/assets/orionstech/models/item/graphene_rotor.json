@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/graphene_rotor_screen"
+  },
+  "parent": "minecraft:item/generated"
+}

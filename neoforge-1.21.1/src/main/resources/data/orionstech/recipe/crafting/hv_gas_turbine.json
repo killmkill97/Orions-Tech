@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "cdc",
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:hv_motor"
+    },
+    "b": {
+      "item": "orionstech:hv_pump"
+    },
+    "c": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "d": {
+      "item": "orionstech:hv_hull"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_gas_turbine",
+    "count": 1
+  }
+}

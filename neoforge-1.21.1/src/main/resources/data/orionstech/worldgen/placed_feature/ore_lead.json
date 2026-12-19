@@ -1,0 +1,28 @@
+{
+  "feature": "orionstech:ore_lead",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 8
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "max_inclusive": {
+          "absolute": 48
+        },
+        "type": "minecraft:trapezoid",
+        "plateau": 0,
+        "min_inclusive": {
+          "absolute": -48
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

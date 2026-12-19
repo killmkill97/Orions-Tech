@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": {
+      "item": "orionstech:tungsten_steel_ring"
+    },
+    "P": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:tungsten_steel_wire_cutter"
+  },
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "SRP",
+    " S "
+  ]
+}

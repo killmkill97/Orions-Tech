@@ -1,0 +1,102 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "orionstech:block/hv_2a_transformer"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_input_2a"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_input_2a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_input_2a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_input_2a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "output": "north"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_output_2a"
+      }
+    },
+    {
+      "when": {
+        "output": "east"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_output_2a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "output": "south"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_output_2a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "output": "west"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_output_2a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "output": "up"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_output_2a",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "output": "down"
+      },
+      "apply": {
+        "model": "orionstech:block/transformer_output_2a",
+        "x": 90
+      }
+    },
+    {
+      "apply": {
+        "model": "orionstech:block/transformer_mark"
+      }
+    }
+  ]
+}

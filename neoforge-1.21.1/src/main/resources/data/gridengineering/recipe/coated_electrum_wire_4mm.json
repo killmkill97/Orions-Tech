@@ -1,0 +1,19 @@
+{
+  "result": {
+    "count": 1,
+    "id": "gridengineering:coated_electrum_wire_4mm"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "gridengineering:electrum_wire_4mm"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ],
+  "category": "redstone"
+}

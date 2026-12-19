@@ -1,0 +1,11 @@
+{
+  "multipart": [
+    { "apply": { "model": "spaced_core:block/copper_wire_center" } },
+    { "when": { "down": "true" }, "apply": { "model": "spaced_core:block/copper_wire_down" } },
+    { "when": { "up": "true" }, "apply": { "model": "spaced_core:block/copper_wire_up" } },
+    { "when": { "north": "true" }, "apply": { "model": "spaced_core:block/copper_wire_north" } },
+    { "when": { "south": "true" }, "apply": { "model": "spaced_core:block/copper_wire_south" } },
+    { "when": { "west": "true" }, "apply": { "model": "spaced_core:block/copper_wire_west" } },
+    { "when": { "east": "true" }, "apply": { "model": "spaced_core:block/copper_wire_east" } }
+  ]
+}

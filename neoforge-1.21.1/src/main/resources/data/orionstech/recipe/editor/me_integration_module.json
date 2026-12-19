@@ -1,0 +1,40 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:me_pattern_buffer",
+      "count": 1
+    },
+    {
+      "item": "ae2:advanced_card",
+      "count": 1
+    },
+    {
+      "item": "ae2:engineering_processor",
+      "count": 4
+    },
+    {
+      "item": "ae2:logic_processor",
+      "count": 4
+    },
+    {
+      "item": "ae2:calculation_processor",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:me_integration_module",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:styrene_butadiene_rubber",
+      "amount": 400
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 32,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "gridengineering:nickel_wire",
+      "count": 1
+    },
+    {
+      "item": "orionstech:glass_plate",
+      "count": 2
+    },
+    {
+      "item": "orionstech:steel_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:fuse",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_tin",
+      "amount": 144
+    }
+  ]
+}

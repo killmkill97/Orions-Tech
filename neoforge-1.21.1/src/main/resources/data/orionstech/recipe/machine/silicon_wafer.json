@@ -1,0 +1,12 @@
+{
+  "type": "orionstech:machine",
+  "machine": "lathe",
+  "item_inputs": [
+    { "item": "orionstech:silicon_boule", "count": 1 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:silicon_wafer", "count": 32 }
+  ],
+  "energy_per_tick": 192,
+  "duration_ticks": 200
+}

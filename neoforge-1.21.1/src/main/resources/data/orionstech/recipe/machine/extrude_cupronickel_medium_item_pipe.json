@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extruder",
+  "item_inputs": [
+    {
+      "item": "orionstech:cupronickel_ingot",
+      "count": 3
+    },
+    {
+      "item": "orionstech:medium_pipe_mold",
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:cupronickel_medium_item_pipe",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 64,
+  "duration_ticks": 160
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "spaced_core:item/titanium_alloy_sword"
+  }
+}

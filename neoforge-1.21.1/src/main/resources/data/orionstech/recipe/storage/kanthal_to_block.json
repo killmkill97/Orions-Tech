@@ -1,0 +1,38 @@
+{
+  "result": {
+    "id": "orionstech:kanthal_block",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "group": "orionstech:metal_storage",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    },
+    {
+      "tag": "c:ingots/kanthal"
+    }
+  ]
+}

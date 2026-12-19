@@ -1,0 +1,20 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "orionstech:block/basement_universe_expandable_ontologically_oriented_casing"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:basement_universe_expandable_ontologically_oriented_casing",
+      "orionstech:ontological_expander",
+      "orionstech:ontological_sustainer",
+      "orionstech:basement_universe_generator",
+      "orionstech:field_stabilizer",
+      "orionstech:basement_universal_near_absolute_zero_hyperoptical_cooling_unit",
+      "orionstech:s7_entities_controller"
+    ]
+  }
+}

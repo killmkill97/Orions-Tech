@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "orionstech:block/bronze_boiler_side",
+    "front": "orionstech:block/bronze_boiler_front",
+    "side": "orionstech:block/bronze_boiler_side",
+    "top": "orionstech:block/bronze_boiler_top",
+    "bottom": "minecraft:block/bricks"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:zinc_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:zinc_block"
+    }
+  ],
+  "category": "misc"
+}

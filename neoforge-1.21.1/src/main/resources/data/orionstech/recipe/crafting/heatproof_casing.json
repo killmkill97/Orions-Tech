@@ -1,0 +1,27 @@
+{
+  "category": "building",
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": {
+      "item": "orionstech:invar_plate"
+    },
+    "H": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "F": {
+      "item": "orionstech:invar_frame"
+    },
+    "W": {
+      "tag": "orionstech:tools/wrench"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "PFP",
+    "PWP"
+  ],
+  "result": {
+    "id": "orionstech:heatproof_casing",
+    "count": 2
+  }
+}

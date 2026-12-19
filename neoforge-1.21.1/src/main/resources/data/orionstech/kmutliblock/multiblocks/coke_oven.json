@@ -1,0 +1,82 @@
+{
+  "display_name": "코크 오븐",
+  "machine_nbt": "orionstech:coke_oven",
+  "casing": "minecraft:bricks",
+  "controller_offset": [
+    1,
+    1,
+    0
+  ],
+  "layers": [
+    [
+      "AAA",
+      "AAA",
+      "AAA"
+    ],
+    [
+      "A#A",
+      "A A",
+      "AAA"
+    ],
+    [
+      "AAA",
+      "AAA",
+      "AAA"
+    ]
+  ],
+  "keys": {
+    "#": {
+      "controller": true
+    },
+    "A": {
+      "blocks": [
+        "minecraft:bricks"
+      ]
+    }
+  },
+  "parts": {
+    "key_voltage_ranges": {},
+    "allowed": [
+      "item_input",
+      "item_output",
+      "fluid_input",
+      "fluid_output"
+    ],
+    "minimum_blocks": {
+      "A": 10
+    },
+    "key_allowed": {
+      "A": [
+        "item_input",
+        "item_output",
+        "fluid_input",
+        "fluid_output"
+      ]
+    },
+    "minimum": {
+      "fluid_output": 1
+    },
+    "maximum": {},
+    "replaceable_keys": [
+      "A"
+    ]
+  },
+  "variables": {
+    "coke_committed": {
+      "default": false,
+      "type": "boolean"
+    },
+    "coke_inventory_0": {
+      "default": "",
+      "type": "string"
+    },
+    "coke_inventory_1": {
+      "default": "",
+      "type": "string"
+    },
+    "coke_recipe": {
+      "default": "",
+      "type": "string"
+    }
+  }
+}

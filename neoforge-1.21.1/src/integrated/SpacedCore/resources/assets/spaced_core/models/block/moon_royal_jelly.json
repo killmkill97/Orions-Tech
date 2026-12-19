@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "top": "spaced_core:block/moon_royal_jelly_top",
+    "bottom": "spaced_core:block/moon_royal_jelly_bottom",
+    "side": "spaced_core:block/moon_royal_jelly_side",
+    "particle": "spaced_core:block/moon_royal_jelly_side"
+  }
+}

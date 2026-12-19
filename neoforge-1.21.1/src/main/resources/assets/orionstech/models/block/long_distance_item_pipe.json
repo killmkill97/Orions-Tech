@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "render_type": "minecraft:cutout",
+  "connections": {"type": "fusion:is_same_block"},
+  "textures": {"pipe":"orionstech:block/pipe/long_distance_pipe","particle":"orionstech:block/pipe/long_distance_pipe"},
+  "elements": [{"from":[0,0,0],"to":[16,16,16],"faces":{
+    "down":{"texture":"#pipe","tintindex":0,"cullface":"down","uv":[0,0,16,16]},
+    "up":{"texture":"#pipe","tintindex":0,"cullface":"up","uv":[0,0,16,16]},
+    "north":{"texture":"#pipe","tintindex":0,"cullface":"north","uv":[0,0,16,16]},
+    "south":{"texture":"#pipe","tintindex":0,"cullface":"south","uv":[0,0,16,16]},
+    "west":{"texture":"#pipe","tintindex":0,"cullface":"west","uv":[0,0,16,16]},
+    "east":{"texture":"#pipe","tintindex":0,"cullface":"east","uv":[0,0,16,16]}
+  }}]
+}

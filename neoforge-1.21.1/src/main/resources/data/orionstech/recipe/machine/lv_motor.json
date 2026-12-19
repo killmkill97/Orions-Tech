@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "gridengineering:coated_tin_wire",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "orionstech:iron_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:iron_magnetic_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:lv_motor",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 200
+}

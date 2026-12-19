@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:chemical_reaction_pipe_casing",
+    "count": 1
+  },
+  "pattern": [
+    " B ",
+    "DEF",
+    " H "
+  ],
+  "key": {
+    "B": {
+      "item": "orionstech:polypropylene_small_fluid_pipe"
+    },
+    "D": {
+      "item": "orionstech:polypropylene_small_fluid_pipe"
+    },
+    "E": {
+      "item": "orionstech:chemical_reaction_casing"
+    },
+    "F": {
+      "item": "orionstech:polypropylene_small_fluid_pipe"
+    },
+    "H": {
+      "item": "orionstech:polypropylene_small_fluid_pipe"
+    }
+  }
+}

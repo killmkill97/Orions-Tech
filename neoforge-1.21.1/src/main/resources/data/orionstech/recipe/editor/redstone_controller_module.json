@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 128,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:redstone_control_hatch",
+      "count": 1
+    },
+    {
+      "item": "orionstech:aluminum_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:repeater",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone_torch",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:redstone_controller_module",
+      "count": 1
+    }
+  ]
+}

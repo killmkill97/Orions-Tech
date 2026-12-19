@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "result": {
+    "count": 9,
+    "id": "orionstech:battery_alloy_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:battery_alloy_block"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

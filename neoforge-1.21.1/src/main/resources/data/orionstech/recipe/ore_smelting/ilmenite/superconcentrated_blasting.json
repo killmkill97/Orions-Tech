@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:superconcentrated_ilmenite_ore"
+  },
+  "result": {
+    "id": "orionstech:ilmenite_dust",
+    "count": 8
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

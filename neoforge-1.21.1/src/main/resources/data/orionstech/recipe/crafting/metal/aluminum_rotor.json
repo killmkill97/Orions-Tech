@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:aluminum_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "E": {
+      "item": "orionstech:aluminum_ring"
+    },
+    "I": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "D": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "G": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "A": {
+      "item": "orionstech:aluminum_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

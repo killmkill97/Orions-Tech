@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:titanium_plate"
+    },
+    "B": {
+      "item": "orionstech:ev_piston"
+    },
+    "C": {
+      "item": "orionstech:titanium_plate"
+    },
+    "D": {
+      "tag": "c:circuits/ev"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "tag": "c:circuits/ev"
+    },
+    "G": {
+      "item": "orionstech:titanium_plate"
+    },
+    "H": {
+      "item": "orionstech:ev_motor"
+    },
+    "I": {
+      "item": "orionstech:titanium_plate"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_compressor",
+    "count": 1
+  }
+}

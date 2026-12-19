@@ -1,0 +1,20 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:pump"
+  },
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "item": "orionstech:bronze_medium_fluid_pipe"
+    },
+    "P": {
+      "tag": "c:plates/bronze"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ]
+}

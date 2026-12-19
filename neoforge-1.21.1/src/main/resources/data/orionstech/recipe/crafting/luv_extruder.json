@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "B": {
+      "tag": "c:circuits/luv"
+    },
+    "C": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "D": {
+      "item": "orionstech:luv_piston"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "item": "orionstech:luv_piston"
+    },
+    "G": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "H": {
+      "tag": "c:circuits/luv"
+    },
+    "I": {
+      "item": "orionstech:osmiridium_plate"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_extruder",
+    "count": 1
+  }
+}

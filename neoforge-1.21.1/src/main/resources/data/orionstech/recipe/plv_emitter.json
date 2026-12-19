@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:post_steel_plate"
+    },
+    "R": {
+      "item": "orionstech:tantalum_rod"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    },
+    "C": {
+      "tag": "c:circuits/plv"
+    }
+  },
+  "result": {
+    "id": "orionstech:plv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:nether_star"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:plv_emitter"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:post_steel_plate"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:tantalum_rod"
+    }
+  ]
+}

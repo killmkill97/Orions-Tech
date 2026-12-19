@@ -1,0 +1,7 @@
+{
+  "parent": "orionstech:block/void_bubble_storage",
+  "textures": {
+    "particle": "orionstech:block/hv_casing",
+    "frame": "orionstech:block/hv_casing"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "result": {
+    "count": 9,
+    "id": "orionstech:nichrome_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:nichrome_block"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/ingot_2"
+  },
+  "parent": "minecraft:item/generated"
+}

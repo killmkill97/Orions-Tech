@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "B": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "C": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "D": {
+      "item": "orionstech:hv_motor"
+    },
+    "E": {
+      "item": "orionstech:coated_silver_wire_2mm"
+    },
+    "F": {
+      "item": "orionstech:hv_motor"
+    },
+    "G": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "I": {
+      "item": "orionstech:stainless_steel_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_piston",
+    "count": 1
+  }
+}

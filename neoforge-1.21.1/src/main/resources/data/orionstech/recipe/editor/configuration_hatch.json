@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:configuration_hatch",
+    "count": 1
+  },
+  "pattern": [
+    " B ",
+    "DEF",
+    " H "
+  ],
+  "key": {
+    "B": {
+      "tag": "orionstech:tools/wire_cutter"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:ev_casing"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "H": {
+      "tag": "c:circuits/ev"
+    }
+  }
+}

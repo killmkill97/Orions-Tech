@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 2,
+    "id": "orionstech:cupronickel_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:nickel_dust"
+    },
+    {
+      "item": "orionstech:copper_dust"
+    }
+  ]
+}

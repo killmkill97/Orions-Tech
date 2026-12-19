@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:coated_nichrome_wire_2mm"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:nichrome_wire_2mm"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ]
+}

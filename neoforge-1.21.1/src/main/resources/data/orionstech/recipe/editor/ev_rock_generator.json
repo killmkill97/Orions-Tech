@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:ev_rock_generator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "B": {
+      "item": "orionstech:ev_piston"
+    },
+    "C": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "D": {
+      "tag": "c:circuits/ev"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "tag": "c:circuits/ev"
+    },
+    "G": {
+      "item": "orionstech:kanthal_wire"
+    },
+    "H": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "item": "orionstech:kanthal_wire"
+    }
+  }
+}

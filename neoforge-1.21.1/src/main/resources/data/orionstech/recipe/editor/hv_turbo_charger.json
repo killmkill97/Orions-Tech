@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:hv_turbo_charger",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:silver_wire_4mm"
+    },
+    "B": {
+      "tag": "c:circuits/hv"
+    },
+    "C": {
+      "item": "orionstech:silver_wire_4mm"
+    },
+    "D": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "G": {
+      "item": "orionstech:silver_wire_4mm"
+    },
+    "H": {
+      "tag": "c:circuits/hv"
+    },
+    "I": {
+      "item": "orionstech:silver_wire_4mm"
+    }
+  }
+}

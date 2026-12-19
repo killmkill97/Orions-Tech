@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 512,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "gridengineering:copper_wire",
+      "count": 16
+    },
+    {
+      "item": "orionstech:steel_ring",
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:smd_inductor",
+      "count": 32
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 576
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "display_name": "Research Planning Office",
+  "controller_offset": [1, 1, 0],
+  "layers": [
+    [
+      "CCC",
+      "CCC",
+      "CCC"
+    ],
+    [
+      "C#C",
+      "C C",
+      "CCC"
+    ],
+    [
+      "CCC",
+      "CCC",
+      "CCC"
+    ]
+  ],
+  "keys": {
+    "#": {
+      "controller": true
+    },
+    "C": {
+      "blocks": [
+        "orionstech:computation_casing"
+      ]
+    },
+    " ": {
+      "air": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "C"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output",
+      "fluid_input",
+      "fluid_output",
+      "energy_input",
+      "pattern_buffer"
+    ],
+    "minimum": {
+      "item_input": 1
+    }
+  }
+}

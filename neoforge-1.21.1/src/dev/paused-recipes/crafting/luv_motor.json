@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:coated_rhodium_platinum_wire_2mm"
+    },
+    "B": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "C": {
+      "item": "orionstech:osmiridium_rod"
+    },
+    "D": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:samarium_magnetic_rod"
+    },
+    "F": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "G": {
+      "item": "orionstech:osmiridium_rod"
+    },
+    "H": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "I": {
+      "item": "orionstech:coated_rhodium_platinum_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_motor",
+    "count": 2
+  }
+}

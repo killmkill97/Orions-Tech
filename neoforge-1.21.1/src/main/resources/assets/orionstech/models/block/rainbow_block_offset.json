@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/rainbow_block",
+  "textures": {
+    "all": "orionstech:rainbow_offset"
+  }
+}

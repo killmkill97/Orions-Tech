@@ -1,0 +1,12 @@
+{
+  "multiblock": "orionstech:precision_laser_engraver",
+  "required_structure": "main",
+  "category": "precision_laser_engraver",
+  "duration_ticks": 300,
+  "energy_per_tick": 512,
+  "on_start": "orionstech:recipe_multiblock/start",
+  "on_processing_tick": "orionstech:recipe_multiblock/tick",
+  "fluid_inputs": [{"fluid": "orionstech:photoresist", "amount": 100}],
+  "item_inputs": [{"item": "orionstech:silicon_wafer", "count": 1}],
+  "item_outputs": [{"item": "orionstech:cpu_chip", "count": 16}]
+}

@@ -1,0 +1,11 @@
+{
+  "generator": {
+    "region_size": 512,
+    "water_wall_height": 144,
+    "type": "orionstech:surreal_rash",
+    "structure_spacing": 128,
+    "city_height": 144,
+    "biome": "orionstech:surreal_rash"
+  },
+  "type": "orionstech:surreal_rash"
+}

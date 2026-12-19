@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 512,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 2
+    },
+    {
+      "item": "orionstech:aluminum_wire",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:smd_resistor",
+      "count": 32
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polyethylene",
+      "amount": 576
+    }
+  ]
+}

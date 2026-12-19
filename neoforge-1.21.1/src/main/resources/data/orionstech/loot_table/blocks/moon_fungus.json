@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "orionstech:moon_fungus",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "orionstech:moon_fungus",
+              "properties": { "age": "2" }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "orionstech:moon_fungus",
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:block_state_property",
+                "block": "orionstech:moon_fungus",
+                "properties": { "age": "2" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "orionstech:blocks/moon_fungus"
+}

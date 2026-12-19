@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:nichrome_wire_2mm",
+      "count": 8
+    },
+    {
+      "item": "orionstech:stainless_steel_foil",
+      "count": 8
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_kanthal",
+      "amount": 144
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:nichrome_coil",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 100
+}

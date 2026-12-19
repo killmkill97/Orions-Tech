@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:crushed_raw_magnesium"
+  },
+  "result": {
+    "id": "orionstech:magnesium_ingot",
+    "count": 1
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

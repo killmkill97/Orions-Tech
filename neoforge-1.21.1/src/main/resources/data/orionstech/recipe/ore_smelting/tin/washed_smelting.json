@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:washed_tin_ore"
+  },
+  "result": {
+    "count": 4,
+    "id": "orionstech:tin_ingot"
+  },
+  "category": "misc"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["ABC", "DEF", "GHI"],
+  "key": {
+    "A": { "item": "orionstech:aluminum_plate" },
+    "B": { "tag": "orionstech:tools/hammer" },
+    "C": { "item": "orionstech:aluminum_plate" },
+    "D": { "item": "orionstech:aluminum_plate" },
+    "E": { "item": "orionstech:aluminum_frame" },
+    "F": { "item": "orionstech:aluminum_plate" },
+    "G": { "item": "orionstech:aluminum_plate" },
+    "H": { "tag": "orionstech:tools/wrench" },
+    "I": { "item": "orionstech:aluminum_plate" }
+  },
+  "result": { "id": "orionstech:aluminum_solid_casing", "count": 2 }
+}

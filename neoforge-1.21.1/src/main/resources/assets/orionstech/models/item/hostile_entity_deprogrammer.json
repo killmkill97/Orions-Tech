@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "orionstech:item/hostile_entity_deprogrammer"
+  }
+}

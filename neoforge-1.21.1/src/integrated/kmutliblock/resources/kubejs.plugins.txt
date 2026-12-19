@@ -1,0 +1,2 @@
+dev.kmutliblock.kubejs.KmutliblockKubeJSPlugin
+dev.oriontech.neoforge.compat.kubejs.OrionsTechKubeJSPlugin

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:nichrome_wire"
+    },
+    {
+      "item": "orionstech:nichrome_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:nichrome_wire_2mm",
+    "count": 1
+  }
+}

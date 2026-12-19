@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "B": {
+      "item": "minecraft:furnace"
+    },
+    "C": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "D": {
+      "tag": "c:circuits/mv"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/mv"
+    },
+    "G": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "H": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_alloy_smelter",
+    "count": 1
+  }
+}

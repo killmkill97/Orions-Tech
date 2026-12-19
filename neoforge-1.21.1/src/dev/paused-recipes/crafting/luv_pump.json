@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abc",
+    "ded",
+    "cba"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "b": {
+      "tag": "c:plates/any_rubber"
+    },
+    "c": {
+      "item": "orionstech:osmiridium_medium_fluid_pipe"
+    },
+    "d": {
+      "item": "orionstech:luv_motor"
+    },
+    "e": {
+      "item": "orionstech:osmiridium_rotor"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_pump",
+    "count": 1
+  }
+}

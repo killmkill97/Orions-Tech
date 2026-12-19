@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:luv_overcurrent_fuse",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "B": {
+      "item": "orionstech:fuse"
+    },
+    "C": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "D": {
+      "tag": "c:circuits/luv"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/luv"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "H": {
+      "item": "orionstech:luv_emitter"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire"
+    }
+  }
+}

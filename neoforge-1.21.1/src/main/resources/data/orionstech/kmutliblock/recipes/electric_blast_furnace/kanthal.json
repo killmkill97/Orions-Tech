@@ -1,0 +1,24 @@
+{
+  "required_coil_grade": 1,
+  "energy_per_tick": 96,
+  "required_structure": "main",
+  "multiblock": "orionstech:electric_blast_furnace",
+  "hooks": {
+    "on_processing_tick": "orionstech:ebf/tick",
+    "on_start": "orionstech:ebf/start"
+  },
+  "duration_ticks": 360,
+  "item_inputs": [
+    {
+      "item": "orionstech:kanthal_dust",
+      "count": 1
+    }
+  ],
+  "category": "blast_furnace",
+  "item_outputs": [
+    {
+      "item": "orionstech:kanthal_ingot",
+      "count": 1
+    }
+  ]
+}

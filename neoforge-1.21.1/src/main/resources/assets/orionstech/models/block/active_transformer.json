@@ -1,0 +1,72 @@
+{
+  "type": "fusion:connecting",
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "up": {
+          "cullface": "up",
+          "texture": "#casing"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#casing"
+        },
+        "down": {
+          "cullface": "down",
+          "texture": "#casing"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#casing"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#casing"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#casing"
+        }
+      },
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.01
+      ],
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#overlay"
+        }
+      },
+      "to": [
+        16,
+        16,
+        -0.01
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "orionstech:block/high_current_safety_casing",
+    "casing": "orionstech:block/high_current_safety_casing",
+    "overlay": "orionstech:block/machine_front/active_transfomer"
+  }
+}

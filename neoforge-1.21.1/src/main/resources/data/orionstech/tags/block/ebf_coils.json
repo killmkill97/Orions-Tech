@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:cupronickel_coil",
+    "orionstech:kanthal_coil",
+    "orionstech:nichrome_coil"
+  ]
+}

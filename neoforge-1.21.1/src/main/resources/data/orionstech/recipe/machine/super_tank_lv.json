@@ -1,0 +1,17 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:lv_hull", "count": 1 },
+    { "item": "orionstech:lv_motor", "count": 4 },
+    { "item": "orionstech:steel_rotor", "count": 4 },
+    { "item": "orionstech:steel_large_fluid_pipe", "count": 2 },
+    { "item": "orionstech:lv_emitter", "count": 1 },
+    { "tag": "c:circuits/lv", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:lv_super_tank", "count": 4 }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 200
+}

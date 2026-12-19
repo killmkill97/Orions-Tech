@@ -1,0 +1,21 @@
+{
+  "type": "orionstech:crafting_fixed_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "   ",
+    "  H"
+  ],
+  "key": {
+    "M": {
+      "item": "orionstech:empty_mold"
+    },
+    "H": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "result": {
+    "id": "orionstech:large_pipe_mold",
+    "count": 1
+  }
+}

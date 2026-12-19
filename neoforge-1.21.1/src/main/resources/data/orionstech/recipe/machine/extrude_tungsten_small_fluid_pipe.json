@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extruder",
+  "item_inputs": [
+    {
+      "item": "orionstech:tungsten_ingot",
+      "count": 1
+    },
+    {
+      "item": "orionstech:small_pipe_mold",
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:tungsten_small_fluid_pipe",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 64,
+  "duration_ticks": 160
+}

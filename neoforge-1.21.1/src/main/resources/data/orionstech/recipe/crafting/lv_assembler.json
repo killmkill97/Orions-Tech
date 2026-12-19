@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:lv_robot_arm"
+    },
+    "B": {
+      "tag": "c:circuits/lv"
+    },
+    "C": {
+      "item": "orionstech:lv_robot_arm"
+    },
+    "D": {
+      "item": "orionstech:lv_conveyor"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "item": "orionstech:lv_conveyor"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "tag": "c:circuits/lv"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_assembler",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:nickel_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:nickel_block"
+    }
+  ],
+  "category": "misc"
+}

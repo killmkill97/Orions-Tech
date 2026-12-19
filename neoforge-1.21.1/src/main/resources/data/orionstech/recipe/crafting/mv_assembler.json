@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:mv_robot_arm"
+    },
+    "B": {
+      "tag": "c:circuits/mv"
+    },
+    "C": {
+      "item": "orionstech:mv_robot_arm"
+    },
+    "D": {
+      "item": "orionstech:mv_conveyor"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "item": "orionstech:mv_conveyor"
+    },
+    "G": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "H": {
+      "tag": "c:circuits/mv"
+    },
+    "I": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_assembler",
+    "count": 1
+  }
+}

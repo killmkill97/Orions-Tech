@@ -1,0 +1,44 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "preferred": true,
+  "item_inputs": [
+    {
+      "tag": "c:circuits/lv",
+      "count": 2
+    },
+    {
+      "item": "orionstech:wooden_circuit_board"
+    },
+    {
+      "tag": "c:components/resistors",
+      "count": 2
+    },
+    {
+      "tag": "c:components/diodes",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "gridengineering:coated_tin_wire",
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_tin",
+      "amount": 72
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:advanced2",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 200
+}

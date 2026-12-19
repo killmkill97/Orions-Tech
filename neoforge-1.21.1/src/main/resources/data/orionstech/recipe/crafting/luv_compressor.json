@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "B": {
+      "item": "orionstech:luv_piston"
+    },
+    "C": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "D": {
+      "tag": "c:circuits/luv"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/luv"
+    },
+    "G": {
+      "item": "orionstech:osmiridium_plate"
+    },
+    "H": {
+      "item": "orionstech:luv_motor"
+    },
+    "I": {
+      "item": "orionstech:osmiridium_plate"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_compressor",
+    "count": 1
+  }
+}

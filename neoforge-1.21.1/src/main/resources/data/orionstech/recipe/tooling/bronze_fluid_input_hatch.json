@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:bronze_fluid_input_hatch",
+    "count": 1
+  },
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orionstech:bronze_block"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ]
+}

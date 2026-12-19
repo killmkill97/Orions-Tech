@@ -1,0 +1,21 @@
+{
+  "key": {
+    "E": {
+      "item": "orionstech:rhodium_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    "   "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:rhodium_ring"
+  }
+}

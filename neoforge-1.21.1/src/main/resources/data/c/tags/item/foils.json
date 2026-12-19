@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "#c:foils/niobium",
+    "#c:foils/rhodium_platinum",
+    "#c:foils/platinum",
+    "#c:foils/rhodium",
+    "#c:foils/niobium_titanium",
+    "#c:foils/q_ball",
+    "#c:foils/nickel",
+    "#c:foils/silver",
+    "#c:foils/zinc",
+    "#c:foils/magmatter",
+    "#c:foils/aluminum",
+    "#c:foils/computronium",
+    "#c:foils/cupronickel",
+    "#c:foils/stainless_steel",
+    "#c:foils/electrum",
+    "#c:foils/lead",
+    "#c:foils/kanthal",
+    "#c:foils/titanium",
+    "#c:foils/graphene",
+    "#c:foils/tungsten",
+    "#c:foils/tungsten_steel",
+    "#c:foils/molybdenum",
+    "#c:foils/polypropylene",
+    "#c:foils/lithium",
+    "#c:foils/battery_alloy",
+    "#c:foils/magnesium",
+    "#c:foils/osmiridium",
+    "#c:foils/nichrome"
+  ]
+}

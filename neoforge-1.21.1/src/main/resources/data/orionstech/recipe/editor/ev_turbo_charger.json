@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:ev_turbo_charger",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_wire_4mm"
+    },
+    "B": {
+      "tag": "c:circuits/ev"
+    },
+    "C": {
+      "item": "orionstech:aluminum_wire_4mm"
+    },
+    "D": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "G": {
+      "item": "orionstech:aluminum_wire_4mm"
+    },
+    "H": {
+      "tag": "c:circuits/ev"
+    },
+    "I": {
+      "item": "orionstech:aluminum_wire_4mm"
+    }
+  }
+}

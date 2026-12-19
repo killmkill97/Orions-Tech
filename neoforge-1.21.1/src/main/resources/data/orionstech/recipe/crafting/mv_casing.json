@@ -1,0 +1,42 @@
+{
+  "result": {
+    "id": "orionstech:mv_casing",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "G": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "A": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "F": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "B": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "H": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "D": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "I": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "C": {
+      "item": "orionstech:aluminum_plate"
+    }
+  },
+  "category": "misc"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "orionstech:block/super_storage_frame_square",
+  "textures": {
+    "base": "orionstech:block/iv_casing",
+    "overlay": "orionstech:block/machine_front/super_chest",
+    "particle": "orionstech:block/iv_casing"
+  }
+}

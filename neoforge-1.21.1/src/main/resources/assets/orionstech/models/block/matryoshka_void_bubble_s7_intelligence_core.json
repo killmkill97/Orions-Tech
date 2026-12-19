@@ -1,0 +1,13 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/void_bubble_storage",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "frame": "orionstech:block/basement_universe_expandable_ontologically_oriented_casing",
+    "particle": "#frame"
+  },
+  "connections": {
+    "type": "fusion:is_same_block"
+  }
+}

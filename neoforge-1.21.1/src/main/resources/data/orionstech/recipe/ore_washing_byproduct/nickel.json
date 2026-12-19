@@ -1,0 +1,7 @@
+{
+  "ore": "nickel",
+  "chance": 0.6,
+  "item": "orionstech:crushed_raw_chromium",
+  "count": 1,
+  "type": "orionstech:ore_washing_byproduct"
+}

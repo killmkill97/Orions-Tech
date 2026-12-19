@@ -1,0 +1,39 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:tin_large_item_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "orionstech:tin_plate"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:tin_plate"
+    },
+    "B": {
+      "item": "orionstech:tin_plate"
+    },
+    "G": {
+      "item": "orionstech:tin_plate"
+    },
+    "A": {
+      "item": "orionstech:tin_plate"
+    },
+    "H": {
+      "item": "orionstech:tin_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ]
+}

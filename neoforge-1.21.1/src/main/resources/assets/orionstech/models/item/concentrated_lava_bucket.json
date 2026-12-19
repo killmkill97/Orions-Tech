@@ -1,0 +1,1 @@
+{"parent":"neoforge:item/bucket","loader":"neoforge:fluid_container","fluid":"spaced_core:concentrated_lava","apply_fluid_luminosity":true}

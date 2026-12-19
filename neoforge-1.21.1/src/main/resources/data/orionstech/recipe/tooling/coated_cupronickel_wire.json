@@ -1,0 +1,16 @@
+{
+  "category": "redstone",
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:cupronickel_wire"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "orionstech:coated_cupronickel_wire",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "orionstech:lv_piston",
+    "orionstech:mv_piston",
+    "orionstech:hv_piston"
+  ],
+  "replace": false
+}

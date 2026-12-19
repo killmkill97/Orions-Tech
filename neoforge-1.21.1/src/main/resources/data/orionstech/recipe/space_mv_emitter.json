@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "R": {
+      "item": "orionstech:electrum_rod"
+    },
+    "S": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "tag": "c:circuits/mv"
+    }
+  },
+  "result": {
+    "id": "orionstech:space_mv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:diamond"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:aluminum_plate"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:electrum_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:space_mv_emitter"
+    }
+  ]
+}

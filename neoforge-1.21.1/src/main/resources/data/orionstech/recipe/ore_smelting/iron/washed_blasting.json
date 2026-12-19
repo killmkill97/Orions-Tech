@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:washed_iron_ore"
+  },
+  "result": {
+    "count": 4,
+    "id": "minecraft:iron_ingot"
+  },
+  "category": "misc"
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:ev_emitter"
+    },
+    "B": {
+      "tag": "c:circuits/ev"
+    },
+    "C": {
+      "item": "orionstech:ev_robot_arm"
+    },
+    "D": {
+      "item": "orionstech:ev_conveyor"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "item": "orionstech:ev_conveyor"
+    },
+    "G": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "H": {
+      "tag": "c:circuits/ev"
+    },
+    "I": {
+      "item": "orionstech:kanthal_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_circuit_assembler",
+    "count": 1
+  }
+}

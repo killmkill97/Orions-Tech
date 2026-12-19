@@ -1,0 +1,35 @@
+{
+  "energy_per_tick": 48,
+  "hooks": {
+    "on_processing_tick": "orionstech:tower/tick",
+    "on_start": "orionstech:tower/start"
+  },
+  "category": "distillation",
+  "multiblock": "orionstech:distillation_tower",
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:heavy_oil",
+      "amount": 400
+    },
+    {
+      "fluid": "orionstech:light_oil",
+      "amount": 800
+    },
+    {
+      "fluid": "orionstech:naphtha",
+      "amount": 200
+    },
+    {
+      "fluid": "orionstech:refinery_gas",
+      "amount": 1000
+    }
+  ],
+  "required_structure": "height_7",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:crude_oil",
+      "amount": 2400
+    }
+  ],
+  "duration_ticks": 120
+}

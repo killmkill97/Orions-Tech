@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "electrolyzer",
+  "item_inputs": [
+    {
+      "item": "orionstech:magnesium_chloride_dust",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:magnesium_dust",
+      "count": 2
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:chlorine",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 160
+}

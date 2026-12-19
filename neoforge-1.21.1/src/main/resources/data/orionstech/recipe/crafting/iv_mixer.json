@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "B": {
+      "tag": "c:circuits/iv"
+    },
+    "C": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "G": {
+      "item": "orionstech:iv_motor"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:iv_motor"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:iv_mixer"
+  }
+}

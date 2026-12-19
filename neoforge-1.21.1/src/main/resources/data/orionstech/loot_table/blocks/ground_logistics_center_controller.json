@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [{"type": "minecraft:item", "name": "orionstech:ground_logistics_center_controller"}],
+      "conditions": [{"condition": "minecraft:survives_explosion"}]
+    }
+  ]
+}

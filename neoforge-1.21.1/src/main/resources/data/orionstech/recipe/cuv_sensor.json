@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P S",
+    "PR ",
+    "CPP"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:unseptnilium_plate"
+    },
+    "R": {
+      "item": "orionstech:hassium_rod"
+    },
+    "S": {
+      "item": "orionstech:reality_anomaly"
+    },
+    "C": {
+      "tag": "c:circuits/cuv"
+    }
+  },
+  "result": {
+    "id": "orionstech:cuv_sensor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:cuv_sensor"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:hassium_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:reality_anomaly"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:unseptnilium_plate"
+    }
+  ]
+}

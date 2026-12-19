@@ -1,0 +1,72 @@
+{
+  "type": "fusion:connecting",
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#casing",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#casing",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#casing",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#casing",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#casing",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#casing",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.01
+      ],
+      "to": [
+        16,
+        16,
+        -0.01
+      ],
+      "faces": {
+        "north": {
+          "texture": "#overlay",
+          "cullface": "north"
+        }
+      }
+    }
+  ],
+  "textures": {
+    "particle": "orionstech:block/chemical_reaction_casing",
+    "casing": "orionstech:block/chemical_reaction_casing",
+    "overlay": "orionstech:block/machine_front/contoller_front_default1_active"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "R": {
+      "item": "orionstech:nichrome_rod"
+    },
+    "S": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "tag": "c:circuits/hv"
+    }
+  },
+  "result": {
+    "id": "orionstech:space_hv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:duralumin_plate"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:nichrome_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:space_hv_emitter"
+    }
+  ]
+}

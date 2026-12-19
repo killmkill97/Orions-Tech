@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "all": "orionstech:block/graphene_block_screen"
+  },
+  "parent": "orionstech:block/metal_storage_block"
+}

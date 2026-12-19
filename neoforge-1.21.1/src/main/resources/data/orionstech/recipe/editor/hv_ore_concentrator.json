@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:hv_ore_concentrator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/hv"
+    },
+    "B": {
+      "item": "orionstech:hv_emitter"
+    },
+    "C": {
+      "tag": "c:circuits/hv"
+    },
+    "D": {
+      "item": "orionstech:hv_conveyor"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "item": "orionstech:hv_conveyor"
+    },
+    "G": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:glass_lens"
+    },
+    "I": {
+      "item": "gridengineering:electrum_wire_2mm"
+    }
+  }
+}

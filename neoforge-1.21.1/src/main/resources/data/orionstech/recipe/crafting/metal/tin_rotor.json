@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:tin_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:tin_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:tin_plate"
+    },
+    "E": {
+      "item": "orionstech:tin_ring"
+    },
+    "I": {
+      "item": "orionstech:tin_plate"
+    },
+    "D": {
+      "item": "orionstech:tin_rod"
+    },
+    "G": {
+      "item": "orionstech:tin_plate"
+    },
+    "A": {
+      "item": "orionstech:tin_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

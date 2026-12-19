@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:magnesium_diboride_wire",
+    "orionstech:magnesium_diboride_wire_2mm",
+    "orionstech:magnesium_diboride_wire_4mm",
+    "orionstech:magnesium_diboride_wire_8mm",
+    "orionstech:magnesium_diboride_wire_16mm"
+  ]
+}

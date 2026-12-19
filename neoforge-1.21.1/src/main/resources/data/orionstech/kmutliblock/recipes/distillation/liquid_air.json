@@ -1,0 +1,31 @@
+{
+  "energy_per_tick": 256,
+  "hooks": {
+    "on_processing_tick": "orionstech:tower/tick",
+    "on_start": "orionstech:tower/start"
+  },
+  "category": "distillation",
+  "multiblock": "orionstech:distillation_tower",
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:nitrogen",
+      "amount": 7000
+    },
+    {
+      "fluid": "orionstech:oxygen",
+      "amount": 2000
+    },
+    {
+      "fluid": "orionstech:argon",
+      "amount": 1000
+    }
+  ],
+  "required_structure": "height_5",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:liquid_air",
+      "amount": 10000
+    }
+  ],
+  "duration_ticks": 160
+}

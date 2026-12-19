@@ -1,0 +1,58 @@
+{
+  "textures": {
+    "particle": "orionstech:block/corrosion_resistant_aluminum_casing",
+    "all": "orionstech:block/corrosion_resistant_aluminum_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "west"
+        },
+        "south": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "south"
+        },
+        "north": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "east"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "loader": "fusion:model",
+  "parent": "minecraft:block/block",
+  "type": "fusion:connecting"
+}

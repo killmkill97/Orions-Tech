@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:lithium_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    },
+    {
+      "tag": "c:ingots/lithium"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

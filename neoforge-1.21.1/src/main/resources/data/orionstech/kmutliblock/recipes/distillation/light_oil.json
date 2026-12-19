@@ -1,0 +1,30 @@
+{
+  "multiblock": "orionstech:distillation_tower",
+  "category": "distillation",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:light_oil",
+      "amount": 2000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:hexadecane",
+      "amount": 500
+    },
+    {
+      "fluid": "orionstech:dodecane",
+      "amount": 500
+    },
+    {
+      "fluid": "orionstech:decane",
+      "amount": 1000
+    }
+  ],
+  "duration_ticks": 160,
+  "energy_per_tick": 192,
+  "hooks": {
+    "on_start": "orionstech:tower/start",
+    "on_processing_tick": "orionstech:tower/tick"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:silicon_medium_item_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "B": {
+      "item": "orionstech:silicon_plate"
+    },
+    "A": {
+      "item": "orionstech:silicon_plate"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:silicon_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "   "
+  ]
+}

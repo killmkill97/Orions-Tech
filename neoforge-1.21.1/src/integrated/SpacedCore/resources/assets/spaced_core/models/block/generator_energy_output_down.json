@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "spaced_core:block/machine_front/energy_output_hatch",
+    "output": "spaced_core:block/machine_front/energy_output_hatch"
+  },
+  "elements": [
+    {
+      "from": [0, -0.02, 0],
+      "to": [16, 0, 16],
+      "faces": {
+        "down": { "texture": "#output" }
+      }
+    }
+  ]
+}

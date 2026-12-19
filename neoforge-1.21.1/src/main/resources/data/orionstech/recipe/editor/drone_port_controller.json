@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:drone_casing",
+      "count": 2
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_robot_arm",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:drone_port_controller",
+      "count": 1
+    }
+  ]
+}

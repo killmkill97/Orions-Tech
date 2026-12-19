@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAS",
+    "AMA",
+    "SAC"
+  ],
+  "key": {
+    "C": {
+      "item": "orionstech:coated_aluminum_wire"
+    },
+    "A": {
+      "item": "orionstech:kanthal_wire"
+    },
+    "S": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "M": {
+      "item": "orionstech:magnetic_steel_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:shv_motor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:coated_aluminum_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:kanthal_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:magnetic_steel_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:shv_motor"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:stainless_steel_rod"
+    }
+  ]
+}

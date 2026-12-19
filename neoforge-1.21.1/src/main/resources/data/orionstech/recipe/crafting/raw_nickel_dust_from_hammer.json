@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:nickel_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:raw_nickel"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

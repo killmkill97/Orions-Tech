@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "orionstech:block/high_current_safety_casing"
+    }
+  }
+}

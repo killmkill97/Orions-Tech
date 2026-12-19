@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    " H "
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:rubber_tree_sap"
+    },
+    "B": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "orionstech:rubber_tree_sap"
+    },
+    "D": {
+      "item": "gridengineering:copper_wire"
+    },
+    "E": {
+      "item": "orionstech:coal_dust"
+    },
+    "F": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "orionstech:resistor",
+    "count": 2
+  }
+}

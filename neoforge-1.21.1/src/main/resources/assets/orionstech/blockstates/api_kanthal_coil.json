@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "lit=false": {
+            "model": "kmutliblock:block/kanthal_coil"
+        },
+        "lit=true": {
+            "model": "kmutliblock:block/kanthal_coil"
+        }
+    }
+}

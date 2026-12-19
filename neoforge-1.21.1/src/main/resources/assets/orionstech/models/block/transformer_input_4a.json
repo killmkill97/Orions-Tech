@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "front": "orionstech:block/machine_front/machine_hull_4a"
+  },
+  "parent": "orionstech:block/transformer_input"
+}

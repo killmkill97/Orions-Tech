@@ -1,0 +1,36 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 3072,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:laser_input_hatch_iv_64a",
+      "count": 2
+    },
+    {
+      "item": "orionstech:laser_core",
+      "count": 1
+    },
+    {
+      "item": "orionstech:high_current_safety_casing",
+      "count": 4
+    },
+    {
+      "item": "orionstech:invar_frame",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:laser_input_hatch_iv_128a",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:styrene_butadiene_rubber",
+      "amount": 200
+    }
+  ]
+}

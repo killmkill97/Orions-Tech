@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "orionstech:metal_storage",
+  "result": {
+    "id": "orionstech:cupronickel_block",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    },
+    {
+      "tag": "c:ingots/cupronickel"
+    }
+  ],
+  "category": "building"
+}

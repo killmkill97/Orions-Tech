@@ -1,0 +1,24 @@
+{
+  "machine": "fluid_solidifier",
+  "duration_ticks": 100,
+  "item_outputs": [
+    {
+      "count": 1,
+      "item": "orionstech:polypropylene_foil"
+    }
+  ],
+  "energy_per_tick": 4,
+  "type": "orionstech:machine",
+  "item_inputs": [
+    {
+      "consumed": false,
+      "item": "orionstech:foil_mold"
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 72
+    }
+  ]
+}

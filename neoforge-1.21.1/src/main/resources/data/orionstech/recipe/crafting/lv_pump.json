@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abc",
+    "ded",
+    "cba"
+  ],
+  "key": {
+    "a": {
+      "item": "gridengineering:copper_wire"
+    },
+    "b": {
+      "tag": "c:plates/any_rubber"
+    },
+    "c": {
+      "item": "orionstech:steel_medium_fluid_pipe"
+    },
+    "d": {
+      "item": "orionstech:lv_motor"
+    },
+    "e": {
+      "item": "orionstech:steel_rotor"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_pump",
+    "count": 1
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "B": {
+      "tag": "c:circuits/ev"
+    },
+    "C": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "G": {
+      "item": "orionstech:ev_motor"
+    },
+    "H": {
+      "tag": "c:circuits/ev"
+    },
+    "I": {
+      "item": "orionstech:ev_motor"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:ev_mixer"
+  }
+}

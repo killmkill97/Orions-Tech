@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:laser_input_hatch_ev_128a",
+      "count": 1
+    },
+    {
+      "item": "orionstech:laser_distributor",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:laser_collector_input_hatch_ev_128a",
+      "count": 1
+    }
+  ]
+}

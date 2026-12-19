@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:tungsten_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:tungsten_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "E": {
+      "item": "orionstech:tungsten_ring"
+    },
+    "I": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "D": {
+      "item": "orionstech:tungsten_rod"
+    },
+    "G": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "A": {
+      "item": "orionstech:tungsten_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

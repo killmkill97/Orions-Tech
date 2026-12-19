@@ -1,0 +1,14 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:steel_plate", "count": 16 },
+    { "item": "orionstech:stainless_steel_rotor", "count": 2 },
+    { "item": "orionstech:aluminum_rod", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:air_intake", "count": 1 }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 100
+}

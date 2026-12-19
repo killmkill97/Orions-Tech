@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:long_distance_fluid_pipe",
+      "count": 64
+    },
+    {
+      "item": "orionstech:long_distance_item_pipe",
+      "count": 64
+    },
+    {
+      "item": "orionstech:stainless_steel_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:long_distance_integrated_pipe",
+      "count": 64
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 200
+}

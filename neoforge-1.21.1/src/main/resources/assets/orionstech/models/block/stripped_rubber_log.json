@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "side": "minecraft:block/stripped_oak_log",
+    "end": "orionstech:block/rubber_log_top"
+  },
+  "parent": "minecraft:block/cube_column"
+}

@@ -1,0 +1,24 @@
+{
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": {
+      "item": "orionstech:silicon_ingot"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "H": {
+      "item": "orionstech:silicon_ingot"
+    }
+  },
+  "category": "misc",
+  "result": {
+    "id": "orionstech:silicon_plate",
+    "count": 1
+  }
+}

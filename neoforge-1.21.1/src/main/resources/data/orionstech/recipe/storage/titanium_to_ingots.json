@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "orionstech:titanium_ingot",
+    "count": 9
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orionstech:titanium_block"
+    }
+  ]
+}

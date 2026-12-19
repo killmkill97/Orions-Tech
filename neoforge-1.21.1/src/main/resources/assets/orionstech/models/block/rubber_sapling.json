@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "orionstech:block/rubber_sapling"
+  },
+  "parent": "minecraft:block/cross"
+}

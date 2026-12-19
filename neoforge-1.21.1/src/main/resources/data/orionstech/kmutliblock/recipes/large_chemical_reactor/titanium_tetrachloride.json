@@ -1,0 +1,32 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "energy_per_tick": 512,
+  "duration_ticks": 200,
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ilmenite_dust",
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:chlorine",
+      "amount": 4000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:titanium_tetrachloride",
+      "amount": 4000
+    }
+  ]
+}

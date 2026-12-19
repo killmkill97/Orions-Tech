@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 64,
+  "duration_ticks": 40,
+  "item_inputs": [
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:redstone_cable",
+      "count": 16
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:liquid_glass",
+      "amount": 36
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:hv_motor"
+    },
+    "B": {
+      "tag": "c:circuits/hv"
+    },
+    "C": {
+      "item": "orionstech:hv_motor"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:hv_motor"
+    },
+    "H": {
+      "tag": "c:circuits/hv"
+    },
+    "I": {
+      "item": "orionstech:hv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_crusher",
+    "count": 1
+  }
+}

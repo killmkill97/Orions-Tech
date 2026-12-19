@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "orionstech:wetware_processor_mainframe",
+      "required": false
+    },
+    {
+      "id": "orionstech:scc_processor_assembly",
+      "required": false
+    },
+    {
+      "id": "orionstech:hnn_processor_basic_chip",
+      "required": false
+    }
+  ]
+}

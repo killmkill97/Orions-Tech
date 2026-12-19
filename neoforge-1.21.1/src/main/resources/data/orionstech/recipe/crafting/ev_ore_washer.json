@@ -1,0 +1,41 @@
+{
+  "result": {
+    "id": "orionstech:ev_ore_washer",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "B": {
+      "tag": "c:circuits/ev"
+    },
+    "C": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "D": {
+      "item": "orionstech:ev_motor"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "item": "orionstech:ev_motor"
+    },
+    "G": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "H": {
+      "tag": "c:circuits/ev"
+    },
+    "I": {
+      "item": "orionstech:titanium_rotor"
+    }
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,68 @@
+{
+  "display_name": "다중대형화로",
+  "machine_nbt": "orionstech:large_furnace",
+  "casing": "orionstech:heatproof_casing",
+  "controller_offset": [
+    1,
+    0,
+    0
+  ],
+  "layers": [
+    [
+      "B#B",
+      "BBB",
+      "BBB"
+    ],
+    [
+      "AAA",
+      "A A",
+      "AAA"
+    ],
+    [
+      "BBB",
+      "BBB",
+      "BBB"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "tags": [
+        "orionstech:ebf_coils"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:heatproof_casing"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "B"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output",
+      "energy_input"
+    ],
+    "key_allowed": {
+      "B": [
+        "item_input",
+        "item_output",
+        "energy_input"
+      ]
+    },
+    "minimum_blocks": {
+      "B": 5
+    },
+    "minimum": {
+      "item_input": 1,
+      "item_output": 1,
+      "energy_input": 1
+    },
+    "maximum": {}
+  }
+}

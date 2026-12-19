@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "orionstech:block/luv_substation_battery"
+    }
+  }
+}

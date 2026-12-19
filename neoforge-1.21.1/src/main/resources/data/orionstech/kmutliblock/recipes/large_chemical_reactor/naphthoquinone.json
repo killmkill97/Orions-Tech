@@ -1,0 +1,26 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:naphthalene",
+      "amount": 1500
+    },
+    {
+      "fluid": "orionstech:oxygen",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:naphthoquinone",
+      "amount": 1500
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 100,
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  }
+}

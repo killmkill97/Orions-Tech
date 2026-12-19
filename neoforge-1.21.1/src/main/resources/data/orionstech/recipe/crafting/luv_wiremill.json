@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:luv_motor"
+    },
+    "B": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "C": {
+      "item": "orionstech:luv_motor"
+    },
+    "D": {
+      "tag": "c:circuits/luv"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/luv"
+    },
+    "G": {
+      "item": "orionstech:luv_motor"
+    },
+    "H": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "I": {
+      "item": "orionstech:luv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_wiremill",
+    "count": 1
+  }
+}

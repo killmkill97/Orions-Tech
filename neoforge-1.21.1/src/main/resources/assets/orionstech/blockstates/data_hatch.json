@@ -1,0 +1,27 @@
+{
+  "multipart": [
+    { "when": { "machine_skin": "none" }, "apply": { "model": "orionstech:block/space_hatch/fabrication_casing" } },
+    { "when": { "machine_skin": "electric_blast_furnace" }, "apply": { "model": "orionstech:block/space_hatch/heat_resistant_casing" } },
+    { "when": { "machine_skin": "mega_electric_blast_furnace" }, "apply": { "model": "orionstech:block/space_hatch/high_temperature_casing" } },
+    { "when": { "machine_skin": "sintering_furnace" }, "apply": { "model": "orionstech:block/space_hatch/heat_resistant_casing" } },
+    { "when": { "machine_skin": "scanner" }, "apply": { "model": "orionstech:block/space_hatch/scanner_casing" } },
+    { "when": { "machine_skin": "research_planning_office" }, "apply": { "model": "orionstech:block/space_hatch/computation_casing" } },
+    { "when": { "machine_skin": "supercomputer" }, "apply": { "model": "orionstech:block/space_hatch/computation_casing" } },
+    { "when": { "machine_skin": "fabrication_array" }, "apply": { "model": "orionstech:block/space_hatch/fabrication_casing" } },
+    { "when": { "machine_skin": "particle_accelerator" }, "apply": { "model": "orionstech:block/space_hatch/high_speed_safety_casing" } },
+    { "when": { "machine_skin": "cooling_tower" }, "apply": { "model": "orionstech:block/space_hatch/cooling_tower_concrete" } },
+    { "when": { "machine_skin": "heat_exchanger" }, "apply": { "model": "orionstech:block/space_hatch/clean_stainless_steel_caisng" } },
+    { "when": { "machine_skin": "fission_reactor" }, "apply": { "model": "orionstech:block/space_hatch/sheilding_concrete" } },
+    { "when": { "machine_skin": "fusion_reactor" }, "apply": { "model": "orionstech:block/space_hatch/fusion_casing" } },
+    { "when": { "machine_skin": "large_steam_turbine" }, "apply": { "model": "orionstech:block/space_hatch/high_pressure_casing" } },
+    { "when": { "machine_skin": "plasma_turbine" }, "apply": { "model": "orionstech:block/space_hatch/fusion_casing" } },
+    { "when": { "machine_skin": "celestial_control_tower" }, "apply": { "model": "spaced_core:block/observation_casing" } },
+    { "when": { "machine_skin": "observatory" }, "apply": { "model": "spaced_core:block/observation_casing" } },
+    { "when": { "facing": "north" }, "apply": { "model": "orionstech:block/space_hatch/input_hatch" } },
+    { "when": { "facing": "east" }, "apply": { "model": "orionstech:block/space_hatch/input_hatch", "y": 90 } },
+    { "when": { "facing": "south" }, "apply": { "model": "orionstech:block/space_hatch/input_hatch", "y": 180 } },
+    { "when": { "facing": "west" }, "apply": { "model": "orionstech:block/space_hatch/input_hatch", "y": 270 } },
+    { "when": { "facing": "up" }, "apply": { "model": "orionstech:block/space_hatch/input_hatch", "x": 270 } },
+    { "when": { "facing": "down" }, "apply": { "model": "orionstech:block/space_hatch/input_hatch", "x": 90 } }
+  ]
+}

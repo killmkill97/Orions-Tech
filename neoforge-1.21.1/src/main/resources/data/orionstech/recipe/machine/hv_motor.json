@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:coated_silver_wire_2mm",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:electrum_wire_2mm",
+      "count": 4
+    },
+    {
+      "item": "orionstech:stainless_steel_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:steel_magnetic_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:hv_motor",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 200
+}

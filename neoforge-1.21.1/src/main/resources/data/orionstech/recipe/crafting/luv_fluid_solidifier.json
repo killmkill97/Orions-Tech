@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "B": {
+      "item": "orionstech:luv_piston"
+    },
+    "C": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "D": {
+      "tag": "c:circuits/luv"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/luv"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "H": {
+      "item": "orionstech:luv_pump"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_fluid_solidifier",
+    "count": 1
+  }
+}

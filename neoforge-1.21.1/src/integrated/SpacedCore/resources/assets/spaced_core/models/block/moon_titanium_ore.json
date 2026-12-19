@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": true,
+  "textures": {"particle": "spaced_core:block/moon_rock", "host": "spaced_core:block/moon_rock", "ore": "spaced_core:block/ore_gray"},
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"down": {"texture": "#host", "cullface": "down"}, "up": {"texture": "#host", "cullface": "up"}, "north": {"texture": "#host", "cullface": "north"}, "south": {"texture": "#host", "cullface": "south"}, "west": {"texture": "#host", "cullface": "west"}, "east": {"texture": "#host", "cullface": "east"}}},
+    {"from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01], "faces": {"down": {"texture": "#ore", "cullface": "down", "tintindex": 0}, "up": {"texture": "#ore", "cullface": "up", "tintindex": 0}, "north": {"texture": "#ore", "cullface": "north", "tintindex": 0}, "south": {"texture": "#ore", "cullface": "south", "tintindex": 0}, "west": {"texture": "#ore", "cullface": "west", "tintindex": 0}, "east": {"texture": "#ore", "cullface": "east", "tintindex": 0}}}
+  ]
+}

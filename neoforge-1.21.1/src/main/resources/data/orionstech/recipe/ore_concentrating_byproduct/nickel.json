@@ -1,0 +1,8 @@
+{
+  "type": "orionstech:ore_washing_byproduct",
+  "machine": "ore_concentrator",
+  "ore": "nickel",
+  "item": "orionstech:crushed_raw_magnesium",
+  "count": 1,
+  "chance": 0.75
+}

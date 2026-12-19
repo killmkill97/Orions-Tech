@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer2": "orionstech:item/motor_3",
+    "layer0": "orionstech:item/motor_1",
+    "layer1": "orionstech:item/motor_2"
+  }
+}

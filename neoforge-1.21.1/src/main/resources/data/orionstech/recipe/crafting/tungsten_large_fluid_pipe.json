@@ -1,0 +1,39 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:tungsten_large_fluid_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "B": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "G": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "A": {
+      "item": "orionstech:tungsten_plate"
+    },
+    "H": {
+      "item": "orionstech:tungsten_plate"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ]
+}

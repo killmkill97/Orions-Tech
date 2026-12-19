@@ -1,0 +1,5 @@
+{
+  "fluid": "orionstech:molten_computronium",
+  "loader": "neoforge:fluid_container",
+  "parent": "neoforge:item/bucket"
+}

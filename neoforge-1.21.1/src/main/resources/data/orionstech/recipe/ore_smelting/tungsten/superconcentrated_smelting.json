@@ -1,0 +1,13 @@
+{
+  "ingredient": {
+    "item": "orionstech:superconcentrated_tungsten_ore"
+  },
+  "experience": 0.7,
+  "cookingtime": 200,
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "result": {
+    "id": "orionstech:tungsten_ingot",
+    "count": 16
+  }
+}

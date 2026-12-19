@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "age=0": { "model": "spaced_core:block/moon_fungus_0" },
+    "age=1": { "model": "spaced_core:block/moon_fungus_1" },
+    "age=2": { "model": "spaced_core:block/moon_fungus_2" }
+  }
+}

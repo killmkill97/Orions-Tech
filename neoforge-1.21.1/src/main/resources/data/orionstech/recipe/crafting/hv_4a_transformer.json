@@ -1,0 +1,24 @@
+{
+  "pattern": [
+    " AA",
+    "BH ",
+    " AA"
+  ],
+  "key": {
+    "H": {
+      "item": "orionstech:hv_hull"
+    },
+    "A": {
+      "item": "orionstech:coated_silver_wire_4mm"
+    },
+    "B": {
+      "item": "orionstech:coated_aluminum_wire_4mm"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:hv_4a_transformer",
+    "count": 1
+  },
+  "category": "misc"
+}

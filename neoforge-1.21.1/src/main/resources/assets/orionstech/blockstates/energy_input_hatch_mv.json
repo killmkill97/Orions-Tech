@@ -1,0 +1,21 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "kmutliblock:block/energy_input_hatch_mv"
+        },
+        "facing=east": {
+            "model": "kmutliblock:block/energy_input_hatch_mv",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "kmutliblock:block/energy_input_hatch_mv",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "kmutliblock:block/energy_input_hatch_mv",
+            "y": 270
+        },
+        "facing=up": { "model": "kmutliblock:block/energy_input_hatch_mv", "x": 270 },
+        "facing=down": { "model": "kmutliblock:block/energy_input_hatch_mv", "x": 90 }
+    }
+}

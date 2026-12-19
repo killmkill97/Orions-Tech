@@ -1,0 +1,24 @@
+{
+  "multiblock": "orionstech:electric_blast_furnace",
+  "required_structure": "main",
+  "category": "blast_furnace",
+  "required_coil_grade": 2,
+  "hooks": {
+    "on_start": "orionstech:ebf/start",
+    "on_processing_tick": "orionstech:ebf/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:molybdenum_carbide_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:molybdenum_carbide_ingot",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 240
+}

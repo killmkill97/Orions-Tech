@@ -1,0 +1,17 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:mv_hull", "count": 1 },
+    { "item": "orionstech:mv_motor", "count": 4 },
+    { "item": "orionstech:aluminum_rotor", "count": 4 },
+    { "item": "orionstech:aluminum_large_fluid_pipe", "count": 2 },
+    { "item": "orionstech:mv_emitter", "count": 1 },
+    { "tag": "c:circuits/mv", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:mv_super_tank", "count": 4 }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 200
+}

@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:wooden_circuit_board"
+    },
+    {
+      "tag": "c:components/resistors"
+    },
+    {
+      "item": "orionstech:soc_chip",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_solder_alloy",
+      "amount": 18
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:advanced1",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 160
+}

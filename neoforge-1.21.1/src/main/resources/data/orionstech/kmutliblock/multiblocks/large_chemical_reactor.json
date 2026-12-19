@@ -1,0 +1,162 @@
+{
+  "display_name": "대형 화학 반응기",
+  "machine_nbt": "orionstech:large_chemical_reactor",
+  "variables": {
+    "large_chemical_reactor_tier": {
+      "type": "int",
+      "default": -1
+    }
+  },
+  "structures": {
+    "main": {
+      "casing": "orionstech:chemical_reaction_casing",
+      "controller_offset": [1, 1, 0],
+      "layers": [
+        ["AAA", "AAA", "AAA"],
+        ["A#A", "APA", "ACA"],
+        ["AAA", "AAA", "AAA"]
+      ],
+      "keys": {
+        "A": {
+          "blocks": ["orionstech:chemical_reaction_casing"]
+        },
+        "P": {
+          "blocks": ["orionstech:chemical_reaction_pipe_casing"]
+        },
+        "C": {
+          "tags": ["orionstech:ebf_coils"]
+        },
+        "#": {
+          "controller": true
+        }
+      },
+      "parts": {
+        "replaceable_keys": ["A"],
+        "allowed": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"],
+        "minimum_blocks": {
+          "A": 6
+        }
+      }
+    },
+    "left": {
+      "casing": "orionstech:chemical_reaction_casing",
+      "controller_offset": [1, 1, 0],
+      "layers": [
+        ["AAA", "AAA", "AAA"],
+        ["A#A", "CPA", "AAA"],
+        ["AAA", "AAA", "AAA"]
+      ],
+      "keys": {
+        "A": {
+          "blocks": ["orionstech:chemical_reaction_casing"]
+        },
+        "P": {
+          "blocks": ["orionstech:chemical_reaction_pipe_casing"]
+        },
+        "C": {
+          "tags": ["orionstech:ebf_coils"]
+        },
+        "#": {
+          "controller": true
+        }
+      },
+      "parts": {
+        "replaceable_keys": ["A"],
+        "allowed": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"],
+        "minimum_blocks": {
+          "A": 6
+        }
+      }
+    },
+    "right": {
+      "casing": "orionstech:chemical_reaction_casing",
+      "controller_offset": [1, 1, 0],
+      "layers": [
+        ["AAA", "AAA", "AAA"],
+        ["A#A", "APC", "AAA"],
+        ["AAA", "AAA", "AAA"]
+      ],
+      "keys": {
+        "A": {
+          "blocks": ["orionstech:chemical_reaction_casing"]
+        },
+        "P": {
+          "blocks": ["orionstech:chemical_reaction_pipe_casing"]
+        },
+        "C": {
+          "tags": ["orionstech:ebf_coils"]
+        },
+        "#": {
+          "controller": true
+        }
+      },
+      "parts": {
+        "replaceable_keys": ["A"],
+        "allowed": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"],
+        "minimum_blocks": {
+          "A": 6
+        }
+      }
+    },
+    "bottom": {
+      "casing": "orionstech:chemical_reaction_casing",
+      "controller_offset": [1, 1, 0],
+      "layers": [
+        ["AAA", "ACA", "AAA"],
+        ["A#A", "APA", "AAA"],
+        ["AAA", "AAA", "AAA"]
+      ],
+      "keys": {
+        "A": {
+          "blocks": ["orionstech:chemical_reaction_casing"]
+        },
+        "P": {
+          "blocks": ["orionstech:chemical_reaction_pipe_casing"]
+        },
+        "C": {
+          "tags": ["orionstech:ebf_coils"]
+        },
+        "#": {
+          "controller": true
+        }
+      },
+      "parts": {
+        "replaceable_keys": ["A"],
+        "allowed": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"],
+        "minimum_blocks": {
+          "A": 6
+        }
+      }
+    },
+    "top": {
+      "casing": "orionstech:chemical_reaction_casing",
+      "controller_offset": [1, 1, 0],
+      "layers": [
+        ["AAA", "AAA", "AAA"],
+        ["A#A", "APA", "AAA"],
+        ["AAA", "ACA", "AAA"]
+      ],
+      "keys": {
+        "A": {
+          "blocks": ["orionstech:chemical_reaction_casing"]
+        },
+        "P": {
+          "blocks": ["orionstech:chemical_reaction_pipe_casing"]
+        },
+        "C": {
+          "tags": ["orionstech:ebf_coils"]
+        },
+        "#": {
+          "controller": true
+        }
+      },
+      "parts": {
+        "replaceable_keys": ["A"],
+        "allowed": ["item_input", "item_output", "fluid_input", "fluid_output", "energy_input"],
+        "minimum_blocks": {
+          "A": 6
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "C": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "tag": "c:circuits/luv"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/luv"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    "H": {
+      "item": "orionstech:luv_pump"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_chemical_reactor",
+    "count": 1
+  }
+}

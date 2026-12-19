@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "kmutliblock:block/energy_output_hatch_lv"
+        },
+        "facing=east": {
+            "model": "kmutliblock:block/energy_output_hatch_lv",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "kmutliblock:block/energy_output_hatch_lv",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "kmutliblock:block/energy_output_hatch_lv",
+            "y": 270
+        }
+    }
+}

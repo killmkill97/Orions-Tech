@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:nickel_foil"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:nickel_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    " E ",
+    " H "
+  ]
+}

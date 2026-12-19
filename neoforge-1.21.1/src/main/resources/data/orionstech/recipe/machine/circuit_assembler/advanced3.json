@@ -1,0 +1,42 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:advanced2",
+      "count": 2
+    },
+    {
+      "item": "orionstech:wooden_circuit_board"
+    },
+    {
+      "tag": "c:components/transistors",
+      "count": 2
+    },
+    {
+      "tag": "c:components/inductors",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:iron_wire",
+      "count": 4
+    },
+    {
+      "item": "orionstech:coated_cupronickel_wire",
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_solder_alloy",
+      "amount": 18
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:advanced3"
+    }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 80
+}

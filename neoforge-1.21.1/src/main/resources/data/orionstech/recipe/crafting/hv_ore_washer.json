@@ -1,0 +1,41 @@
+{
+  "result": {
+    "id": "orionstech:hv_ore_washer",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "B": {
+      "tag": "c:circuits/hv"
+    },
+    "C": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "D": {
+      "item": "orionstech:hv_motor"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "item": "orionstech:hv_motor"
+    },
+    "G": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "H": {
+      "tag": "c:circuits/hv"
+    },
+    "I": {
+      "item": "orionstech:stainless_steel_rotor"
+    }
+  },
+  "type": "minecraft:crafting_shaped"
+}

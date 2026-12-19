@@ -1,0 +1,36 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 512,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:battery_alloy_foil",
+      "count": 16
+    },
+    {
+      "item": "orionstech:battery_alloy_plate",
+      "count": 8
+    },
+    {
+      "item": "orionstech:hv_substation_battery",
+      "count": 1
+    },
+    {
+      "item": "gridengineering:coated_electrum_wire_2mm",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:energy_battery",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 576
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:aluminum_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:aluminum_block"
+    }
+  ],
+  "category": "misc"
+}

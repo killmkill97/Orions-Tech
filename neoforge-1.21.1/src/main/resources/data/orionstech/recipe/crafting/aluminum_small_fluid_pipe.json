@@ -1,0 +1,24 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:aluminum_small_fluid_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "E": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    "DEF",
+    "   "
+  ]
+}

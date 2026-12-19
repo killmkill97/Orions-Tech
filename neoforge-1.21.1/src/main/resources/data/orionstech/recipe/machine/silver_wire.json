@@ -1,0 +1,17 @@
+{
+  "energy_per_tick": 8,
+  "machine": "wiremill",
+  "item_inputs": [
+    {
+      "item": "orionstech:silver_ingot"
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:silver_wire",
+      "count": 2
+    }
+  ],
+  "type": "orionstech:machine",
+  "duration_ticks": 100
+}

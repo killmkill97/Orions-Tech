@@ -1,0 +1,24 @@
+{
+  "machine": "fluid_solidifier",
+  "duration_ticks": 100,
+  "item_outputs": [
+    {
+      "count": 1,
+      "item": "orionstech:polyethylene_plate"
+    }
+  ],
+  "energy_per_tick": 4,
+  "type": "orionstech:machine",
+  "item_inputs": [
+    {
+      "consumed": false,
+      "item": "orionstech:plate_mold"
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polyethylene",
+      "amount": 144
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "down": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "west": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "south": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "up": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "east": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "orionstech:block/pipe/pipe",
+    "particle": "orionstech:block/pipe/pipe"
+  }
+}

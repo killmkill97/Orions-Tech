@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:copper_wire"
+    },
+    "B": {
+      "item": "gridengineering:iron_wire"
+    },
+    "C": {
+      "item": "gridengineering:copper_wire"
+    },
+    "D": {
+      "item": "gridengineering:iron_wire"
+    },
+    "E": {
+      "tag": "minecraft:wooden_slabs"
+    },
+    "F": {
+      "item": "gridengineering:iron_wire"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "item": "gridengineering:iron_wire"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:wooden_circuit_board",
+    "count": 1
+  }
+}

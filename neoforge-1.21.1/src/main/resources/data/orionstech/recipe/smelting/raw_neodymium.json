@@ -1,0 +1,13 @@
+{
+  "cookingtime": 200,
+  "category": "misc",
+  "result": {
+    "id": "orionstech:neodymium_ingot",
+    "count": 1
+  },
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "orionstech:raw_neodymium"
+  },
+  "experience": 0.7
+}

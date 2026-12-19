@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "spaced_core:block/creative_power" },
+    "facing=east": { "model": "spaced_core:block/creative_power", "y": 90 },
+    "facing=south": { "model": "spaced_core:block/creative_power", "y": 180 },
+    "facing=west": { "model": "spaced_core:block/creative_power", "y": 270 }
+  }
+}

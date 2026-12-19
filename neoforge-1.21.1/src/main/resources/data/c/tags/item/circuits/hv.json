@@ -1,0 +1,20 @@
+{
+  "values": [
+    "orionstech:advanced3",
+    "orionstech:nano2",
+    "orionstech:pico1",
+    {
+      "id": "orionstech:basic_processor_assembly",
+      "required": false
+    },
+    {
+      "id": "orionstech:improved_processor_basic_chip",
+      "required": false
+    },
+    {
+      "id": "orionstech:nano_processor",
+      "required": false
+    }
+  ],
+  "replace": false
+}

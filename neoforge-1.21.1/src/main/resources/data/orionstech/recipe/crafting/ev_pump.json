@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abc",
+    "ded",
+    "cba"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:kanthal_wire"
+    },
+    "b": {
+      "tag": "c:plates/any_rubber"
+    },
+    "c": {
+      "item": "orionstech:titanium_medium_fluid_pipe"
+    },
+    "d": {
+      "item": "orionstech:ev_motor"
+    },
+    "e": {
+      "item": "orionstech:titanium_rotor"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_pump",
+    "count": 1
+  }
+}

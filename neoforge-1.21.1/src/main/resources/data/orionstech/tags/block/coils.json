@@ -1,0 +1,11 @@
+{
+    "replace": false,
+    "values": [
+        "orionstech:copper_coil",
+        "orionstech:api_cupronickel_coil",
+        "orionstech:electrum_coil",
+        "orionstech:api_kanthal_coil",
+        "orionstech:api_nichrome_coil",
+        "orionstech:hss_g_coil"
+    ]
+}

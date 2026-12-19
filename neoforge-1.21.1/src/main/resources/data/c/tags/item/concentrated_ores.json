@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#c:concentrated_ores/niobium",
+    "#c:concentrated_ores/bismuth",
+    "#c:concentrated_ores/vanadium",
+    "#c:concentrated_ores/boron",
+    "#c:concentrated_ores/tin",
+    "#c:concentrated_ores/nickel",
+    "#c:concentrated_ores/tungsten",
+    "#c:concentrated_ores/silver",
+    "#c:concentrated_ores/aluminum",
+    "#c:concentrated_ores/zinc",
+    "#c:concentrated_ores/iron",
+    "#c:concentrated_ores/copper",
+    "#c:concentrated_ores/gold",
+    "#c:concentrated_ores/coal",
+    "#c:concentrated_ores/redstone",
+    "#c:concentrated_ores/sulfur",
+    "#c:concentrated_ores/lead",
+    "#c:concentrated_ores/neodymium",
+    "#c:concentrated_ores/lithium",
+    "#c:concentrated_ores/antimony",
+    "#c:concentrated_ores/magnesium",
+    "#c:concentrated_ores/ilmenite",
+    "#c:concentrated_ores/phosphorus"
+  ],
+  "replace": false
+}

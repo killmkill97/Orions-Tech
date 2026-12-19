@@ -1,0 +1,22 @@
+{
+  "item_inputs": [
+    {
+      "item": "orionstech:iron_dust",
+      "count": 2
+    },
+    {
+      "item": "orionstech:nickel_dust",
+      "count": 1
+    }
+  ],
+  "duration_ticks": 40,
+  "machine": "mixer",
+  "item_outputs": [
+    {
+      "item": "orionstech:invar_dust",
+      "count": 3
+    }
+  ],
+  "type": "orionstech:machine",
+  "energy_per_tick": 4
+}

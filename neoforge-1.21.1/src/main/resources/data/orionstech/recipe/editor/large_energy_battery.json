@@ -1,0 +1,36 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:battery_alloy_foil",
+      "count": 32
+    },
+    {
+      "item": "orionstech:battery_alloy_plate",
+      "count": 16
+    },
+    {
+      "item": "orionstech:ev_substation_battery",
+      "count": 1
+    },
+    {
+      "item": "orionstech:coated_aluminum_wire_4mm",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:large_energy_battery",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 1152
+    }
+  ]
+}

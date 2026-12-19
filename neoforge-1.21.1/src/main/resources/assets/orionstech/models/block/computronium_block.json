@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#base",
+    "base": "orionstech:block/meterial_block_tint",
+    "glow": "orionstech:block/life/pattern_0"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"texture": "#base", "cullface": "down", "tintindex": 0},
+        "up": {"texture": "#base", "cullface": "up", "tintindex": 0},
+        "north": {"texture": "#base", "cullface": "north", "tintindex": 0},
+        "south": {"texture": "#base", "cullface": "south", "tintindex": 0},
+        "west": {"texture": "#base", "cullface": "west", "tintindex": 0},
+        "east": {"texture": "#base", "cullface": "east", "tintindex": 0}
+      }
+    },
+    {
+      "from": [-0.001, -0.001, -0.001],
+      "to": [16.001, 16.001, 16.001],
+      "shade": false,
+      "faces": {
+        "down": {"texture": "#glow", "cullface": "down", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#glow", "cullface": "up", "uv": [0, 0, 16, 16]},
+        "north": {"texture": "#glow", "cullface": "north", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#glow", "cullface": "south", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#glow", "cullface": "west", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#glow", "cullface": "east", "uv": [0, 0, 16, 16]}
+      }
+    }
+  ]
+}

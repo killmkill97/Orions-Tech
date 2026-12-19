@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    " EF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "B": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "C": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "E": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "F": {
+      "item": "orionstech:hv_piston"
+    },
+    "G": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "H": {
+      "tag": "c:circuits/hv"
+    },
+    "I": {
+      "item": "orionstech:hv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_robot_arm",
+    "count": 1
+  }
+}

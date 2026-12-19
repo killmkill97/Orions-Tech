@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:graphene_wire",
+    "orionstech:coated_graphene_wire",
+    "orionstech:graphene_wire_2mm",
+    "orionstech:coated_graphene_wire_2mm",
+    "orionstech:graphene_wire_4mm",
+    "orionstech:coated_graphene_wire_4mm",
+    "orionstech:graphene_wire_8mm",
+    "orionstech:coated_graphene_wire_8mm",
+    "orionstech:graphene_wire_16mm",
+    "orionstech:coated_graphene_wire_16mm"
+  ]
+}

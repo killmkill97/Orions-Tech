@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "cdc",
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:luv_motor"
+    },
+    "b": {
+      "item": "orionstech:luv_pump"
+    },
+    "c": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "d": {
+      "item": "orionstech:luv_hull"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_gas_turbine",
+    "count": 1
+  }
+}

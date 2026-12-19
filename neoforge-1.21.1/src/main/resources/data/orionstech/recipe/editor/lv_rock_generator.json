@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:lv_rock_generator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:steel_rotor"
+    },
+    "B": {
+      "item": "orionstech:lv_piston"
+    },
+    "C": {
+      "item": "orionstech:steel_rotor"
+    },
+    "D": {
+      "tag": "c:circuits/lv"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/lv"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire"
+    }
+  }
+}

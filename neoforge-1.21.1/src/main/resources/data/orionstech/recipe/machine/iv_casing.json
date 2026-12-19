@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:tungsten_steel_plate",
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:iv_casing",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 40
+}

@@ -1,0 +1,10 @@
+{
+  "type": "orionstech:void_bubbles",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:the_void", "layers": [],
+      "lakes": false, "features": false, "structure_overrides": []
+    }
+  }
+}

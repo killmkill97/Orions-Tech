@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "B": {
+      "item": "orionstech:advanced3"
+    },
+    "C": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "item": "orionstech:stainless_steel_rotor"
+    },
+    "G": {
+      "item": "orionstech:hv_motor"
+    },
+    "H": {
+      "item": "orionstech:advanced3"
+    },
+    "I": {
+      "item": "orionstech:hv_motor"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:hv_mixer"
+  }
+}

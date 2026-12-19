@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "B": {
+      "item": "orionstech:ev_pump"
+    },
+    "C": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "item": "orionstech:titanium_rotor"
+    },
+    "G": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:ev_motor"
+    },
+    "I": {
+      "item": "orionstech:kanthal_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_steam_turbine",
+    "count": 1
+  }
+}

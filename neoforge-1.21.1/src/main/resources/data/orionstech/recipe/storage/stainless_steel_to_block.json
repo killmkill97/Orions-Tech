@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "orionstech:metal_storage",
+  "result": {
+    "id": "orionstech:stainless_steel_block",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "tag": "c:ingots/stainless_steel"
+    }
+  ],
+  "category": "building"
+}

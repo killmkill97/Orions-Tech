@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:superconcentrated_sulfur_ore"
+  },
+  "result": {
+    "count": 32,
+    "id": "orionstech:sulfur_dust"
+  },
+  "category": "misc"
+}

@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "electrolyzer",
+  "item_inputs": [
+    {
+      "item": "orionstech:salt_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:sodium_dust",
+      "count": 1
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:chlorine",
+      "amount": 100
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 100
+}

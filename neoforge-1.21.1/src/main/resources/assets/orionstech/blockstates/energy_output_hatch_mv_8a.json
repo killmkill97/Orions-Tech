@@ -1,0 +1,21 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "orionstech:block/energy_output_hatch_mv_8a"
+        },
+        "facing=east": {
+            "model": "orionstech:block/energy_output_hatch_mv_8a",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "orionstech:block/energy_output_hatch_mv_8a",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "orionstech:block/energy_output_hatch_mv_8a",
+            "y": 270
+        },
+        "facing=up": { "model": "orionstech:block/energy_output_hatch_mv_8a", "x": 270 },
+        "facing=down": { "model": "orionstech:block/energy_output_hatch_mv_8a", "x": 90 }
+    }
+}

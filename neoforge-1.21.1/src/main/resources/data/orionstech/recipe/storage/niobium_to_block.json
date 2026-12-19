@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:niobium_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "tag": "c:ingots/niobium"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

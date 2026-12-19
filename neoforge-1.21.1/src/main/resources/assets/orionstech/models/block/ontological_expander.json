@@ -1,0 +1,23 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/chemical_reaction_pipe_casing",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "orionstech:block/basement_universe_expandable_ontologically_oriented_casing",
+    "particle": "#all",
+    "overlay": "orionstech:block/ontological_expander"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:basement_universe_expandable_ontologically_oriented_casing",
+      "orionstech:ontological_expander",
+      "orionstech:ontological_sustainer",
+      "orionstech:basement_universe_generator",
+      "orionstech:field_stabilizer",
+      "orionstech:basement_universal_near_absolute_zero_hyperoptical_cooling_unit",
+      "orionstech:s7_entities_controller"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "orionstech:advanced2",
+    "orionstech:nano1",
+    {
+      "id": "orionstech:basic_processor_basic_chip",
+      "required": false
+    },
+    {
+      "id": "orionstech:improved_processor",
+      "required": false
+    }
+  ],
+  "replace": false
+}

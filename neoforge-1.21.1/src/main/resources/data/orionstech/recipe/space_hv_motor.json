@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAS",
+    "AMA",
+    "SAC"
+  ],
+  "key": {
+    "C": {
+      "item": "gridengineering:coated_gold_wire"
+    },
+    "A": {
+      "item": "gridengineering:electrum_wire"
+    },
+    "S": {
+      "item": "orionstech:duralumin_rod"
+    },
+    "M": {
+      "item": "orionstech:magnetic_steel_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:space_hv_motor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "gridengineering:coated_gold_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "gridengineering:electrum_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:duralumin_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:magnetic_steel_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:space_hv_motor"
+    }
+  ]
+}

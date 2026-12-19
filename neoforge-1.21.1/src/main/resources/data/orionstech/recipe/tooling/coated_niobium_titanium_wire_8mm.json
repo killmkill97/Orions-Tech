@@ -1,0 +1,24 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:coated_niobium_titanium_wire_8mm"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:niobium_titanium_wire_8mm"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "B": {
+      "item": "orionstech:luv_pump"
+    },
+    "C": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:luv_motor"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_steam_turbine",
+    "count": 1
+  }
+}

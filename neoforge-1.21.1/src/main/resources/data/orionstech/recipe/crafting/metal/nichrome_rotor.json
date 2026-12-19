@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:nichrome_plate"
+    },
+    "C": {
+      "item": "orionstech:nichrome_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:nichrome_plate"
+    },
+    "G": {
+      "item": "orionstech:nichrome_plate"
+    },
+    "E": {
+      "item": "orionstech:nichrome_ring"
+    },
+    "D": {
+      "item": "orionstech:nichrome_rod"
+    },
+    "F": {
+      "item": "orionstech:nichrome_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:nichrome_rotor"
+  }
+}

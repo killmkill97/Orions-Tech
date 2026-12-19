@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:chromium_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:nickel_dust",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:nichrome_dust",
+      "count": 3
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 100
+}

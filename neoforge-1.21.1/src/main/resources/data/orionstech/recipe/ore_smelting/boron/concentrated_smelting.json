@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:concentrated_boron_ore"
+  },
+  "result": {
+    "id": "orionstech:boron_dust",
+    "count": 4
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

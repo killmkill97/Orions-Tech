@@ -1,0 +1,4 @@
+{
+  "parent": "orionstech:block/electric_blast_furnace_controller",
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,25 @@
+{
+    "loader": "fusion:model",
+    "type": "fusion:connecting",
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:cutout",
+    "connections": { "type": "fusion:is_same_block" },
+    "textures": {
+        "frame": "orionstech:block/frame",
+        "particle": "#frame"
+    },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "down": { "texture": "#frame", "tintindex": 0, "cullface": "down" },
+                "up": { "texture": "#frame", "tintindex": 0, "cullface": "up" },
+                "north": { "texture": "#frame", "tintindex": 0, "cullface": "north" },
+                "south": { "texture": "#frame", "tintindex": 0, "cullface": "south" },
+                "west": { "texture": "#frame", "tintindex": 0, "cullface": "west" },
+                "east": { "texture": "#frame", "tintindex": 0, "cullface": "east" }
+            }
+        }
+    ]
+}

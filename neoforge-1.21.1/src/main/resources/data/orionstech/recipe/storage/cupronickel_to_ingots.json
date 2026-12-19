@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:cupronickel_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:cupronickel_block"
+    }
+  ],
+  "category": "misc"
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:titanium_plate"
+    },
+    "B": {
+      "item": "orionstech:titanium_plate"
+    },
+    "C": {
+      "item": "orionstech:titanium_plate"
+    },
+    "D": {
+      "item": "orionstech:ev_motor"
+    },
+    "E": {
+      "item": "orionstech:coated_aluminum_wire_2mm"
+    },
+    "F": {
+      "item": "orionstech:ev_motor"
+    },
+    "G": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:titanium_rod"
+    },
+    "I": {
+      "item": "orionstech:titanium_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_piston",
+    "count": 1
+  }
+}

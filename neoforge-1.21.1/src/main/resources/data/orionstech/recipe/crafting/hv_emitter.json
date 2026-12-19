@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/hv"
+    },
+    "B": {
+      "item": "minecraft:ender_pearl"
+    },
+    "C": {
+      "tag": "c:circuits/hv"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:coated_silver_wire_4mm"
+    },
+    "F": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "I": {
+      "item": "orionstech:stainless_steel_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_emitter",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    { "item": "gridengineering:iron_wire" },
+    { "tag": "c:plates/any_rubber" }
+  ],
+  "result": {
+    "id": "gridengineering:coated_iron_wire",
+    "count": 1
+  }
+}

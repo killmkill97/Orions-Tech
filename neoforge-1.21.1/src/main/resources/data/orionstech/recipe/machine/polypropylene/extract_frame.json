@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extractor",
+  "item_inputs": [
+    {
+      "item": "orionstech:polypropylene_frame",
+      "count": 1
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 576
+    }
+  ],
+  "energy_per_tick": 4,
+  "duration_ticks": 100
+}

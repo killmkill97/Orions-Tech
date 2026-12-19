@@ -1,0 +1,110 @@
+{
+  "display_name": "Generated Multiblock",
+  "controller_offset": [3, 2, 2],
+  "layers": [
+    [
+      "       ",
+      " AAAAA ",
+      " AAAAA ",
+      " AAAAA ",
+      " AAAAA ",
+      " AAAAA ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "   A   ",
+      "  ABA  ",
+      "   A   ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "   #   ",
+      "  ABA  ",
+      "   A   ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "   A   ",
+      "  ABA  ",
+      "   A   ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "  AAA  ",
+      " ABBBA ",
+      " ABCBA ",
+      " ABBBA ",
+      "  AAA  ",
+      "       "
+    ],
+    [
+      " AAAAA ",
+      "AACCCAA",
+      "AC   CA",
+      "AC C CA",
+      "AC   CA",
+      "AACCCAA",
+      " AAAAA "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   C   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   C   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   C   ",
+      "       ",
+      "       ",
+      "       "
+    ],
+    [
+      "       ",
+      "       ",
+      "       ",
+      "   C   ",
+      "       ",
+      "       ",
+      "       "
+    ]
+  ],
+  "keys": {
+    "#": { "controller": true },
+    "A": { "blocks": ["orionstech:observation_casing"] },
+    "B": { "blocks": ["orionstech:celestial_mechanism"] },
+    "C": { "blocks": ["orionstech:astronomical_lens"] },
+    " ": { "wildcard": true }
+  },
+  "parts": {
+    "replaceable_keys": ["A"],
+    "allowed": [],
+    "key_allowed": { "A": ["data_input", "item_input"] },
+    "key_voltage_ranges": {},
+    "minimum": {}
+  }
+}

@@ -1,0 +1,34 @@
+{
+    "variants": {
+        "facing=north,loading=true": {
+            "model": "spaced_core:block/rocket_fluid_loader_load"
+        },
+        "facing=north,loading=false": {
+            "model": "spaced_core:block/rocket_fluid_loader_unload"
+        },
+        "facing=east,loading=true": {
+            "model": "spaced_core:block/rocket_fluid_loader_load",
+            "y": 90
+        },
+        "facing=east,loading=false": {
+            "model": "spaced_core:block/rocket_fluid_loader_unload",
+            "y": 90
+        },
+        "facing=south,loading=true": {
+            "model": "spaced_core:block/rocket_fluid_loader_load",
+            "y": 180
+        },
+        "facing=south,loading=false": {
+            "model": "spaced_core:block/rocket_fluid_loader_unload",
+            "y": 180
+        },
+        "facing=west,loading=true": {
+            "model": "spaced_core:block/rocket_fluid_loader_load",
+            "y": 270
+        },
+        "facing=west,loading=false": {
+            "model": "spaced_core:block/rocket_fluid_loader_unload",
+            "y": 270
+        }
+    }
+}

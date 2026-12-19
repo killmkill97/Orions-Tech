@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "   "
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:polyethylene_plate"
+    },
+    "B": {
+      "item": "orionstech:niobium_titanium_foil"
+    },
+    "C": {
+      "item": "orionstech:polyethylene_plate"
+    },
+    "D": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:luv_casing"
+    },
+    "F": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_hull",
+    "count": 1
+  }
+}
+

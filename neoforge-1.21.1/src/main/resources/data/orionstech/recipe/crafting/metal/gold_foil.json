@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:gold_foil"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:gold_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    " E ",
+    " H "
+  ]
+}

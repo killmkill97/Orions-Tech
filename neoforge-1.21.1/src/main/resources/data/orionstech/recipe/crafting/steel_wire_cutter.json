@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": {
+      "item": "orionstech:steel_ring"
+    },
+    "P": {
+      "item": "orionstech:steel_plate"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:steel_wire_cutter"
+  },
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "SRP",
+    " S "
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:lead_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:tin_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:bismuth_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_dust",
+      "count": 3
+    }
+  ],
+  "energy_per_tick": 16,
+  "duration_ticks": 100
+}

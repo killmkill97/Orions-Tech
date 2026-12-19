@@ -1,0 +1,41 @@
+{
+  "result": {
+    "id": "orionstech:iv_ore_washer",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "B": {
+      "tag": "c:circuits/iv"
+    },
+    "C": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "D": {
+      "item": "orionstech:iv_motor"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:iv_motor"
+    },
+    "G": {
+      "item": "orionstech:tungsten_steel_rotor"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:tungsten_steel_rotor"
+    }
+  },
+  "type": "minecraft:crafting_shaped"
+}

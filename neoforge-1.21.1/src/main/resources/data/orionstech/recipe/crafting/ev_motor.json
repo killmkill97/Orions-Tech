@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:coated_aluminum_wire_2mm"
+    },
+    "B": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "C": {
+      "item": "orionstech:titanium_rod"
+    },
+    "D": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:neodymium_magnetic_rod"
+    },
+    "F": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "G": {
+      "item": "orionstech:titanium_rod"
+    },
+    "H": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "I": {
+      "item": "orionstech:coated_aluminum_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_motor",
+    "count": 1
+  }
+}

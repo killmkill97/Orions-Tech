@@ -1,0 +1,24 @@
+{
+  "energy_per_tick": 96,
+  "duration_ticks": 300,
+  "required_structure": "main",
+  "category": "blast_furnace",
+  "item_outputs": [
+    {
+      "count": 1,
+      "item": "orionstech:solder_alloy_ingot"
+    }
+  ],
+  "item_inputs": [
+    {
+      "count": 1,
+      "item": "orionstech:solder_alloy_dust"
+    }
+  ],
+  "multiblock": "orionstech:electric_blast_furnace",
+  "hooks": {
+    "on_processing_tick": "orionstech:ebf/tick",
+    "on_start": "orionstech:ebf/start"
+  },
+  "required_coil_grade": 1
+}

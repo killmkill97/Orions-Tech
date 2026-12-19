@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:diode",
+      "count": 8
+    },
+    {
+      "item": "orionstech:lv_hull"
+    },
+    {
+      "tag": "c:circuits/lv",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:copper_wire_2mm",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:lv_diode",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 200
+}

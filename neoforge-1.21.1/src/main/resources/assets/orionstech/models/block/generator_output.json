@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "orionstech:block/lv_casing",
+    "casing": "orionstech:block/lv_casing",
+    "front": "orionstech:block/machine_front/machine_hull"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        -0.025
+      ],
+      "to": [
+        16,
+        16,
+        -0.015
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

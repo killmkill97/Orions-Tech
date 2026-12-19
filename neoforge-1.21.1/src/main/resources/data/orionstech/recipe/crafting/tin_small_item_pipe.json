@@ -1,0 +1,24 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:tin_small_item_pipe"
+  },
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "E": {
+      "item": "orionstech:tin_plate"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    "DEF",
+    "   "
+  ]
+}

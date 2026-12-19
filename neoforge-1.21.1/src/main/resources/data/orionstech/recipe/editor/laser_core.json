@@ -1,0 +1,44 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 256,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:glass_lens",
+      "count": 2
+    },
+    {
+      "item": "orionstech:molybdenum_plate",
+      "count": 8
+    },
+    {
+      "item": "orionstech:aluminum_frame",
+      "count": 2
+    },
+    {
+      "item": "orionstech:mv_emitter",
+      "count": 1
+    },
+    {
+      "tag": "c:circuits/hv",
+      "count": 1
+    },
+    {
+      "item": "orionstech:electrum_foil",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:laser_core",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:liquid_glass",
+      "amount": 576
+    }
+  ]
+}

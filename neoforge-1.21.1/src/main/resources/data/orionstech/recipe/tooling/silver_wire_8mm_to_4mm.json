@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:silver_wire_8mm"
+    }
+  ],
+  "result": {
+    "id": "orionstech:silver_wire_4mm",
+    "count": 2
+  }
+}

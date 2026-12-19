@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "orionstech:improved_processor_mainframe",
+      "required": false
+    },
+    {
+      "id": "orionstech:nano_processor_assembly",
+      "required": false
+    },
+    {
+      "id": "orionstech:pico_processor_basic_chip",
+      "required": false
+    },
+    {
+      "id": "orionstech:quantum_processor",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "lit=false": {
+            "model": "kmutliblock:block/hss_g_coil"
+        },
+        "lit=true": {
+            "model": "kmutliblock:block/hss_g_coil"
+        }
+    }
+}

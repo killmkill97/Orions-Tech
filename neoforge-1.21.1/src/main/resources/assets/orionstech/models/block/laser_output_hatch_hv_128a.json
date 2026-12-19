@@ -1,0 +1,14 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/laser_port",
+  "render_type": "minecraft:cutout",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "textures": {
+    "particle": "orionstech:block/hv_casing",
+    "casing": "orionstech:block/hv_casing",
+    "overlay": "orionstech:block/laser_emitter_128a"
+  }
+}

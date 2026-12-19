@@ -1,0 +1,41 @@
+{
+  "result": {
+    "id": "orionstech:luv_ore_washer",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "B": {
+      "tag": "c:circuits/luv"
+    },
+    "C": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "D": {
+      "item": "orionstech:luv_motor"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "item": "orionstech:luv_motor"
+    },
+    "G": {
+      "item": "orionstech:osmiridium_rotor"
+    },
+    "H": {
+      "tag": "c:circuits/luv"
+    },
+    "I": {
+      "item": "orionstech:osmiridium_rotor"
+    }
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "kmutliblock:block/single_machine_front_layered",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/bricks",
+    "casing": "minecraft:block/bricks",
+    "overlay": "orionstech:block/machine_front/steam_furnace"
+  }
+}

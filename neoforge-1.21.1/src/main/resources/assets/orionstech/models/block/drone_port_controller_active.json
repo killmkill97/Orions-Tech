@@ -1,0 +1,18 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/hv_large_chemical_reactor_active",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "casing": "orionstech:block/drone_casing",
+    "particle": "#casing"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:drone_casing",
+      "orionstech:drone_beacon",
+      "orionstech:drone_port_controller"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    { "item": "gridengineering:copper_wire_4mm" },
+    { "tag": "c:plates/any_rubber" },
+    { "tag": "c:plates/any_rubber" }
+  ],
+  "result": {
+    "id": "gridengineering:coated_copper_wire_4mm",
+    "count": 1
+  }
+}

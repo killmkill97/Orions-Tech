@@ -1,0 +1,22 @@
+{
+  "duration_ticks": 200,
+  "fluid_outputs": [
+    {
+      "amount": 288,
+      "fluid": "orionstech:polyethylene"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "fluid_inputs": [
+    {
+      "amount": 200,
+      "fluid": "orionstech:ethylene"
+    },
+    {
+      "amount": 100,
+      "fluid": "orionstech:oxygen"
+    }
+  ],
+  "type": "orionstech:machine",
+  "energy_per_tick": 64
+}

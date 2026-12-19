@@ -1,0 +1,22 @@
+{
+  "multiblock": "orionstech:electric_blast_furnace",
+  "category": "blast_furnace",
+  "item_inputs": [
+    { "item": "minecraft:iron_ingot", "count": 1 }
+  ],
+  "fluid_inputs": [
+    { "fluid": "orionstech:oxygen", "amount": 200 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:steel_ingot", "count": 1 }
+  ],
+  "duration_ticks": 80,
+  "energy_per_tick": 128,
+  "required_coil_grade": 2,
+  "required_structure": "main",
+  "restrict_input_smelting": false,
+  "hooks": {
+    "on_start": "orionstech:ebf/start",
+    "on_processing_tick": "orionstech:ebf/tick"
+  }
+}

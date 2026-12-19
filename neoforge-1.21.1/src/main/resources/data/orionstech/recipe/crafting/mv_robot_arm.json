@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    " EF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "B": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "C": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "E": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "F": {
+      "item": "orionstech:mv_piston"
+    },
+    "G": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "H": {
+      "tag": "c:circuits/mv"
+    },
+    "I": {
+      "item": "orionstech:mv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_robot_arm",
+    "count": 1
+  }
+}

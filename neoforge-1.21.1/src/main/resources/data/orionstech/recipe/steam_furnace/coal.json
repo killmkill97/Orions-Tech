@@ -1,0 +1,20 @@
+{
+  "type": "orionstech:steam_furnace",
+  "item_inputs": [
+    {
+      "items": ["minecraft:coal", "orionstech:coal_dust"],
+      "count": 2
+    },
+    {
+      "items": ["minecraft:iron_ingot"],
+      "count": 1
+    }
+  ],
+  "item_output": {
+    "item": "orionstech:steel_ingot",
+    "count": 1
+  },
+  "duration_ticks": 200,
+  "steam_per_tick": 10,
+  "priority": 1
+}

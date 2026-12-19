@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/ic/smd/inductor"
+  },
+  "parent": "minecraft:item/generated"
+}

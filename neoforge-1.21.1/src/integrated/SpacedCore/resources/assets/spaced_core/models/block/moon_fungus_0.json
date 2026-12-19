@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "spaced_core:block/moon_mushroom_0",
+    "particle": "spaced_core:block/moon_mushroom_0"
+  }
+}

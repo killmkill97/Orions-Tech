@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:aluminum_rod"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:aluminum_ingot"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:aluminum_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    "DE ",
+    " H "
+  ]
+}

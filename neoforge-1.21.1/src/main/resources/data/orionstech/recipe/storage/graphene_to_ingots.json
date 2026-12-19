@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "orionstech:graphene_ingot",
+    "count": 9
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orionstech:graphene_block"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/luv_assembler",
+  "textures": {
+    "front": "orionstech:block/machine_front/disassembler_active"
+  }
+}

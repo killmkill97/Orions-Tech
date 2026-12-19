@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "current_step=0,facing=north": {
+      "model": "orionstech:block/luv_diode"
+    },
+    "current_step=0,facing=east": {
+      "model": "orionstech:block/luv_diode",
+      "y": 90
+    },
+    "current_step=0,facing=south": {
+      "model": "orionstech:block/luv_diode",
+      "y": 180
+    },
+    "current_step=0,facing=west": {
+      "model": "orionstech:block/luv_diode",
+      "y": 270
+    },
+    "current_step=1,facing=north": {
+      "model": "orionstech:block/luv_diode_2a"
+    },
+    "current_step=1,facing=east": {
+      "model": "orionstech:block/luv_diode_2a",
+      "y": 90
+    },
+    "current_step=1,facing=south": {
+      "model": "orionstech:block/luv_diode_2a",
+      "y": 180
+    },
+    "current_step=1,facing=west": {
+      "model": "orionstech:block/luv_diode_2a",
+      "y": 270
+    },
+    "current_step=2,facing=north": {
+      "model": "orionstech:block/luv_diode_4a"
+    },
+    "current_step=2,facing=east": {
+      "model": "orionstech:block/luv_diode_4a",
+      "y": 90
+    },
+    "current_step=2,facing=south": {
+      "model": "orionstech:block/luv_diode_4a",
+      "y": 180
+    },
+    "current_step=2,facing=west": {
+      "model": "orionstech:block/luv_diode_4a",
+      "y": 270
+    },
+    "current_step=3,facing=north": {
+      "model": "orionstech:block/luv_diode_8a"
+    },
+    "current_step=3,facing=east": {
+      "model": "orionstech:block/luv_diode_8a",
+      "y": 90
+    },
+    "current_step=3,facing=south": {
+      "model": "orionstech:block/luv_diode_8a",
+      "y": 180
+    },
+    "current_step=3,facing=west": {
+      "model": "orionstech:block/luv_diode_8a",
+      "y": 270
+    },
+    "current_step=4,facing=north": {
+      "model": "orionstech:block/luv_diode_16a"
+    },
+    "current_step=4,facing=east": {
+      "model": "orionstech:block/luv_diode_16a",
+      "y": 90
+    },
+    "current_step=4,facing=south": {
+      "model": "orionstech:block/luv_diode_16a",
+      "y": 180
+    },
+    "current_step=4,facing=west": {
+      "model": "orionstech:block/luv_diode_16a",
+      "y": 270
+    }
+  }
+}

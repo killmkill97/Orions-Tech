@@ -1,0 +1,9 @@
+{
+  "parent": "kmutliblock:block/single_machine_front_layered",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "orionstech:block/heatproof_casing",
+    "casing": "orionstech:block/heatproof_casing",
+    "overlay": "orionstech:block/machine_front/contoller_front_default1"
+  }
+}

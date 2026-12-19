@@ -1,0 +1,20 @@
+{
+  "pattern": [
+    " H ",
+    " I ",
+    "   "
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": {
+      "item": "minecraft:copper_ingot"
+    },
+    "H": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "result": {
+    "id": "orionstech:copper_dust",
+    "count": 1
+  }
+}

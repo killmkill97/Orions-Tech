@@ -1,0 +1,18 @@
+{
+  "multiblock": "orionstech:electric_blast_furnace",
+  "category": "blast_furnace",
+  "item_inputs": [
+    { "item": "orionstech:lithium_dust", "count": 1 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:lithium_ingot", "count": 1 }
+  ],
+  "duration_ticks": 160,
+  "energy_per_tick": 128,
+  "required_coil_grade": 2,
+  "required_structure": "main",
+  "hooks": {
+    "on_start": "orionstech:ebf/start",
+    "on_processing_tick": "orionstech:ebf/tick"
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"neoforge:add_features","biomes":{"type":"neoforge:and","values":["#c:is_overworld",{"type":"neoforge:not","value":"#c:is_hot/overworld"},{"type":"neoforge:not","value":"#c:is_cold/overworld"},{"type":"neoforge:not","value":"#c:is_ocean"},{"type":"neoforge:not","value":"#c:is_river"}]},"features":"orionstech:rubber_tree","step":"vegetal_decoration"}

@@ -1,0 +1,5 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:cutout",
+  "textures": { "all": "spaced_core:item/broke_satellite_mechanism" }
+}

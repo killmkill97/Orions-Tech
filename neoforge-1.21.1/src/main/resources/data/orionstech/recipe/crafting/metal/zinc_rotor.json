@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:zinc_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:zinc_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:zinc_plate"
+    },
+    "E": {
+      "item": "orionstech:zinc_ring"
+    },
+    "I": {
+      "item": "orionstech:zinc_plate"
+    },
+    "D": {
+      "item": "orionstech:zinc_rod"
+    },
+    "G": {
+      "item": "orionstech:zinc_plate"
+    },
+    "A": {
+      "item": "orionstech:zinc_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:molybdenum_carbide_wire_16mm"
+    }
+  ],
+  "result": {
+    "id": "orionstech:molybdenum_carbide_wire_8mm",
+    "count": 2
+  }
+}

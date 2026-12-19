@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:electrum_foil"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:electrum_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    " E ",
+    " H "
+  ]
+}

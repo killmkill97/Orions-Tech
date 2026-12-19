@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "orionstech:item/conveyor_1",
+    "layer1": "orionstech:item/conveyor_2",
+    "layer2": "orionstech:item/conveyor_3"
+  }
+}

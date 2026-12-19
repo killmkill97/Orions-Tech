@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "wiremill",
+  "item_inputs": [
+    {
+      "item": "orionstech:vanadium_silicide_ingot",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:vanadium_silicide_wire",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 8,
+  "duration_ticks": 100
+}

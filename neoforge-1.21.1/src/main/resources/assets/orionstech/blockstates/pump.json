@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "orionstech:block/pump"
+    },
+    "active=true": {
+      "model": "orionstech:block/pump_active"
+    }
+  }
+}

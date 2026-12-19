@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:niobium_rod"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:niobium_ingot"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:niobium_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    "DE ",
+    " H "
+  ]
+}

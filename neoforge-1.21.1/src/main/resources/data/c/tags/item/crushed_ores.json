@@ -1,0 +1,31 @@
+{
+  "values": [
+    "#c:crushed_ores/niobium",
+    "#c:crushed_ores/bismuth",
+    "#c:crushed_ores/vanadium",
+    "#c:crushed_ores/boron",
+    "#c:crushed_ores/tin",
+    "#c:crushed_ores/nickel",
+    "#c:crushed_ores/tungsten",
+    "#c:crushed_ores/silver",
+    "#c:crushed_ores/aluminum",
+    "#c:crushed_ores/zinc",
+    "#c:crushed_ores/iron",
+    "#c:crushed_ores/copper",
+    "#c:crushed_ores/gold",
+    "#c:crushed_ores/coal",
+    "#c:crushed_ores/redstone",
+    "#c:crushed_ores/sulfur",
+    "#c:crushed_ores/lead",
+    "#c:crushed_ores/neodymium",
+    "#c:crushed_ores/chromium",
+    "#c:crushed_ores/manganese",
+    "#c:crushed_ores/molybdenum",
+    "#c:crushed_ores/lithium",
+    "#c:crushed_ores/antimony",
+    "#c:crushed_ores/magnesium",
+    "#c:crushed_ores/ilmenite",
+    "#c:crushed_ores/phosphorus"
+  ],
+  "replace": false
+}

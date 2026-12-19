@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:silver_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:silver_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:silver_plate"
+    },
+    "E": {
+      "item": "orionstech:silver_ring"
+    },
+    "I": {
+      "item": "orionstech:silver_plate"
+    },
+    "D": {
+      "item": "orionstech:silver_rod"
+    },
+    "G": {
+      "item": "orionstech:silver_plate"
+    },
+    "A": {
+      "item": "orionstech:silver_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

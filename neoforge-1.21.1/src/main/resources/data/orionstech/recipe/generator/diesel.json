@@ -1,0 +1,8 @@
+{
+  "type": "orionstech:generator",
+  "fluid_amount": 80,
+  "energy": 128,
+  "fluid": "orionstech:diesel",
+  "duration_ticks": 40,
+  "generator": "orionstech:combustion_generator"
+}

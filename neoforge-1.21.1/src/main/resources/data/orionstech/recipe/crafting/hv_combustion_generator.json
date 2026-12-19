@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "cdc",
+    "ebe"
+  ],
+  "key": {
+    "a": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "b": {
+      "item": "orionstech:hv_pump"
+    },
+    "c": {
+      "item": "orionstech:stainless_steel_rod"
+    },
+    "d": {
+      "item": "orionstech:hv_hull"
+    },
+    "e": {
+      "item": "orionstech:hv_piston"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_combustion_generator",
+    "count": 1
+  }
+}

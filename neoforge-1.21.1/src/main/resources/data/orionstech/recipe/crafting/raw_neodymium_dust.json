@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "orionstech:neodymium_dust",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:raw_neodymium"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

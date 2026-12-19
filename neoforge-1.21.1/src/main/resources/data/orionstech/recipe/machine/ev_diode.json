@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:diode",
+      "count": 8
+    },
+    {
+      "item": "orionstech:ev_hull"
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 2
+    },
+    {
+      "item": "orionstech:kanthal_wire_2mm",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:ev_diode",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 200
+}

@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.0,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 0,
+    "sky_color": 0,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "carvers": {},
+  "features": [
+    ["orionstech:moon_impacts"],
+    [],
+    [],
+    [],
+    [
+      "orionstech:scorched_delta",
+      "minecraft:small_basalt_columns",
+      "minecraft:large_basalt_columns"
+    ],
+    [],
+    [],
+    ["minecraft:basalt_pillar"],
+    ["orionstech:scorched_cave_springs"],
+    [],
+    []
+  ],
+  "spawners": {},
+  "spawn_costs": {}
+}

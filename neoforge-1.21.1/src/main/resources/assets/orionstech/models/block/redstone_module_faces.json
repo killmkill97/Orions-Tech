@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/module_faces",
+  "textures": {
+    "module": "orionstech:block/machine_front/redstone_controller"
+  }
+}

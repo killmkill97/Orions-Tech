@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spaced_core:block/moon_sand"
+      },
+      {
+        "model": "spaced_core:block/moon_sand",
+        "y": 90
+      },
+      {
+        "model": "spaced_core:block/moon_sand",
+        "y": 180
+      },
+      {
+        "model": "spaced_core:block/moon_sand",
+        "y": 270
+      }
+    ]
+  }
+}

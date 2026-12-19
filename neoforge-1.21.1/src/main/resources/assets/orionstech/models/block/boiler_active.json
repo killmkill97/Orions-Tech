@@ -1,0 +1,7 @@
+{
+  "parent": "orionstech:block/boiler",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "front": "orionstech:block/bronze_boiler_front_active"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "loader": "orionstech:pipe_port",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "marker": "neoforge:white",
+    "particle": "orionstech:block/pipe/pipe"
+  },
+  "face": "down",
+  "pixels": 8,
+  "export": true
+}

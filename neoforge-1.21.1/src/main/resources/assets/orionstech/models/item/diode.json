@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/ic/basic/diode"
+  },
+  "parent": "minecraft:item/generated"
+}

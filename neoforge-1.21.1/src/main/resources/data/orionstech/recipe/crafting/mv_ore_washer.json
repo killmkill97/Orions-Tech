@@ -1,0 +1,41 @@
+{
+  "result": {
+    "id": "orionstech:mv_ore_washer",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "B": {
+      "tag": "c:circuits/mv"
+    },
+    "C": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "D": {
+      "item": "orionstech:mv_motor"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "item": "orionstech:mv_motor"
+    },
+    "G": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "H": {
+      "tag": "c:circuits/mv"
+    },
+    "I": {
+      "item": "orionstech:aluminum_rotor"
+    }
+  },
+  "type": "minecraft:crafting_shaped"
+}

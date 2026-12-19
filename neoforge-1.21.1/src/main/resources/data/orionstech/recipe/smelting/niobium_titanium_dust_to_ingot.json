@@ -1,0 +1,13 @@
+{
+    "cookingtime":  200,
+    "experience":  0,
+    "ingredient":  {
+                       "item":  "orionstech:niobium_titanium_dust"
+                   },
+    "type":  "orionstech:metal_dust_smelting",
+    "category":  "misc",
+    "result":  {
+                   "id":  "orionstech:niobium_titanium_ingot",
+                   "count":  1
+               }
+}

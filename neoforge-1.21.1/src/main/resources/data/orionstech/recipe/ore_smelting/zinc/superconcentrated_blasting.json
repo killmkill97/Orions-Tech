@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:superconcentrated_zinc_ore"
+  },
+  "result": {
+    "count": 16,
+    "id": "orionstech:zinc_ingot"
+  },
+  "category": "misc"
+}

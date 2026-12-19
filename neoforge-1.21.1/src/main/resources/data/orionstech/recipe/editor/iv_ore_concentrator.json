@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:iv_ore_concentrator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/iv"
+    },
+    "B": {
+      "item": "orionstech:iv_emitter"
+    },
+    "C": {
+      "tag": "c:circuits/iv"
+    },
+    "D": {
+      "item": "orionstech:iv_conveyor"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:iv_conveyor"
+    },
+    "G": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:glass_lens"
+    },
+    "I": {
+      "item": "orionstech:graphene_wire_2mm"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "category": "misc",
+  "type": "orionstech:hatch_conversion",
+  "ingredients": [
+    {
+      "item": "orionstech:fluid_output_hatch_lv"
+    },
+    {
+      "tag": "orionstech:tools/wrench"
+    }
+  ],
+  "result": {
+    "id": "orionstech:fluid_input_hatch_lv",
+    "count": 1
+  }
+}

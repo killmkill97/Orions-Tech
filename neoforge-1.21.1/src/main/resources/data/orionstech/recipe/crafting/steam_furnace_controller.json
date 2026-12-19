@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "B": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "C": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "D": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "E": {
+      "item": "minecraft:furnace"
+    },
+    "F": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "G": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "H": {
+      "item": "orionstech:refractory_bricks"
+    },
+    "I": {
+      "item": "orionstech:refractory_bricks"
+    }
+  },
+  "result": {
+    "id": "orionstech:steam_furnace_controller",
+    "count": 1
+  }
+}

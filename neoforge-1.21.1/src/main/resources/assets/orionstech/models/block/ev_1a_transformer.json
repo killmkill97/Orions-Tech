@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "all": "orionstech:block/ev_casing"
+  },
+  "parent": "minecraft:block/cube_all"
+}

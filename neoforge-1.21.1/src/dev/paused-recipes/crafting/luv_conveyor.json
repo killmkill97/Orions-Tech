@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/any_rubber"
+    },
+    "B": {
+      "tag": "c:plates/any_rubber"
+    },
+    "C": {
+      "tag": "c:plates/any_rubber"
+    },
+    "D": {
+      "item": "orionstech:luv_motor"
+    },
+    "E": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "F": {
+      "item": "orionstech:luv_motor"
+    },
+    "G": {
+      "tag": "c:plates/any_rubber"
+    },
+    "H": {
+      "tag": "c:plates/any_rubber"
+    },
+    "I": {
+      "tag": "c:plates/any_rubber"
+    }
+  },
+  "result": {
+    "id": "orionstech:luv_conveyor",
+    "count": 1
+  }
+}

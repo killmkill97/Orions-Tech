@@ -1,0 +1,22 @@
+{
+  "item_inputs": [
+    {
+      "item": "orionstech:silver_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:gold_dust",
+      "count": 1
+    }
+  ],
+  "duration_ticks": 40,
+  "machine": "mixer",
+  "item_outputs": [
+    {
+      "item": "orionstech:electrum_dust",
+      "count": 2
+    }
+  ],
+  "type": "orionstech:machine",
+  "energy_per_tick": 4
+}

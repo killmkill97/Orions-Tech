@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "spaced_core:block/fabrication_scanner",
+    "side": "spaced_core:block/fabrication_scanner",
+    "top": "spaced_core:block/fabrication_scanner",
+    "bottom": "spaced_core:block/fabrication_scanner_bottom"
+  }
+}

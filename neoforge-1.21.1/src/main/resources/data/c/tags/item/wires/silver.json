@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:silver_wire",
+    "orionstech:coated_silver_wire",
+    "orionstech:silver_wire_2mm",
+    "orionstech:coated_silver_wire_2mm",
+    "orionstech:silver_wire_4mm",
+    "orionstech:coated_silver_wire_4mm",
+    "orionstech:silver_wire_8mm",
+    "orionstech:coated_silver_wire_8mm",
+    "orionstech:silver_wire_16mm",
+    "orionstech:coated_silver_wire_16mm"
+  ]
+}

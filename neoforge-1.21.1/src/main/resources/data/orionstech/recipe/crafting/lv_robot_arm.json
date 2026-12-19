@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    " EF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:steel_plate"
+    },
+    "B": {
+      "item": "orionstech:iron_rod"
+    },
+    "C": {
+      "item": "orionstech:iron_rod"
+    },
+    "E": {
+      "item": "orionstech:steel_plate"
+    },
+    "F": {
+      "item": "orionstech:lv_piston"
+    },
+    "G": {
+      "item": "orionstech:steel_plate"
+    },
+    "H": {
+      "tag": "c:circuits/lv"
+    },
+    "I": {
+      "item": "orionstech:lv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_robot_arm",
+    "count": 1
+  }
+}

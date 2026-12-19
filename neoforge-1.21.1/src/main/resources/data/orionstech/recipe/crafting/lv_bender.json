@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:lv_piston"
+    },
+    "B": {
+      "item": "gridengineering:copper_wire"
+    },
+    "C": {
+      "item": "orionstech:lv_piston"
+    },
+    "D": {
+      "tag": "c:circuits/lv"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/lv"
+    },
+    "G": {
+      "item": "orionstech:lv_motor"
+    },
+    "H": {
+      "item": "gridengineering:copper_wire"
+    },
+    "I": {
+      "item": "orionstech:lv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_bender",
+    "count": 1
+  }
+}

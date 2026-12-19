@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:gold_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:gold_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:gold_plate"
+    },
+    "E": {
+      "item": "orionstech:gold_ring"
+    },
+    "I": {
+      "item": "orionstech:gold_plate"
+    },
+    "D": {
+      "item": "orionstech:gold_rod"
+    },
+    "G": {
+      "item": "orionstech:gold_plate"
+    },
+    "A": {
+      "item": "orionstech:gold_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/steam_furnace_controller",
+  "textures": {
+    "overlay": "orionstech:block/machine_front/steam_furnace_active"
+  }
+}

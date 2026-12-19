@@ -1,0 +1,12 @@
+{
+  "type": "orionstech:machine",
+  "machine": "rock_generator",
+  "item_inputs": [
+    { "tag": "orionstech:rock_generator_ice", "count": 1, "consumed": false },
+    { "item": "minecraft:soul_soil", "count": 1, "consumed": false }
+  ],
+  "fluid_inputs": [{ "fluid": "minecraft:lava", "amount": 1000, "consumed": false }],
+  "item_outputs": [{ "item": "minecraft:basalt", "count": 1 }],
+  "energy_per_tick": 16,
+  "duration_ticks": 20
+}

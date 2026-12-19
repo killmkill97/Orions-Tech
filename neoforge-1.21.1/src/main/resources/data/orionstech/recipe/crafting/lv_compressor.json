@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:steel_plate"
+    },
+    "B": {
+      "item": "orionstech:lv_piston"
+    },
+    "C": {
+      "item": "orionstech:steel_plate"
+    },
+    "D": {
+      "tag": "c:circuits/lv"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/lv"
+    },
+    "G": {
+      "item": "orionstech:steel_plate"
+    },
+    "H": {
+      "item": "orionstech:lv_motor"
+    },
+    "I": {
+      "item": "orionstech:steel_plate"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_compressor",
+    "count": 1
+  }
+}

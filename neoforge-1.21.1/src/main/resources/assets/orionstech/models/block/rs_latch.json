@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/not_gate",
+  "textures": {
+    "icon": "orionstech:block/rs_latch"
+  }
+}

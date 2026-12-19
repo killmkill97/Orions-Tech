@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extruder",
+  "item_inputs": [
+    {
+      "item": "orionstech:silicon_ingot",
+      "count": 6
+    },
+    {
+      "item": "orionstech:large_pipe_mold",
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:silicon_large_item_pipe",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 64,
+  "duration_ticks": 160
+}

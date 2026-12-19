@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:coated_rhodium_platinum_wire_2mm",
+      "count": 2
+    },
+    {
+      "item": "orionstech:niobium_titanium_wire_2mm",
+      "count": 4
+    },
+    {
+      "item": "orionstech:osmiridium_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:samarium_magnetic_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:luv_motor",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 32768,
+  "duration_ticks": 200
+}

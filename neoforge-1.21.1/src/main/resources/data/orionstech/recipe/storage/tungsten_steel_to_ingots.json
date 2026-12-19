@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "orionstech:tungsten_steel_ingot",
+    "count": 9
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orionstech:tungsten_steel_block"
+    }
+  ]
+}

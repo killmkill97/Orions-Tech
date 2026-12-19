@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:copper_wire"
+    },
+    "B": {
+      "item": "minecraft:furnace"
+    },
+    "C": {
+      "item": "gridengineering:copper_wire"
+    },
+    "D": {
+      "tag": "c:circuits/lv"
+    },
+    "E": {
+      "item": "orionstech:lv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/lv"
+    },
+    "G": {
+      "item": "gridengineering:copper_wire"
+    },
+    "H": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "item": "gridengineering:copper_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:lv_alloy_smelter",
+    "count": 1
+  }
+}

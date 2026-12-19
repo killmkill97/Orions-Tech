@@ -1,0 +1,73 @@
+{
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing",
+          "cullface": "north",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#casing",
+          "cullface": "south",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#casing",
+          "cullface": "down",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#casing",
+          "cullface": "up",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#casing",
+          "cullface": "east",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#casing",
+          "cullface": "west",
+          "tintindex": 0
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#overlay"
+        }
+      },
+      "from": [
+        0,
+        0,
+        -0.01
+      ]
+    }
+  ],
+  "textures": {
+    "overlay": "kmutliblock:block/machine_front/input_hatch",
+    "casing": "orionstech:block/meterial_block_tint",
+    "particle": "#casing"
+  }
+}

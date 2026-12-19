@@ -1,0 +1,7 @@
+{
+  "type": "orionstech:ore_washing_byproduct",
+  "ore": "copper",
+  "item": "orionstech:crushed_raw_molybdenum",
+  "count": 1,
+  "chance": 0.8
+}

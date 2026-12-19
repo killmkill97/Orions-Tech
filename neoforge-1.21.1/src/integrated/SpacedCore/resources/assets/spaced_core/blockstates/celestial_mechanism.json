@@ -1,0 +1,7 @@
+{
+    "variants": {
+        "": {
+            "model": "spaced_core:block/celestial_mechanism"
+        }
+    }
+}

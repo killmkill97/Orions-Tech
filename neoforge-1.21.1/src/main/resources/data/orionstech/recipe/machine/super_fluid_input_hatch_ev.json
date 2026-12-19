@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_super_tank",
+      "count": 1
+    },
+    {
+      "item": "orionstech:fluid_input_hatch_ev",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:super_fluid_input_hatch_ev",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 200
+}

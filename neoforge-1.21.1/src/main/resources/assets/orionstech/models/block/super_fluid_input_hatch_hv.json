@@ -1,0 +1,15 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/super_hatch",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "orionstech:block/hv_casing",
+    "casing": "orionstech:block/hv_casing",
+    "overlay": "kmutliblock:block/machine_front/input_hatch",
+    "storage": "orionstech:block/machine_front/super_tank"
+  },
+  "connections": {
+    "type": "fusion:is_same_block"
+  }
+}

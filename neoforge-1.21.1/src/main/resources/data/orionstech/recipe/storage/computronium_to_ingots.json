@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:computronium_ingot",
+    "count": 9
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:computronium_block"
+    }
+  ],
+  "category": "misc"
+}

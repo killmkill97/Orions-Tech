@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/metal_storage_block",
+  "textures": {
+    "all": "orionstech:block/meterial_block_tint"
+  }
+}

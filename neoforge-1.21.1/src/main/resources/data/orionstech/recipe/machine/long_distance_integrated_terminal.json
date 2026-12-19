@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:long_distance_fluid_terminal",
+      "count": 2
+    },
+    {
+      "item": "orionstech:long_distance_item_terminal",
+      "count": 2
+    },
+    {
+      "tag": "c:circuits/hv",
+      "count": 1
+    },
+    {
+      "item": "orionstech:stainless_steel_plate",
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:long_distance_integrated_terminal",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 200
+}

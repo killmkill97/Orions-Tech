@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:post_aluminum_plate"
+    },
+    "R": {
+      "item": "orionstech:molybdenum_rod"
+    },
+    "S": {
+      "item": "minecraft:echo_shard"
+    },
+    "C": {
+      "tag": "c:circuits/pmv"
+    }
+  },
+  "result": {
+    "id": "orionstech:pmv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:echo_shard"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:molybdenum_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:pmv_emitter"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:post_aluminum_plate"
+    }
+  ]
+}

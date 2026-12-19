@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:mv_hull" },
+    { "item": "orionstech:steel_solid_casing", "count": 4 },
+    { "item": "orionstech:mv_emitter", "count": 2 },
+    { "item": "orionstech:aluminum_plate", "count": 8 },
+    { "item": "orionstech:mv_motor", "count": 4 },
+    { "item": "orionstech:mv_piston", "count": 4 },
+    { "tag": "c:circuits/mv", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:mineral_drill_controller" }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 200
+}

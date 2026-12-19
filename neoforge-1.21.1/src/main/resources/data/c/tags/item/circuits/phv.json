@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "orionstech:quantum_processor_mainframe",
+      "required": false
+    },
+    {
+      "id": "orionstech:wetware_processor_assembly",
+      "required": false
+    },
+    {
+      "id": "orionstech:scc_processor_basic_chip",
+      "required": false
+    },
+    {
+      "id": "orionstech:hnn_processor",
+      "required": false
+    }
+  ]
+}

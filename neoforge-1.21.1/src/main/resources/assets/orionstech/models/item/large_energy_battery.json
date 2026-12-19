@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "orionstech:item/battery/large_energy_battery0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "orionstech:battery_stage": 0.25
+      },
+      "model": "orionstech:item/battery/large_energy_battery1"
+    },
+    {
+      "predicate": {
+        "orionstech:battery_stage": 0.5
+      },
+      "model": "orionstech:item/battery/large_energy_battery2"
+    },
+    {
+      "predicate": {
+        "orionstech:battery_stage": 0.75
+      },
+      "model": "orionstech:item/battery/large_energy_battery3"
+    },
+    {
+      "predicate": {
+        "orionstech:battery_stage": 1.0
+      },
+      "model": "orionstech:item/battery/large_energy_battery4"
+    }
+  ]
+}

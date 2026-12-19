@@ -1,0 +1,32 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 512,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:aluminum_foil",
+      "count": 8
+    },
+    {
+      "item": "orionstech:polyethylene_foil",
+      "count": 8
+    },
+    {
+      "item": "orionstech:aluminum_wire",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:smd_capacitor",
+      "count": 32
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 576
+    }
+  ]
+}

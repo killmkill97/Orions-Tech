@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:metal_dust_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:bismuth_dust"
+  },
+  "result": {
+    "id": "orionstech:bismuth_ingot",
+    "count": 1
+  },
+  "experience": 0,
+  "cookingtime": 200
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "spaced_core:block/high_speed_safety_casing",
+    "north": "spaced_core:block/accelerator_heat_vent",
+    "south": "spaced_core:block/high_speed_safety_casing",
+    "east": "spaced_core:block/high_speed_safety_casing",
+    "west": "spaced_core:block/high_speed_safety_casing",
+    "up": "spaced_core:block/high_speed_safety_casing",
+    "down": "spaced_core:block/high_speed_safety_casing"
+  }
+}

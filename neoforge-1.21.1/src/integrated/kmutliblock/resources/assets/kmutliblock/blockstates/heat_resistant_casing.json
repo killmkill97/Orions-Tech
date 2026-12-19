@@ -1,0 +1,7 @@
+{
+    "variants": {
+        "": {
+            "model": "kmutliblock:block/heat_resistant_casing"
+        }
+    }
+}

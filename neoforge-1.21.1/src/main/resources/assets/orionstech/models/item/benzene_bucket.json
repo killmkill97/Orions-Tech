@@ -1,0 +1,5 @@
+{
+  "fluid": "orionstech:benzene",
+  "loader": "neoforge:fluid_container",
+  "parent": "neoforge:item/bucket"
+}

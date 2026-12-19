@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "B": {
+      "tag": "c:circuits/mv"
+    },
+    "C": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:aluminum_plate"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "item": "orionstech:mv_motor"
+    },
+    "G": {
+      "item": "orionstech:mv_piston"
+    },
+    "H": {
+      "tag": "c:circuits/mv"
+    },
+    "I": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_lathe",
+    "count": 1
+  }
+}

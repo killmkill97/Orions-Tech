@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "spaced_core:block/celestial_control_tower"
+        },
+        "facing=east": {
+            "model": "spaced_core:block/celestial_control_tower",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "spaced_core:block/celestial_control_tower",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "spaced_core:block/celestial_control_tower",
+            "y": 270
+        }
+    }
+}

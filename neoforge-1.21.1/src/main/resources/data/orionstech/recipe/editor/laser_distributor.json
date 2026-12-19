@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 256,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_current_safety_casing",
+      "count": 4
+    },
+    {
+      "item": "orionstech:laser_core",
+      "count": 1
+    },
+    {
+      "item": "orionstech:kanthal_wire_2mm",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:laser_distributor",
+      "count": 4
+    }
+  ]
+}

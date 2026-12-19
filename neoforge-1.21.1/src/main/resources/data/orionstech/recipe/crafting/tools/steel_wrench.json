@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": {
+      "item": "orionstech:steel_plate"
+    },
+    "H": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:steel_wrench"
+  },
+  "category": "equipment",
+  "pattern": [
+    "PHP",
+    " P ",
+    " P "
+  ]
+}

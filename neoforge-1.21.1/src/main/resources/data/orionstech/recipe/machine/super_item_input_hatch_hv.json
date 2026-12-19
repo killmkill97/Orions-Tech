@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:hv_super_chest",
+      "count": 1
+    },
+    {
+      "item": "orionstech:item_input_bus_hv",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:super_item_input_hatch_hv",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 200
+}

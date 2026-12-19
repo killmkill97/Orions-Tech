@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "   "
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/any_rubber"
+    },
+    "B": {
+      "item": "orionstech:cupronickel_foil"
+    },
+    "C": {
+      "tag": "c:plates/any_rubber"
+    },
+    "D": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "E": {
+      "item": "orionstech:mv_casing"
+    },
+    "F": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_hull",
+    "count": 1
+  }
+}

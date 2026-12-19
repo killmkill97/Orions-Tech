@@ -1,0 +1,21 @@
+{
+  "key": {
+    "H": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "M": {
+      "item": "orionstech:empty_mold"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:ingot_mold"
+  },
+  "pattern": [
+    "H  ",
+    " M ",
+    "   "
+  ],
+  "type": "orionstech:crafting_fixed_shaped",
+  "category": "misc"
+}

@@ -1,0 +1,158 @@
+{
+  "keys": {
+    "C": {
+      "blocks": [
+        "orionstech:steel_solid_casing"
+      ]
+    },
+    "A": {
+      "blocks": [
+        "orionstech:steel_solid_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:steel_frame"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "display_name": "대형 광물 드릴 컨트롤러",
+  "parts": {
+    "replaceable_keys": [
+      "C"
+    ],
+    "key_allowed": {
+      "C": [
+        "item_output",
+        "energy_input"
+      ]
+    },
+    "allowed": [
+      "item_output",
+      "energy_input"
+    ],
+    "minimum_blocks": {},
+    "maximum": {},
+    "minimum": {
+      "energy_input": 1,
+      "item_output": 1
+    }
+  },
+  "controller_offset": [
+    2,
+    0,
+    0
+  ],
+  "layers": [
+    [
+      "CC#CC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC",
+      "CCCCC"
+    ],
+    [
+      "B B B",
+      "  A  ",
+      "BAAAB",
+      "  A  ",
+      "B B B"
+    ],
+    [
+      "B B B",
+      "  A  ",
+      "BAAAB",
+      "  A  ",
+      "B B B"
+    ],
+    [
+      "BBBBB",
+      "B A B",
+      "BAAAB",
+      "B A B",
+      "BBBBB"
+    ],
+    [
+      "  B  ",
+      "  A  ",
+      "BAAAB",
+      "  A  ",
+      "  B  "
+    ],
+    [
+      "  B  ",
+      "  A  ",
+      "BAAAB",
+      "  A  ",
+      "  B  "
+    ],
+    [
+      "     ",
+      "  B  ",
+      " BAB ",
+      "  B  ",
+      "     "
+    ],
+    [
+      "     ",
+      "  B  ",
+      " BAB ",
+      "  B  ",
+      "     "
+    ],
+    [
+      "     ",
+      "  B  ",
+      " BAB ",
+      "  B  ",
+      "     "
+    ],
+    [
+      "     ",
+      "  B  ",
+      " BAB ",
+      "  B  ",
+      "     "
+    ],
+    [
+      "     ",
+      "  B  ",
+      " BAB ",
+      "  B  ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "  B  ",
+      "     ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "  B  ",
+      "     ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "  B  ",
+      "     ",
+      "     "
+    ],
+    [
+      "     ",
+      "     ",
+      "  B  ",
+      "     ",
+      "     "
+    ]
+  ],
+  "machine_nbt": "orionstech:large_mineral_drill",
+  "casing": "orionstech:steel_solid_casing"
+}

@@ -1,0 +1,62 @@
+// Each loader compiles these sources with its own Minecraft API and Java toolchain.
+def sharedProperties = new Properties()
+file('../mod.properties').withReader('UTF-8') { sharedProperties.load(it) }
+sharedProperties.each { key, value -> project.ext.set(key.toString(), value) }
+def configuredCommonSources = project.findProperty('includeCommonSources')
+def includeCommonSources = configuredCommonSources == null || configuredCommonSources.toString().toBoolean()
+
+group = mod_group_id
+version = mod_version
+base.archivesName = "${mod_id}-${minecraft_version}-${loader_name}"
+
+sourceSets {
+    main {
+        if (includeCommonSources) {
+            java.srcDir '../common/src/main/java'
+            resources.srcDir '../common/src/main/resources'
+        }
+        resources.srcDir 'src/generated/resources'
+        resources.exclude '**/.cache/**'
+    }
+}
+
+if (includeCommonSources) {
+    // Check that shared code can compile using only Java 17, without a loader classpath.
+    def checkCommonJava = tasks.register('checkCommonJava', JavaCompile) {
+        source = fileTree('../common/src/main/java') { include '**/*.java' }
+        classpath = files()
+        destinationDirectory = layout.buildDirectory.dir('common-java-check')
+        options.release = 17
+    }
+    tasks.named('check') { dependsOn checkCommonJava }
+}
+
+// Seed local-only server settings once; later edits belong to the developer.
+def prepareDevServer = tasks.register('prepareDevServer') {
+    def serverProperties = file('run/server/server.properties')
+    onlyIf { !serverProperties.exists() }
+    doLast {
+        serverProperties.parentFile.mkdirs()
+        serverProperties.text = file('../config/dev-server.properties').getText('UTF-8')
+    }
+}
+tasks.matching {
+    it.name in ['prepareRunServer', 'prepareServerRun', 'runServer', 'genIntellijRuns', 'neoForgeIdeSync']
+}.configureEach {
+    dependsOn prepareDevServer
+}
+tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

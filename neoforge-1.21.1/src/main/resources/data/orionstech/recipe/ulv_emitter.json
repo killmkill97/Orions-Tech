@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:universum_plate"
+    },
+    "R": {
+      "item": "orionstech:telluriconium_rod"
+    },
+    "S": {
+      "item": "orionstech:reality_star"
+    },
+    "C": {
+      "tag": "c:circuits/ulv"
+    }
+  },
+  "result": {
+    "id": "orionstech:ulv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:reality_star"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:telluriconium_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:ulv_emitter"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:universum_plate"
+    }
+  ]
+}

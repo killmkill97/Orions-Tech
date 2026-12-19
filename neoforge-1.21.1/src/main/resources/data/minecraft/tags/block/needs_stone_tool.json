@@ -1,0 +1,21 @@
+{
+  "values": [
+    "orionstech:tin_ore",
+    "orionstech:deepslate_tin_ore",
+    "orionstech:nickel_ore",
+    "orionstech:tungsten_ore",
+    "orionstech:deepslate_tungsten_ore",
+    "orionstech:deepslate_nickel_ore",
+    "orionstech:silver_ore",
+    "orionstech:deepslate_silver_ore",
+    "orionstech:aluminum_ore",
+    "orionstech:deepslate_aluminum_ore",
+    "orionstech:zinc_ore",
+    "orionstech:deepslate_zinc_ore",
+    "orionstech:sulfur_ore",
+    "orionstech:deepslate_sulfur_ore",
+    "orionstech:lead_ore",
+    "orionstech:deepslate_lead_ore"
+  ],
+  "replace": false
+}

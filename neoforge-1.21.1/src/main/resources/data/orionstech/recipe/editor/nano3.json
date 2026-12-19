@@ -1,0 +1,44 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:nano2",
+      "count": 2
+    },
+    {
+      "item": "orionstech:plastic_circuit_board",
+      "count": 1
+    },
+    {
+      "item": "orionstech:smd_diode",
+      "count": 8
+    },
+    {
+      "item": "orionstech:smd_transistor",
+      "count": 4
+    },
+    {
+      "item": "orionstech:coated_aluminum_wire",
+      "count": 8
+    },
+    {
+      "item": "orionstech:coated_kanthal_wire",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:nano3",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_solder_alloy",
+      "amount": 72
+    }
+  ]
+}

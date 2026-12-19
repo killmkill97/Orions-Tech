@@ -1,0 +1,16 @@
+{
+  "category": "misc",
+  "type": "orionstech:hatch_conversion",
+  "ingredients": [
+    {
+      "item": "orionstech:laser_input_hatch_hv_128a"
+    },
+    {
+      "tag": "orionstech:tools/wrench"
+    }
+  ],
+  "result": {
+    "id": "orionstech:laser_output_hatch_hv_128a",
+    "count": 1
+  }
+}

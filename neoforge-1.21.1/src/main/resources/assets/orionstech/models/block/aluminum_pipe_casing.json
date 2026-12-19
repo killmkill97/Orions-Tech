@@ -1,0 +1,162 @@
+{
+  "textures": {
+    "all": "orionstech:block/solid_casing",
+    "overlay": "orionstech:block/pipe_casing",
+    "particle": "orionstech:block/solid_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "west"
+        },
+        "south": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "south"
+        },
+        "north": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#all",
+          "tintindex": 0,
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.015
+      ],
+      "to": [
+        16,
+        16,
+        -0.015
+      ],
+      "faces": {
+        "north": {
+          "texture": "#overlay"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        16.015
+      ],
+      "to": [
+        16,
+        16,
+        16.015
+      ],
+      "faces": {
+        "south": {
+          "texture": "#overlay"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.015,
+        0,
+        0
+      ],
+      "to": [
+        -0.015,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#overlay"
+        }
+      }
+    },
+    {
+      "from": [
+        16.015,
+        0,
+        0
+      ],
+      "to": [
+        16.015,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#overlay"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16.015,
+        0
+      ],
+      "to": [
+        16,
+        16.015,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#overlay"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -0.015,
+        0
+      ],
+      "to": [
+        16,
+        -0.015,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#overlay"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "loader": "fusion:model",
+  "parent": "minecraft:block/block",
+  "type": "fusion:connecting",
+  "render_type": "minecraft:cutout"
+}

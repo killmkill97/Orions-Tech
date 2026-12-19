@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["AA", "AA"],
+  "key": {
+    "A": { "item": "orionstech:tiny_silicon_dust" }
+  },
+  "result": {
+    "id": "orionstech:silicon_dust",
+    "count": 1
+  }
+}

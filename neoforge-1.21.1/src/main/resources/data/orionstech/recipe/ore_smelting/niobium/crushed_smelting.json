@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:crushed_raw_niobium"
+  },
+  "result": {
+    "id": "orionstech:niobium_ingot",
+    "count": 1
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

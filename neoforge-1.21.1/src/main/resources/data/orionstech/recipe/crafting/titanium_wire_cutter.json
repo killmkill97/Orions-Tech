@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": {
+      "item": "orionstech:titanium_ring"
+    },
+    "P": {
+      "item": "orionstech:titanium_plate"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:titanium_wire_cutter"
+  },
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "SRP",
+    " S "
+  ]
+}

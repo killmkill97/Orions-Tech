@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 2,
+    "id": "orionstech:tungsten_wire"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:tungsten_plate"
+    },
+    {
+      "tag": "orionstech:tools/wire_cutter"
+    }
+  ]
+}

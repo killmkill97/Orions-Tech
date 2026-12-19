@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "B": {
+      "tag": "c:circuits/mv"
+    },
+    "C": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "item": "orionstech:aluminum_rotor"
+    },
+    "G": {
+      "item": "orionstech:mv_motor"
+    },
+    "H": {
+      "tag": "c:circuits/mv"
+    },
+    "I": {
+      "item": "orionstech:mv_motor"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:mv_mixer"
+  }
+}

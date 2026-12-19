@@ -1,0 +1,8 @@
+{
+    "parent": "neoforge:item/bucket",
+    "loader": "neoforge:fluid_container",
+    "fluid": "spaced_core:rocket_fuel",
+    "flip_gas": false,
+    "apply_fluid_luminosity": true
+}
+

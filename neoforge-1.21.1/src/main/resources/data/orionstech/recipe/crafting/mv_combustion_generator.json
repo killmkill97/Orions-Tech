@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "cdc",
+    "ebe"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    "b": {
+      "item": "orionstech:mv_pump"
+    },
+    "c": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "d": {
+      "item": "orionstech:mv_hull"
+    },
+    "e": {
+      "item": "orionstech:mv_piston"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_combustion_generator",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/ic/basic/capacitor"
+  },
+  "parent": "minecraft:item/generated"
+}

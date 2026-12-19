@@ -1,0 +1,5 @@
+{
+  "loader": "neoforge:fluid_container",
+  "fluid": "orionstech:liquid_glass",
+  "parent": "neoforge:item/bucket"
+}

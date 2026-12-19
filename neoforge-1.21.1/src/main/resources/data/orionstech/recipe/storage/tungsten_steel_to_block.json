@@ -1,0 +1,38 @@
+{
+  "result": {
+    "id": "orionstech:tungsten_steel_block",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "group": "orionstech:metal_storage",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    },
+    {
+      "tag": "c:ingots/tungsten_steel"
+    }
+  ]
+}

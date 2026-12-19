@@ -1,0 +1,138 @@
+{
+  "display_name": "Generated Multiblock",
+  "controller_offset": [1, 3, 5],
+  "layers": [
+    [
+      " A ",
+      "BFB",
+      "BAB",
+      "BAB",
+      "BAB",
+      "BAB",
+      " A ",
+      "   "
+    ],
+    [
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      " A "
+    ],
+    [
+      "   ",
+      " B ",
+      "   ",
+      "   ",
+      "   ",
+      "BBB",
+      "AAA",
+      "BCB"
+    ],
+    [
+      "   ",
+      " D ",
+      "   ",
+      "   ",
+      "   ",
+      "B#B",
+      "AAA",
+      "BCB"
+    ],
+    [
+      "   ",
+      " B ",
+      "   ",
+      "   ",
+      "   ",
+      "BBB",
+      "AAA",
+      "BCB"
+    ],
+    [
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      "AAA",
+      " A "
+    ],
+    [
+      " A ",
+      "BEB",
+      "BAB",
+      "BAB",
+      "BAB",
+      "BAB",
+      " A ",
+      "   "
+    ]
+  ],
+  "keys": {
+    "#": {
+      "controller": true
+    },
+    "A": {
+      "blocks": [
+        "orionstech:scanner_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:computation_casing"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:scanner_casing"
+      ]
+    },
+    "D": {
+      "blocks": [
+        "orionstech:object_holder"
+      ]
+    },
+    "E": {
+      "blocks": [
+        "orionstech:scanner_casing"
+      ]
+    },
+    "F": {
+      "blocks": [
+        "orionstech:scanner_casing"
+      ]
+    },
+    " ": {
+      "air": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": ["C", "E", "F"],
+    "allowed": ["energy_input", "item_input", "data_input", "item_output", "pattern_buffer"],
+    "key_allowed": {
+      "C": ["energy_input", "pattern_buffer"],
+      "E": ["item_input", "data_input"],
+      "F": ["item_output"]
+    },
+    "key_voltage_ranges": {
+      "C": {
+        "min": "lv",
+        "max": "ulv"
+      },
+      "E": {
+        "min": "lv",
+        "max": "ulv"
+      },
+      "F": {
+        "min": "lv",
+        "max": "ulv"
+      }
+    },
+    "minimum": {}
+  }
+}

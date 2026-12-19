@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    " EF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:titanium_plate"
+    },
+    "B": {
+      "item": "orionstech:titanium_rod"
+    },
+    "C": {
+      "item": "orionstech:titanium_rod"
+    },
+    "E": {
+      "item": "orionstech:titanium_plate"
+    },
+    "F": {
+      "item": "orionstech:ev_piston"
+    },
+    "G": {
+      "item": "orionstech:titanium_plate"
+    },
+    "H": {
+      "tag": "c:circuits/ev"
+    },
+    "I": {
+      "item": "orionstech:ev_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_robot_arm",
+    "count": 1
+  }
+}

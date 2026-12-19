@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 2,
+    "id": "gridengineering:electrum_wire"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:electrum_plate"
+    },
+    {
+      "tag": "orionstech:tools/wire_cutter"
+    }
+  ]
+}

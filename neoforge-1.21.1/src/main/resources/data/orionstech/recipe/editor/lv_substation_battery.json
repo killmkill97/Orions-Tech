@@ -1,0 +1,40 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 12,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:lv_hull",
+      "count": 2
+    },
+    {
+      "item": "orionstech:lithium_plate",
+      "count": 8
+    },
+    {
+      "item": "gridengineering:copper_wire_16mm",
+      "count": 2
+    },
+    {
+      "item": "orionstech:copper_plate",
+      "count": 16
+    },
+    {
+      "item": "orionstech:capacitor",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:lv_substation_battery",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:styrene_butadiene_rubber",
+      "amount": 100
+    }
+  ]
+}

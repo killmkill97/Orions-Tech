@@ -1,0 +1,33 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "spaced_core:block/creative_fluid_tank"
+      }
+    },
+    {
+      "when": { "down_mode": "output" },
+      "apply": { "model": "spaced_core:block/creative_fluid_tank_output_down" }
+    },
+    {
+      "when": { "up_mode": "output" },
+      "apply": { "model": "spaced_core:block/creative_fluid_tank_output_up" }
+    },
+    {
+      "when": { "north_mode": "output" },
+      "apply": { "model": "spaced_core:block/creative_fluid_tank_output_north" }
+    },
+    {
+      "when": { "south_mode": "output" },
+      "apply": { "model": "spaced_core:block/creative_fluid_tank_output_south" }
+    },
+    {
+      "when": { "west_mode": "output" },
+      "apply": { "model": "spaced_core:block/creative_fluid_tank_output_west" }
+    },
+    {
+      "when": { "east_mode": "output" },
+      "apply": { "model": "spaced_core:block/creative_fluid_tank_output_east" }
+    }
+  ]
+}

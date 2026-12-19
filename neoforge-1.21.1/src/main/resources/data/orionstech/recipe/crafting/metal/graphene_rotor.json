@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:graphene_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:graphene_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:graphene_plate"
+    },
+    "E": {
+      "item": "orionstech:graphene_ring"
+    },
+    "I": {
+      "item": "orionstech:graphene_plate"
+    },
+    "D": {
+      "item": "orionstech:graphene_rod"
+    },
+    "G": {
+      "item": "orionstech:graphene_plate"
+    },
+    "A": {
+      "item": "orionstech:graphene_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "result": {
+    "id": "orionstech:coated_silver_wire",
+    "count": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:silver_wire"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ]
+}

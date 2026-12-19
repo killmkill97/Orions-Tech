@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:brass_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:brass_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:brass_plate"
+    },
+    "E": {
+      "item": "orionstech:brass_ring"
+    },
+    "I": {
+      "item": "orionstech:brass_plate"
+    },
+    "D": {
+      "item": "orionstech:brass_rod"
+    },
+    "G": {
+      "item": "orionstech:brass_plate"
+    },
+    "A": {
+      "item": "orionstech:brass_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:hv_overcurrent_fuse",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:electrum_wire"
+    },
+    "B": {
+      "item": "orionstech:fuse"
+    },
+    "C": {
+      "item": "gridengineering:electrum_wire"
+    },
+    "D": {
+      "tag": "c:circuits/hv"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/hv"
+    },
+    "G": {
+      "item": "gridengineering:electrum_wire"
+    },
+    "H": {
+      "item": "orionstech:hv_emitter"
+    },
+    "I": {
+      "item": "gridengineering:electrum_wire"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/template_fluid_tank",
+  "textures": {
+    "casing": "orionstech:block/ev_casing"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "key": {
+    "E": {
+      "item": "orionstech:nichrome_ingot"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "H": {
+      "item": "orionstech:nichrome_ingot"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    "DE ",
+    " H "
+  ],
+  "result": {
+    "count": 2,
+    "id": "orionstech:nichrome_rod"
+  }
+}

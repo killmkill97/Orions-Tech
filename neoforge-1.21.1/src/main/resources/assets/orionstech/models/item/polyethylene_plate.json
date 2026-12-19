@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/plate"
+  },
+  "render_type": "minecraft:translucent",
+  "parent": "minecraft:item/generated"
+}

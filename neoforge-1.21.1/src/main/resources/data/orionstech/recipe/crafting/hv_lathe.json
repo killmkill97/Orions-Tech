@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "B": {
+      "tag": "c:circuits/hv"
+    },
+    "C": {
+      "item": "gridengineering:electrum_wire_2mm"
+    },
+    "D": {
+      "item": "orionstech:stainless_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:hv_hull"
+    },
+    "F": {
+      "item": "orionstech:hv_motor"
+    },
+    "G": {
+      "item": "orionstech:hv_piston"
+    },
+    "H": {
+      "tag": "c:circuits/hv"
+    },
+    "I": {
+      "item": "gridengineering:electrum_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:hv_lathe",
+    "count": 1
+  }
+}

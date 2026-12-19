@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:frames/steel",
+    "#c:frames/titanium",
+    "#c:frames/invar",
+    "#c:frames/aluminum",
+    "#c:frames/polypropylene",
+    "#c:frames/magmatter"
+  ]
+}

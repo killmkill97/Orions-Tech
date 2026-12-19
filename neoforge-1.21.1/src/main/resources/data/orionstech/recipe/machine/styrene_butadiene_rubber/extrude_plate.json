@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extruder",
+  "item_inputs": [
+    {
+      "item": "orionstech:styrene_butadiene_rubber_bar",
+      "count": 1
+    },
+    {
+      "item": "orionstech:plate_mold",
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:styrene_butadiene_rubber_plate",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 32,
+  "duration_ticks": 40
+}

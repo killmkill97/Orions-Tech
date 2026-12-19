@@ -1,0 +1,14 @@
+{
+    "loader": "fusion:model",
+    "type": "fusion:connecting",
+    "parent": "kmutliblock:block/single_machine_front_layered",
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "particle": "kmutliblock:block/heat_resistant_casing",
+        "casing": "kmutliblock:block/heat_resistant_casing",
+        "overlay": "kmutliblock:block/machine_front/default"
+    },
+    "connections": {
+        "type": "fusion:is_same_block"
+    }
+}

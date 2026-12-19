@@ -1,0 +1,32 @@
+{
+  "display_name": "정밀 레이저 각인기",
+  "machine_nbt": "orionstech:precision_laser_engraver",
+  "casing": "orionstech:laser_safety_casing",
+  "controller_offset": [2, 0, 0],
+  "layers": [
+    [" B#B ", "BBEBB", "BBBBB", "BBBBB"],
+    ["     ", "B C B", "B   B", "BBABB"],
+    ["     ", "B C B", "B   B", "BBABB"],
+    ["     ", "  C  ", "A   A", "BBABB"],
+    ["     ", "  C  ", "A   A", "BBABB"],
+    ["     ", "  C  ", "A   A", "BBABB"],
+    ["     ", "  C  ", "A   A", "BBABB"],
+    ["  A  ", " ADA ", "ABBBA", "BBBBB"]
+  ],
+  "keys": {
+    "A": {"blocks": ["orionstech:aluminum_frame"]},
+    "B": {"blocks": ["orionstech:laser_safety_casing"]},
+    "C": {"blocks": ["orionstech:laser_safety_glass"]},
+    "D": {"blocks": ["orionstech:precision_laser_emitter"], "facing": "down"},
+    "E": {"blocks": ["orionstech:precision_pedestal"]},
+    "#": {"controller": true}
+  },
+  "parts": {
+    "replaceable_keys": ["B"],
+    "allowed": ["item_input", "item_output", "fluid_input", "energy_input"],
+    "key_allowed": {"B": ["item_input", "item_output", "fluid_input", "energy_input"]},
+    "minimum_blocks": {"B": 20},
+    "minimum": {"item_input": 1, "item_output": 1, "energy_input": 1},
+    "maximum": {}
+  }
+}

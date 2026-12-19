@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:tin_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:raw_tin"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

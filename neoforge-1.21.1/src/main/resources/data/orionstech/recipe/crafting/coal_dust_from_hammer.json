@@ -1,0 +1,15 @@
+{
+    "ingredients":  [
+                        {
+                            "item":  "minecraft:coal"
+                        },
+                        {
+                            "tag":  "orionstech:tools/hammer"
+                        }
+                    ],
+    "result":  {
+                   "id":  "orionstech:coal_dust",
+                   "count":  1
+               },
+    "type":  "minecraft:crafting_shapeless"
+}

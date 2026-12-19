@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "gridengineering:gold_wire_8mm"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "gridengineering:coated_gold_wire_8mm"
+  }
+}

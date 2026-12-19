@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:iv_emitter"
+    },
+    "B": {
+      "tag": "c:circuits/iv"
+    },
+    "C": {
+      "item": "orionstech:iv_robot_arm"
+    },
+    "D": {
+      "item": "orionstech:iv_conveyor"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:iv_conveyor"
+    },
+    "G": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:graphene_wire_2mm"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_circuit_assembler",
+    "count": 1
+  }
+}

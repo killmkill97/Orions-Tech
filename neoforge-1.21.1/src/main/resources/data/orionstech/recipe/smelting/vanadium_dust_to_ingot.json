@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:metal_dust_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:vanadium_dust"
+  },
+  "result": {
+    "id": "orionstech:vanadium_ingot",
+    "count": 1
+  },
+  "experience": 0,
+  "cookingtime": 200
+}

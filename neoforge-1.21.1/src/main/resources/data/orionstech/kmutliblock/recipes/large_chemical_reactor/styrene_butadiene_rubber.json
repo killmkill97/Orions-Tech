@@ -1,0 +1,26 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:styrene",
+      "amount": 400
+    },
+    {
+      "fluid": "orionstech:butadiene",
+      "amount": 1200
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:styrene_butadiene_rubber",
+      "amount": 1600
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 200
+}

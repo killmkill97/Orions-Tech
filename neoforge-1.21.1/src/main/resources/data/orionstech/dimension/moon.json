@@ -1,0 +1,14 @@
+{
+  "type": "orionstech:moon",
+  "generator": {
+    "type": "orionstech:moon_noise",
+    "biome_source": {
+      "type": "orionstech:moon",
+      "moon": "orionstech:moon",
+      "moon_back": "orionstech:moon_back",
+      "scorched_wastes": "orionstech:scorched_wastes",
+      "biome_noise_seed": 1844674407370955161
+    },
+    "settings": "orionstech:moon"
+  }
+}

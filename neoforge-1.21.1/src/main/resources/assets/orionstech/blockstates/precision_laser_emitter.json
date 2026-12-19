@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=north": {"model": "orionstech:block/precision_laser_emitter"},
+    "facing=east": {"model": "orionstech:block/precision_laser_emitter", "y": 90},
+    "facing=south": {"model": "orionstech:block/precision_laser_emitter", "y": 180},
+    "facing=west": {"model": "orionstech:block/precision_laser_emitter", "y": 270},
+    "facing=up": {"model": "orionstech:block/precision_laser_emitter", "x": 270},
+    "facing=down": {"model": "orionstech:block/precision_laser_emitter", "x": 90}
+  }
+}

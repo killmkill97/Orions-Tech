@@ -1,0 +1,27 @@
+{
+  "config": {
+    "size": 8,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
+        },
+        "state": {
+          "Name": "orionstech:neodymium_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:deepslate_ore_replaceables"
+        },
+        "state": {
+          "Name": "orionstech:deepslate_neodymium_ore"
+        }
+      }
+    ],
+    "discard_chance_on_air_exposure": 0.5
+  },
+  "type": "minecraft:ore"
+}

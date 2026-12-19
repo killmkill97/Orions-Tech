@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:mv_overcurrent_fuse",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "B": {
+      "item": "orionstech:fuse"
+    },
+    "C": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "D": {
+      "tag": "c:circuits/mv"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/mv"
+    },
+    "G": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "H": {
+      "item": "orionstech:mv_emitter"
+    },
+    "I": {
+      "item": "orionstech:cupronickel_wire"
+    }
+  }
+}

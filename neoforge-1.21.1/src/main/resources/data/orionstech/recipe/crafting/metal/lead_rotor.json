@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:lead_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:lead_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:lead_plate"
+    },
+    "E": {
+      "item": "orionstech:lead_ring"
+    },
+    "I": {
+      "item": "orionstech:lead_plate"
+    },
+    "D": {
+      "item": "orionstech:lead_rod"
+    },
+    "G": {
+      "item": "orionstech:lead_plate"
+    },
+    "A": {
+      "item": "orionstech:lead_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

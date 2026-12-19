@@ -1,0 +1,6 @@
+{
+  "parent": "gridengineering:block/wire_1mm_arm_west",
+  "textures": {
+    "wire": "orionstech:block/graphene_wire_screen"
+  }
+}

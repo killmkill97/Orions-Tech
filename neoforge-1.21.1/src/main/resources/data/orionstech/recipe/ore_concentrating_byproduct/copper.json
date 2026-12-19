@@ -1,0 +1,8 @@
+{
+  "type": "orionstech:ore_washing_byproduct",
+  "machine": "ore_concentrator",
+  "ore": "copper",
+  "item": "orionstech:crushed_raw_antimony",
+  "count": 1,
+  "chance": 0.3
+}

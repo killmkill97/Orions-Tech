@@ -1,0 +1,100 @@
+{
+  "display_name": "시추기",
+  "machine_nbt": "orionstech:fluid_drill",
+  "parts": {
+    "replaceable_keys": [
+      "C"
+    ],
+    "key_allowed": {
+      "C": [
+        "fluid_output",
+        "energy_input"
+      ]
+    },
+    "maximum": {},
+    "minimum_blocks": {
+      "C": 1
+    },
+    "allowed": [
+      "fluid_output",
+      "energy_input"
+    ],
+    "minimum": {
+      "fluid_output": 1,
+      "energy_input": 1
+    }
+  },
+  "layers": [
+    [
+      "C#C",
+      "CCC",
+      "CCC"
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:aluminum_frame"
+      ]
+    },
+    "#": {
+      "controller": true
+    },
+    "C": {
+      "blocks": [
+        "orionstech:aluminum_solid_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:aluminum_solid_casing"
+      ]
+    }
+  },
+  "casing": "orionstech:aluminum_solid_casing",
+  "controller_offset": [
+    1,
+    0,
+    0
+  ]
+}

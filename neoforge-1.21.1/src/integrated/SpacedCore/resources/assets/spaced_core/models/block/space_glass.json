@@ -1,0 +1,12 @@
+{
+    "loader": "fusion:model",
+    "type": "fusion:connecting",
+    "parent": "minecraft:block/cube_all",
+    "render_type": "minecraft:translucent",
+    "textures": {
+        "all": "spaced_core:block/space_glass"
+    },
+    "connections": {
+        "type": "fusion:is_same_block"
+    }
+}

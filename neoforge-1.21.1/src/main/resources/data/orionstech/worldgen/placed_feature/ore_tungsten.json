@@ -1,0 +1,32 @@
+{
+  "placement": [
+    {
+      "chance": 128,
+      "type": "minecraft:rarity_filter"
+    },
+    {
+      "count": 1,
+      "type": "minecraft:count"
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "height": {
+        "max_inclusive": {
+          "absolute": 16
+        },
+        "min_inclusive": {
+          "absolute": -56
+        },
+        "type": "minecraft:trapezoid",
+        "plateau": 0
+      },
+      "type": "minecraft:height_range"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ],
+  "feature": "orionstech:ore_tungsten"
+}

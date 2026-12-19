@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:space_oxygen",
+    {
+      "id": "orionstech:nitrogen",
+      "required": false
+    },
+    {
+      "id": "orionstech:hydrogen",
+      "required": false
+    },
+    {
+      "id": "orionstech:chlorine",
+      "required": false
+    }
+  ]
+}

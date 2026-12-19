@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:machine",
+  "machine": "rock_generator",
+  "preferred": true,
+  "item_inputs": [{ "item": "minecraft:redstone_block", "count": 1, "consumed": false }],
+  "fluid_inputs": [
+    { "fluid": "minecraft:water", "amount": 1000, "consumed": false },
+    { "fluid": "minecraft:lava", "amount": 1000, "consumed": false }
+  ],
+  "item_outputs": [{ "item": "minecraft:obsidian", "count": 1 }],
+  "energy_per_tick": 128,
+  "duration_ticks": 40
+}

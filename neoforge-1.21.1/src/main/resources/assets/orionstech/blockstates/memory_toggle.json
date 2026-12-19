@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/memory_toggle"
+    },
+    "facing=east": {
+      "model": "orionstech:block/memory_toggle",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/memory_toggle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/memory_toggle",
+      "y": 270
+    }
+  }
+}

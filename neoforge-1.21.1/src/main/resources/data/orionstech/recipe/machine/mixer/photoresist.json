@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:dnq_sensitizer",
+      "amount": 1500
+    },
+    {
+      "fluid": "orionstech:decane",
+      "amount": 1500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:photoresist",
+      "amount": 3000
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 200
+}

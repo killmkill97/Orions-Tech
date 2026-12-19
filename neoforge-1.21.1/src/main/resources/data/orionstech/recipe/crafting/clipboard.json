@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:iron_nugget" },
+    { "tag": "minecraft:planks" }
+  ],
+  "result": { "id": "orionstech:clipboard", "count": 1 }
+}

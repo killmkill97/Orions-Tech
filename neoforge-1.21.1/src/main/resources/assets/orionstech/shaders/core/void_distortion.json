@@ -1,0 +1,18 @@
+{
+  "vertex":"orionstech:void_distortion", "fragment":"orionstech:void_distortion",
+  "samplers":[{"name":"Scene"},{"name":"SceneDepth"}], "attributes":["Position","UV0","Color"],
+  "uniforms":[
+    {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"Center","type":"float","count":2,"values":[0.5,0.5]},
+    {"name":"Radius","type":"float","count":2,"values":[0.04,0.04]},
+    {"name":"Time","type":"float","count":1,"values":[0]},
+    {"name":"Wormhole","type":"float","count":1,"values":[0]},
+    {"name":"InnerRadius","type":"float","count":1,"values":[0]},
+    {"name":"DepthTest","type":"float","count":1,"values":[0]},
+    {"name":"CenterDepth","type":"float","count":1,"values":[0]},
+    {"name":"WorldRadius","type":"float","count":1,"values":[0]},
+    {"name":"NearPlane","type":"float","count":1,"values":[0.05]},
+    {"name":"FarPlane","type":"float","count":1,"values":[1024]}
+  ]
+}

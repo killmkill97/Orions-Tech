@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:lv_casing"
+  },
+  "key": {
+    "C": {
+      "item": "orionstech:steel_plate"
+    },
+    "G": {
+      "item": "orionstech:steel_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "H": {
+      "item": "orionstech:steel_plate"
+    },
+    "F": {
+      "item": "orionstech:steel_plate"
+    },
+    "I": {
+      "item": "orionstech:steel_plate"
+    },
+    "B": {
+      "item": "orionstech:steel_plate"
+    },
+    "D": {
+      "item": "orionstech:steel_plate"
+    },
+    "A": {
+      "item": "orionstech:steel_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ]
+}

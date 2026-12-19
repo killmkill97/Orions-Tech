@@ -1,0 +1,17 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:mv_hull", "count": 1 },
+    { "item": "orionstech:mv_robot_arm", "count": 1 },
+    { "item": "orionstech:mv_emitter", "count": 1 },
+    { "item": "orionstech:aluminum_plate", "count": 16 },
+    { "item": "orionstech:aluminum_large_fluid_pipe", "count": 2 },
+    { "tag": "c:circuits/mv", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:mv_super_chest", "count": 4 }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 200
+}

@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "lit=false": {
+            "model": "kmutliblock:block/electrum_coil"
+        },
+        "lit=true": {
+            "model": "kmutliblock:block/electrum_coil"
+        }
+    }
+}

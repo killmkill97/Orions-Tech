@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "gridengineering:iron_wire_cutter",
+    "gridengineering:diamond_wire_cutter",
+    "gridengineering:ntt_alloy_wire_cutter",
+    "gridengineering:nbb_alloy_wire_cutter",
+    "orionstech:iron_wire_cutter",
+    "orionstech:steel_wire_cutter",
+    "orionstech:aluminum_wire_cutter",
+    "orionstech:stainless_steel_wire_cutter",
+    "orionstech:titanium_wire_cutter",
+    "orionstech:tungsten_steel_wire_cutter"
+  ]
+}

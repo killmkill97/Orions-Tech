@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:magmatter_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:magmatter_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:magmatter_plate"
+    },
+    "E": {
+      "item": "orionstech:magmatter_ring"
+    },
+    "I": {
+      "item": "orionstech:magmatter_plate"
+    },
+    "D": {
+      "item": "orionstech:magmatter_rod"
+    },
+    "G": {
+      "item": "orionstech:magmatter_plate"
+    },
+    "A": {
+      "item": "orionstech:magmatter_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

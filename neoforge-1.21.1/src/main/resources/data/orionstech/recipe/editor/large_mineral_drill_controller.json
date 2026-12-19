@@ -1,0 +1,48 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 512,
+  "duration_ticks": 400,
+  "item_inputs": [
+    {
+      "item": "orionstech:mineral_drill_controller",
+      "count": 1
+    },
+    {
+      "item": "orionstech:hv_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:steel_solid_casing",
+      "count": 8
+    },
+    {
+      "item": "orionstech:hv_emitter",
+      "count": 2
+    },
+    {
+      "item": "orionstech:hv_conveyor",
+      "count": 2
+    },
+    {
+      "item": "orionstech:hv_piston",
+      "count": 2
+    },
+    {
+      "item": "gridengineering:electrum_wire_8mm",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:large_mineral_drill_controller",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:polypropylene",
+      "amount": 576
+    }
+  ]
+}

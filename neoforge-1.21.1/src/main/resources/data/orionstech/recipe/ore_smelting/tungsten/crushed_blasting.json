@@ -1,0 +1,13 @@
+{
+  "ingredient": {
+    "item": "orionstech:crushed_raw_tungsten"
+  },
+  "experience": 0.7,
+  "cookingtime": 100,
+  "type": "orionstech:ore_blasting",
+  "category": "misc",
+  "result": {
+    "id": "orionstech:tungsten_ingot",
+    "count": 2
+  }
+}

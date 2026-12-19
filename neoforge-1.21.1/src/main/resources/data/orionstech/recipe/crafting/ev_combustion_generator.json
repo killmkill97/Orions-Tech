@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "cdc",
+    "ebe"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "b": {
+      "item": "orionstech:ev_pump"
+    },
+    "c": {
+      "item": "orionstech:titanium_rod"
+    },
+    "d": {
+      "item": "orionstech:ev_hull"
+    },
+    "e": {
+      "item": "orionstech:ev_piston"
+    }
+  },
+  "result": {
+    "id": "orionstech:ev_combustion_generator",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/automatic_asteroid_mission_station",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "orionstech:block/automatic_asteroid_mission_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/automatic_asteroid_mission_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/automatic_asteroid_mission_station",
+      "y": 270
+    }
+  }
+}

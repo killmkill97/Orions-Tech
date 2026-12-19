@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/timer"
+    },
+    "facing=east": {
+      "model": "orionstech:block/timer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/timer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/timer",
+      "y": 270
+    }
+  }
+}

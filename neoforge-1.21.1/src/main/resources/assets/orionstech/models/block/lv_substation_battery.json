@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/substation_battery",
+  "textures": {
+    "casing": "orionstech:block/lv_casing"
+  }
+}

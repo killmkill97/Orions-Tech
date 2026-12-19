@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:electrum_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:electrum_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:electrum_plate"
+    },
+    "E": {
+      "item": "orionstech:electrum_ring"
+    },
+    "I": {
+      "item": "orionstech:electrum_plate"
+    },
+    "D": {
+      "item": "orionstech:electrum_rod"
+    },
+    "G": {
+      "item": "orionstech:electrum_plate"
+    },
+    "A": {
+      "item": "orionstech:electrum_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

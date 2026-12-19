@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:steel_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:stainless_steel_plate",
+      "count": 6
+    },
+    {
+      "item": "orionstech:polypropylene_plate",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:chemical_reaction_casing",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 40
+}

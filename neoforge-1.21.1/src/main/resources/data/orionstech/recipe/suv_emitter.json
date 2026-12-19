@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "R R"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:neutronium_plate"
+    },
+    "R": {
+      "item": "orionstech:osmium_rod"
+    },
+    "S": {
+      "item": "orionstech:quantum_star"
+    },
+    "C": {
+      "tag": "c:circuits/suv"
+    }
+  },
+  "result": {
+    "id": "orionstech:suv_emitter",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:neutronium_plate"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:osmium_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:quantum_star"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:suv_emitter"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AB ",
+    "DE ",
+    "   "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:brick"
+    },
+    "B": {
+      "item": "minecraft:clay_ball"
+    },
+    "D": {
+      "item": "minecraft:clay_ball"
+    },
+    "E": {
+      "item": "minecraft:brick"
+    }
+  },
+  "result": {
+    "id": "orionstech:refractory_brick",
+    "count": 4
+  }
+}

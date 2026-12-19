@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:washed_ilmenite_ore"
+  },
+  "result": {
+    "id": "orionstech:ilmenite_dust",
+    "count": 2
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

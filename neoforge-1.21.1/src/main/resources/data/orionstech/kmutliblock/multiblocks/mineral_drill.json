@@ -1,0 +1,90 @@
+{
+  "keys": {
+    "C": {
+      "blocks": [
+        "orionstech:steel_solid_casing"
+      ]
+    },
+    "A": {
+      "blocks": [
+        "orionstech:steel_frame"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:steel_solid_casing"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "display_name": "광물 드릴 컨트롤러",
+  "parts": {
+    "replaceable_keys": [
+      "C"
+    ],
+    "key_allowed": {
+      "C": [
+        "item_output",
+        "energy_input"
+      ]
+    },
+    "allowed": [
+      "item_output",
+      "energy_input"
+    ],
+    "minimum_blocks": {
+      "C": 2
+    },
+    "maximum": {},
+    "minimum": {
+      "energy_input": 1,
+      "item_output": 1
+    }
+  },
+  "controller_offset": [
+    1,
+    0,
+    0
+  ],
+  "layers": [
+    [
+      "C#C",
+      "CCC",
+      "CCC"
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      " A ",
+      "ABA",
+      " A "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ],
+    [
+      "   ",
+      " A ",
+      "   "
+    ]
+  ],
+  "machine_nbt": "orionstech:mineral_drill",
+  "casing": "orionstech:steel_solid_casing"
+}

@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:nichrome_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "tag": "c:ingots/nichrome"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

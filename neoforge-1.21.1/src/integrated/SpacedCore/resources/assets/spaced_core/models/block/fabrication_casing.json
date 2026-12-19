@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "spaced_core:block/casing/fabrication_casing"
+  }
+}

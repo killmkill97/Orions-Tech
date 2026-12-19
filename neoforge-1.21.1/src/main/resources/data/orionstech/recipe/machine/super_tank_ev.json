@@ -1,0 +1,17 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:ev_hull", "count": 1 },
+    { "item": "orionstech:ev_motor", "count": 4 },
+    { "item": "orionstech:titanium_rotor", "count": 4 },
+    { "item": "orionstech:titanium_large_fluid_pipe", "count": 2 },
+    { "item": "orionstech:ev_emitter", "count": 1 },
+    { "tag": "c:circuits/ev", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:ev_super_tank", "count": 4 }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 200
+}

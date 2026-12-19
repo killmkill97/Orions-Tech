@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAS",
+    "AMA",
+    "SAC"
+  ],
+  "key": {
+    "C": {
+      "item": "orionstech:coated_titanium_steel_wire"
+    },
+    "A": {
+      "item": "orionstech:hss_g_wire"
+    },
+    "S": {
+      "item": "orionstech:post_steel_rod"
+    },
+    "M": {
+      "item": "orionstech:magnetic_steel_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:plv_motor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:coated_titanium_steel_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:hss_g_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:magnetic_steel_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:plv_motor"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:post_steel_rod"
+    }
+  ]
+}

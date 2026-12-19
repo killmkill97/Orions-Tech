@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "kmutliblock:block/fluid_output_hatch_chv"
+        },
+        "facing=east": {
+            "model": "kmutliblock:block/fluid_output_hatch_chv",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "kmutliblock:block/fluid_output_hatch_chv",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "kmutliblock:block/fluid_output_hatch_chv",
+            "y": 270
+        }
+    }
+}

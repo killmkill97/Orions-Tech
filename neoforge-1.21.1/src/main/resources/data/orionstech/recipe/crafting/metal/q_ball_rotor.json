@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:q_ball_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:q_ball_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:q_ball_plate"
+    },
+    "E": {
+      "item": "orionstech:q_ball_ring"
+    },
+    "I": {
+      "item": "orionstech:q_ball_plate"
+    },
+    "D": {
+      "item": "orionstech:q_ball_rod"
+    },
+    "G": {
+      "item": "orionstech:q_ball_plate"
+    },
+    "A": {
+      "item": "orionstech:q_ball_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

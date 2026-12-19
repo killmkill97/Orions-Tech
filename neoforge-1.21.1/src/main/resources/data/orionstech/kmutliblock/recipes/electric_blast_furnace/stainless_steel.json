@@ -1,0 +1,24 @@
+{
+  "required_coil_grade": 2,
+  "hooks": {
+    "on_processing_tick": "orionstech:ebf/tick",
+    "on_start": "orionstech:ebf/start"
+  },
+  "required_structure": "main",
+  "multiblock": "orionstech:electric_blast_furnace",
+  "duration_ticks": 400,
+  "item_outputs": [
+    {
+      "item": "orionstech:stainless_steel_ingot",
+      "count": 1
+    }
+  ],
+  "item_inputs": [
+    {
+      "item": "orionstech:stainless_steel_dust",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 128,
+  "category": "blast_furnace"
+}

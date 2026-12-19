@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extractor",
+  "item_inputs": [
+    {
+      "item": "orionstech:styrene_butadiene_rubber_plate",
+      "count": 1
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:styrene_butadiene_rubber",
+      "amount": 144
+    }
+  ],
+  "energy_per_tick": 4,
+  "duration_ticks": 100
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "B": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "C": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "D": {
+      "item": "orionstech:iv_motor"
+    },
+    "E": {
+      "item": "orionstech:coated_tungsten_wire_2mm"
+    },
+    "F": {
+      "item": "orionstech:iv_motor"
+    },
+    "G": {
+      "item": "orionstech:graphene_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:tungsten_steel_rod"
+    },
+    "I": {
+      "item": "orionstech:tungsten_steel_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_piston",
+    "count": 1
+  }
+}

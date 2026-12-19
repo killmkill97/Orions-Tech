@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "spaced_core:block/bridge_item_bus", "x": 90 },
+    "facing=up": { "model": "spaced_core:block/bridge_item_bus", "x": 270 },
+    "facing=north": { "model": "spaced_core:block/bridge_item_bus" },
+    "facing=south": { "model": "spaced_core:block/bridge_item_bus", "y": 180 },
+    "facing=west": { "model": "spaced_core:block/bridge_item_bus", "y": 270 },
+    "facing=east": { "model": "spaced_core:block/bridge_item_bus", "y": 90 }
+  }
+}

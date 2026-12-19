@@ -1,0 +1,12 @@
+{
+  "animation": {
+    "width": 80,
+    "height": 16,
+    "frametime": 20,
+    "interpolate": true
+  },
+  "fusion": {
+    "type": "connecting",
+    "layout": "pieced"
+  }
+}

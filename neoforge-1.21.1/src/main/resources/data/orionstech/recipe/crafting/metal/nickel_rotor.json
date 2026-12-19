@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:nickel_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:nickel_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:nickel_plate"
+    },
+    "E": {
+      "item": "orionstech:nickel_ring"
+    },
+    "I": {
+      "item": "orionstech:nickel_plate"
+    },
+    "D": {
+      "item": "orionstech:nickel_rod"
+    },
+    "G": {
+      "item": "orionstech:nickel_plate"
+    },
+    "A": {
+      "item": "orionstech:nickel_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

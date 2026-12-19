@@ -1,0 +1,21 @@
+{
+  "ingredients": [
+    {
+      "item": "orionstech:copper_dust"
+    },
+    {
+      "item": "orionstech:copper_dust"
+    },
+    {
+      "item": "orionstech:copper_dust"
+    },
+    {
+      "item": "orionstech:tin_dust"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "id": "orionstech:bronze_dust",
+    "count": 4
+  }
+}

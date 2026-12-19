@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spaced_core:block/moon_rock"
+      },
+      {
+        "model": "spaced_core:block/moon_rock_mirrored"
+      },
+      {
+        "model": "spaced_core:block/moon_rock",
+        "y": 180
+      },
+      {
+        "model": "spaced_core:block/moon_rock_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

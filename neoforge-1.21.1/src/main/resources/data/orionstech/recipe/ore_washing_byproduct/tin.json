@@ -1,0 +1,7 @@
+{
+  "type": "orionstech:ore_washing_byproduct",
+  "ore": "tin",
+  "item": "orionstech:crushed_raw_lithium",
+  "count": 1,
+  "chance": 0.5
+}

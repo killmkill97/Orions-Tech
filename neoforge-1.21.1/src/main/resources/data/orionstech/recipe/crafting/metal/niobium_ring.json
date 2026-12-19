@@ -1,0 +1,21 @@
+{
+  "key": {
+    "E": {
+      "item": "orionstech:niobium_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    "   "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:niobium_ring"
+  }
+}

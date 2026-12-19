@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "abc",
+    "ded",
+    "cba"
+  ],
+  "key": {
+    "a": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "b": {
+      "tag": "c:plates/any_rubber"
+    },
+    "c": {
+      "item": "orionstech:aluminum_medium_fluid_pipe"
+    },
+    "d": {
+      "item": "orionstech:mv_motor"
+    },
+    "e": {
+      "item": "orionstech:aluminum_rotor"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_pump",
+    "count": 1
+  }
+}

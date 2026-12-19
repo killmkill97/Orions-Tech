@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:kanthal_wire",
+    "orionstech:coated_kanthal_wire",
+    "orionstech:kanthal_wire_2mm",
+    "orionstech:coated_kanthal_wire_2mm",
+    "orionstech:kanthal_wire_4mm",
+    "orionstech:coated_kanthal_wire_4mm",
+    "orionstech:kanthal_wire_8mm",
+    "orionstech:coated_kanthal_wire_8mm",
+    "orionstech:kanthal_wire_16mm",
+    "orionstech:coated_kanthal_wire_16mm"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "multipart": [
+    { "when": {"facing": "north"}, "apply": {"model": "orionstech:block/rs_latch", "y": 0} },
+    { "when": {"facing": "east"}, "apply": {"model": "orionstech:block/rs_latch", "y": 90} },
+    { "when": {"facing": "south"}, "apply": {"model": "orionstech:block/rs_latch", "y": 180} },
+    { "when": {"facing": "west"}, "apply": {"model": "orionstech:block/rs_latch", "y": 270} },
+    { "when": {"facing": "north", "reset": "left"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 270} },
+    { "when": {"facing": "north", "reset": "right"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 90} },
+    { "when": {"facing": "east", "reset": "left"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 0} },
+    { "when": {"facing": "east", "reset": "right"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 180} },
+    { "when": {"facing": "south", "reset": "left"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 90} },
+    { "when": {"facing": "south", "reset": "right"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 270} },
+    { "when": {"facing": "west", "reset": "left"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 180} },
+    { "when": {"facing": "west", "reset": "right"}, "apply": {"model": "orionstech:block/rs_latch_reset", "y": 0} },
+    { "when": {"reset": "up"}, "apply": {"model": "orionstech:block/rs_latch_reset", "x": 270} },
+    { "when": {"reset": "down"}, "apply": {"model": "orionstech:block/rs_latch_reset", "x": 90} }
+  ]
+}

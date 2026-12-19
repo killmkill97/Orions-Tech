@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "gridengineering:coated_copper_wire",
+      "count": 2
+    },
+    {
+      "item": "orionstech:cupronickel_wire_2mm",
+      "count": 4
+    },
+    {
+      "item": "orionstech:aluminum_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:steel_magnetic_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:mv_motor",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 200
+}

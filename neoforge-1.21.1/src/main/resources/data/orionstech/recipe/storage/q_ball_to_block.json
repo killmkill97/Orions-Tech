@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "orionstech:metal_storage",
+  "result": {
+    "id": "orionstech:q_ball_block",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    },
+    {
+      "tag": "c:ingots/q_ball"
+    }
+  ],
+  "category": "building"
+}

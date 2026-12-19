@@ -1,0 +1,9 @@
+{
+  "type": "orionstech:generator",
+  "generator": "orionstech:combustion_generator",
+  "fluid": "orionstech:cetane_boosted_diesel",
+  "fluid_amount": 80,
+  "energy": 512,
+  "duration_ticks": 40,
+  "minimum_voltage": 512
+}

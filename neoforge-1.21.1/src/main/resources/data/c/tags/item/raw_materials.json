@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#c:raw_materials/tin",
+    "#c:raw_materials/nickel",
+    "#c:raw_materials/tungsten",
+    "#c:raw_materials/silver",
+    "#c:raw_materials/aluminum",
+    "#c:raw_materials/zinc",
+    "#c:raw_materials/coal",
+    "#c:raw_materials/redstone",
+    "#c:raw_materials/sulfur",
+    "#c:raw_materials/lead",
+    "#c:raw_materials/neodymium"
+  ],
+  "replace": false
+}

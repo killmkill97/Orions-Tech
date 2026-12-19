@@ -1,0 +1,21 @@
+{
+  "multiblock": "orionstech:electric_blast_furnace",
+  "category": "blast_furnace",
+  "item_inputs": [
+    { "item": "orionstech:silicon_ingot", "count": 16 }
+  ],
+  "fluid_inputs": [
+    { "fluid": "orionstech:argon", "amount": 1000 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:silicon_boule", "count": 1 }
+  ],
+  "duration_ticks": 12000,
+  "energy_per_tick": 180,
+  "required_coil_grade": 3,
+  "required_structure": "main",
+  "hooks": {
+    "on_start": "orionstech:ebf/start",
+    "on_processing_tick": "orionstech:ebf/tick"
+  }
+}

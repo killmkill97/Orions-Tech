@@ -1,0 +1,14 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:aluminum_frame", "count": 1 },
+    { "item": "orionstech:molybdenum_plate", "count": 6 },
+    { "item": "orionstech:glass_plate", "count": 2 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:laser_safety_casing", "count": 2 }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 40
+}

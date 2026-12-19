@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "orionstech:block/rubber_leaves"
+  },
+  "parent": "minecraft:block/leaves"
+}

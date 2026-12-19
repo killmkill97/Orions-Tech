@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:iv_motor"
+    },
+    "B": {
+      "tag": "c:circuits/iv"
+    },
+    "C": {
+      "item": "orionstech:iv_motor"
+    },
+    "D": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:iv_hull"
+    },
+    "F": {
+      "item": "orionstech:tungsten_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:iv_motor"
+    },
+    "H": {
+      "tag": "c:circuits/iv"
+    },
+    "I": {
+      "item": "orionstech:iv_motor"
+    }
+  },
+  "result": {
+    "id": "orionstech:iv_crusher",
+    "count": 1
+  }
+}

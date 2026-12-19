@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:magmatter_rod"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:magmatter_ingot"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "E": {
+      "item": "orionstech:magmatter_ingot"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    "DE ",
+    " H "
+  ]
+}

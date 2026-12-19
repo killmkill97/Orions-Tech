@@ -1,0 +1,15 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    { "item": "orionstech:laser_safety_casing", "count": 4 },
+    { "tag": "c:circuits/hv", "count": 2 },
+    { "item": "orionstech:molybdenum_plate", "count": 4 },
+    { "item": "orionstech:hv_motor", "count": 4 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:precision_pedestal", "count": 1 }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 200
+}

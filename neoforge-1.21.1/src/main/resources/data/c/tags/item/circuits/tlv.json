@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "orionstech:msb_processor_assembly",
+      "required": false
+    }
+  ]
+}

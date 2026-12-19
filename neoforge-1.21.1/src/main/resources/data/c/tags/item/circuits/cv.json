@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "orionstech:scc_processor_mainframe",
+      "required": false
+    },
+    {
+      "id": "orionstech:hnn_processor_assembly",
+      "required": false
+    }
+  ]
+}

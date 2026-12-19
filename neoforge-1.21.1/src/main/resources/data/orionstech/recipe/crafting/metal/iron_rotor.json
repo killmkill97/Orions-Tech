@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:iron_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:iron_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:iron_plate"
+    },
+    "E": {
+      "item": "orionstech:iron_ring"
+    },
+    "I": {
+      "item": "orionstech:iron_plate"
+    },
+    "D": {
+      "item": "orionstech:iron_rod"
+    },
+    "G": {
+      "item": "orionstech:iron_plate"
+    },
+    "A": {
+      "item": "orionstech:iron_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

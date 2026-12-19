@@ -1,0 +1,83 @@
+{
+  "display_name": "Supercomputer",
+  "controller_offset": [1, 0, 0],
+  "layers": [
+    [
+      "A#",
+      "AA",
+      "AA",
+      "AA",
+      "AA"
+    ],
+    [
+      "AA",
+      "BA",
+      "BA",
+      "BA",
+      "AA"
+    ],
+    [
+      "AA",
+      "BA",
+      "BA",
+      "BA",
+      "AA"
+    ],
+    [
+      "AA",
+      "BA",
+      "BA",
+      "BA",
+      "AA"
+    ],
+    [
+      "AA",
+      "AA",
+      "AA",
+      "AA",
+      "AA"
+    ]
+  ],
+  "keys": {
+    "#": {
+      "controller": true
+    },
+    "A": {
+      "blocks": [
+        "orionstech:computation_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:empty_component",
+        "orionstech:low_performance_computer",
+        "orionstech:standard_computer",
+        "orionstech:high_performance_computer",
+        "orionstech:heat_sink",
+        "orionstech:large_heat_sink",
+        "orionstech:coolant_regulator"
+      ]
+    }
+  },
+  "parts": {
+    "replaceable_keys": ["A"],
+    "allowed": ["energy_input", "data_input", "fluid_input", "pattern_buffer"],
+    "key_allowed": {
+      "A": ["energy_input", "data_input", "fluid_input", "pattern_buffer"]
+    },
+    "key_voltage_ranges": {
+      "A": {
+        "min": "lv",
+        "max": "ulv"
+      }
+    },
+    "minimum": {
+      "energy_input": 1,
+      "data_input": 1
+    },
+    "maximum": {
+      "energy_input": 1,
+      "data_input": 1
+    }
+  }
+}

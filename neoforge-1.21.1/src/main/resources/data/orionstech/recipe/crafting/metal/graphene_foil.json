@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 2,
+    "id": "orionstech:graphene_foil"
+  },
+  "key": {
+    "H": {
+      "item": "orionstech:graphene_plate"
+    },
+    "E": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "   ",
+    " E ",
+    " H "
+  ]
+}

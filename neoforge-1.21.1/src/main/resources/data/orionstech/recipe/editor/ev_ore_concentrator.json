@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:ev_ore_concentrator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/ev"
+    },
+    "B": {
+      "item": "orionstech:ev_emitter"
+    },
+    "C": {
+      "tag": "c:circuits/ev"
+    },
+    "D": {
+      "item": "orionstech:ev_conveyor"
+    },
+    "E": {
+      "item": "orionstech:ev_hull"
+    },
+    "F": {
+      "item": "orionstech:ev_conveyor"
+    },
+    "G": {
+      "item": "orionstech:kanthal_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:glass_lens"
+    },
+    "I": {
+      "item": "orionstech:kanthal_wire_2mm"
+    }
+  }
+}

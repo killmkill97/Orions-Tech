@@ -1,0 +1,15 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/energy_hatch_amperage",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "orionstech:block/ev_casing",
+    "casing": "orionstech:block/ev_casing",
+    "overlay": "kmutliblock:block/machine_front/energy_output_hatch",
+    "amperage": "kmutliblock:block/machine_front/energy_hatch_8a"
+  },
+  "connections": {
+    "type": "fusion:is_same_block"
+  }
+}

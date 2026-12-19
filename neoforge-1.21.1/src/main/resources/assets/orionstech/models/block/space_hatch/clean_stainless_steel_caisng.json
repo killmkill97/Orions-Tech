@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout", "textures": { "all": "spaced_core:block/clean_stainless_steel_caisng" } }

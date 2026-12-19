@@ -1,0 +1,20 @@
+{
+  "multiblock": "orionstech:electric_blast_furnace",
+  "category": "blast_furnace",
+  "item_inputs": [
+    { "item": "minecraft:coal", "count": 2 },
+    { "item": "minecraft:iron_ingot", "count": 1 }
+  ],
+  "item_outputs": [
+    { "item": "orionstech:steel_ingot", "count": 1 }
+  ],
+  "duration_ticks": 120,
+  "energy_per_tick": 32,
+  "required_coil_grade": 1,
+  "required_structure": "main",
+  "restrict_input_smelting": false,
+  "hooks": {
+    "on_start": "orionstech:ebf/start",
+    "on_processing_tick": "orionstech:ebf/tick"
+  }
+}

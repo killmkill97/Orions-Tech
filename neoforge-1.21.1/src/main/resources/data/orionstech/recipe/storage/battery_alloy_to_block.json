@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:battery_alloy_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    },
+    {
+      "tag": "c:ingots/battery_alloy"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

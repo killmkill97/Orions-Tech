@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:diode",
+      "count": 8
+    },
+    {
+      "item": "orionstech:iv_hull"
+    },
+    {
+      "tag": "c:circuits/iv",
+      "count": 2
+    },
+    {
+      "item": "orionstech:graphene_wire_2mm",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:iv_diode",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 8192,
+  "duration_ticks": 200
+}

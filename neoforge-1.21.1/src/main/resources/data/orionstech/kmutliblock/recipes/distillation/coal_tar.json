@@ -1,0 +1,34 @@
+{
+  "multiblock": "orionstech:distillation_tower",
+  "category": "distillation",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:coal_tar",
+      "amount": 5000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:coal_tar_pitch",
+      "amount": 3500
+    },
+    {
+      "fluid": "orionstech:anthracene",
+      "amount": 250
+    },
+    {
+      "fluid": "orionstech:naphthalene",
+      "amount": 750
+    },
+    {
+      "fluid": "orionstech:phenol",
+      "amount": 500
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 200,
+  "hooks": {
+    "on_start": "orionstech:tower/start",
+    "on_processing_tick": "orionstech:tower/tick"
+  }
+}

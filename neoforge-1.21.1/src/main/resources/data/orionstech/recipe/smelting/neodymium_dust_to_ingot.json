@@ -1,0 +1,13 @@
+{
+  "cookingtime": 200,
+  "category": "misc",
+  "result": {
+    "id": "orionstech:neodymium_ingot",
+    "count": 1
+  },
+  "type": "orionstech:metal_dust_smelting",
+  "ingredient": {
+    "item": "orionstech:neodymium_dust"
+  },
+  "experience": 0.0
+}

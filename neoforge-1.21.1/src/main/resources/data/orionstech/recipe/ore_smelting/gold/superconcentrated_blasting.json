@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:superconcentrated_gold_ore"
+  },
+  "result": {
+    "count": 16,
+    "id": "minecraft:gold_ingot"
+  },
+  "category": "misc"
+}

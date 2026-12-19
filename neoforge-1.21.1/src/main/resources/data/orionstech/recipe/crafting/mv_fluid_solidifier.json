@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "B": {
+      "item": "orionstech:mv_piston"
+    },
+    "C": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "D": {
+      "tag": "c:circuits/mv"
+    },
+    "E": {
+      "item": "orionstech:mv_hull"
+    },
+    "F": {
+      "tag": "c:circuits/mv"
+    },
+    "G": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "H": {
+      "item": "orionstech:mv_pump"
+    },
+    "I": {
+      "item": "orionstech:cupronickel_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:mv_fluid_solidifier",
+    "count": 1
+  }
+}

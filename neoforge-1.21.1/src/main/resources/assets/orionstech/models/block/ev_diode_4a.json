@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/ev_diode",
+  "textures": {
+    "output": "orionstech:block/machine_front/machine_hull2_4a"
+  }
+}

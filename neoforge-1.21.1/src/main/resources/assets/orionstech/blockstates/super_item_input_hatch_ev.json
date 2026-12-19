@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/super_item_input_hatch_ev"
+    },
+    "facing=east": {
+      "model": "orionstech:block/super_item_input_hatch_ev",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/super_item_input_hatch_ev",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/super_item_input_hatch_ev",
+      "y": 270
+    },
+    "facing=up": { "model": "orionstech:block/super_item_input_hatch_ev", "x": 270 },
+    "facing=down": { "model": "orionstech:block/super_item_input_hatch_ev", "x": 90 }
+  }
+}

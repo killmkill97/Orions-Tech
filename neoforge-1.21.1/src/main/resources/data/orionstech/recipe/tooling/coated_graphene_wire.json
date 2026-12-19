@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:coated_graphene_wire"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:graphene_wire"
+    },
+    {
+      "tag": "c:plates/any_rubber"
+    }
+  ]
+}

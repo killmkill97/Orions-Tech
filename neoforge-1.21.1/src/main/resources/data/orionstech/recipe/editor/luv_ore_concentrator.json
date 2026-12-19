@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:luv_ore_concentrator",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:circuits/luv"
+    },
+    "B": {
+      "item": "orionstech:luv_emitter"
+    },
+    "C": {
+      "tag": "c:circuits/luv"
+    },
+    "D": {
+      "item": "orionstech:luv_conveyor"
+    },
+    "E": {
+      "item": "orionstech:luv_hull"
+    },
+    "F": {
+      "item": "orionstech:luv_conveyor"
+    },
+    "G": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    },
+    "H": {
+      "item": "orionstech:glass_lens"
+    },
+    "I": {
+      "item": "orionstech:niobium_titanium_wire_2mm"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAS",
+    "AMA",
+    "SAC"
+  ],
+  "key": {
+    "C": {
+      "item": "gridengineering:coated_copper_wire"
+    },
+    "A": {
+      "item": "orionstech:cupronickel_wire"
+    },
+    "S": {
+      "item": "orionstech:aluminum_rod"
+    },
+    "M": {
+      "item": "orionstech:magnetic_iron_rod"
+    }
+  },
+  "result": {
+    "id": "orionstech:space_mv_motor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "gridengineering:coated_copper_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:aluminum_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:cupronickel_wire"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:magnetic_iron_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:space_mv_motor"
+    }
+  ]
+}

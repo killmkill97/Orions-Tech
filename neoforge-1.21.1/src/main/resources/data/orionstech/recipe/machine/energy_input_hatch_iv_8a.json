@@ -1,0 +1,23 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "item_inputs": [
+    {
+      "item": "orionstech:iv_casing"
+    },
+    {
+      "item": "orionstech:graphene_wire_16mm"
+    },
+    {
+      "item": "orionstech:pmic_chip",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:energy_input_hatch_iv_8a"
+    }
+  ],
+  "energy_per_tick": 8,
+  "duration_ticks": 20
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "y": 0,
+      "model": "orionstech:block/hv_mixer"
+    },
+    "facing=east,lit=false": {
+      "y": 90,
+      "model": "orionstech:block/hv_mixer"
+    },
+    "facing=south,lit=false": {
+      "y": 180,
+      "model": "orionstech:block/hv_mixer"
+    },
+    "facing=west,lit=false": {
+      "y": 270,
+      "model": "orionstech:block/hv_mixer"
+    },
+    "facing=north,lit=true": {
+      "y": 0,
+      "model": "orionstech:block/hv_mixer_active"
+    },
+    "facing=east,lit=true": {
+      "y": 90,
+      "model": "orionstech:block/hv_mixer_active"
+    },
+    "facing=south,lit=true": {
+      "y": 180,
+      "model": "orionstech:block/hv_mixer_active"
+    },
+    "facing=west,lit=true": {
+      "y": 270,
+      "model": "orionstech:block/hv_mixer_active"
+    }
+  }
+}

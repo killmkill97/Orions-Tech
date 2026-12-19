@@ -1,0 +1,8 @@
+{
+  "type": "orionstech:generator",
+  "fluid_amount": 20,
+  "energy": 128,
+  "fluid": "orionstech:benzene",
+  "duration_ticks": 20,
+  "generator": "orionstech:gas_turbine"
+}

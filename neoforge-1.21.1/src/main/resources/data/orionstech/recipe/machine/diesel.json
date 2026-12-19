@@ -1,0 +1,22 @@
+{
+  "duration_ticks": 300,
+  "fluid_outputs": [
+    {
+      "amount": 8000,
+      "fluid": "orionstech:diesel"
+    }
+  ],
+  "machine": "mixer",
+  "fluid_inputs": [
+    {
+      "amount": 6000,
+      "fluid": "orionstech:light_oil"
+    },
+    {
+      "amount": 2000,
+      "fluid": "orionstech:heavy_oil"
+    }
+  ],
+  "type": "orionstech:machine",
+  "energy_per_tick": 64
+}

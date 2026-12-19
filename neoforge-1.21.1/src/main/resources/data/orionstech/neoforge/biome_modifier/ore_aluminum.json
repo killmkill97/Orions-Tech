@@ -1,0 +1,6 @@
+{
+  "biomes": "#minecraft:is_overworld",
+  "type": "neoforge:add_features",
+  "features": "orionstech:ore_aluminum",
+  "step": "underground_ores"
+}

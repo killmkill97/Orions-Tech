@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:vanadium_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:silicon_dust",
+      "count": 3
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:vanadium_silicide_dust",
+      "count": 4
+    }
+  ],
+  "energy_per_tick": 256,
+  "duration_ticks": 120
+}

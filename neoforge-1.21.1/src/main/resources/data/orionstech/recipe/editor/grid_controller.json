@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:grid_controller",
+    "count": 1
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:high_current_safety_casing"
+    },
+    "B": {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    "C": {
+      "item": "orionstech:high_current_safety_casing"
+    },
+    "D": {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    "E": {
+      "item": "orionstech:hv_diode"
+    },
+    "F": {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    "G": {
+      "item": "orionstech:high_current_safety_casing"
+    },
+    "H": {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    "I": {
+      "item": "orionstech:high_current_safety_casing"
+    }
+  }
+}

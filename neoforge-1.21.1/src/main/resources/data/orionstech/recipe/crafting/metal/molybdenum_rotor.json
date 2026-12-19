@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:molybdenum_plate"
+    },
+    "C": {
+      "item": "orionstech:molybdenum_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:molybdenum_plate"
+    },
+    "G": {
+      "item": "orionstech:molybdenum_plate"
+    },
+    "E": {
+      "item": "orionstech:molybdenum_ring"
+    },
+    "D": {
+      "item": "orionstech:molybdenum_rod"
+    },
+    "F": {
+      "item": "orionstech:molybdenum_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:molybdenum_rotor"
+  }
+}

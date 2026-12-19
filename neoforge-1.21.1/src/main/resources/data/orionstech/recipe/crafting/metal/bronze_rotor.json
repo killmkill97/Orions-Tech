@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "count": 1,
+    "id": "orionstech:bronze_rotor"
+  },
+  "key": {
+    "F": {
+      "item": "orionstech:bronze_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:bronze_plate"
+    },
+    "E": {
+      "item": "orionstech:bronze_ring"
+    },
+    "I": {
+      "item": "orionstech:bronze_plate"
+    },
+    "D": {
+      "item": "orionstech:bronze_rod"
+    },
+    "G": {
+      "item": "orionstech:bronze_plate"
+    },
+    "A": {
+      "item": "orionstech:bronze_plate"
+    }
+  },
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ]
+}

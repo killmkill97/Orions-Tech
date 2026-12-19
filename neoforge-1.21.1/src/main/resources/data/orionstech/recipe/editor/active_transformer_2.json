@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 256,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:hv_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:high_current_safety_casing",
+      "count": 4
+    },
+    {
+      "tag": "c:circuits/hv",
+      "count": 2
+    },
+    {
+      "item": "orionstech:kanthal_wire_2mm",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:active_transformer",
+      "count": 1
+    }
+  ]
+}

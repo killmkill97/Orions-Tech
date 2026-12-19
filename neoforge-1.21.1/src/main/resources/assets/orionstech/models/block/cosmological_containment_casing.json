@@ -1,0 +1,15 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "orionstech:block/cosmological_containment_casing"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:cosmological_containment_casing",
+      "orionstech:cnc_controller"
+    ]
+  }
+}

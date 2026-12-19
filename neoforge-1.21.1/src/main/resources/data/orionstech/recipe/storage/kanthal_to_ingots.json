@@ -1,0 +1,13 @@
+{
+  "result": {
+    "id": "orionstech:kanthal_ingot",
+    "count": 9
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orionstech:kanthal_block"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gridengineering:coated_tin_wire"
+    },
+    "B": {
+      "item": "orionstech:steel_plate"
+    },
+    "C": {
+      "item": "gridengineering:coated_tin_wire"
+    },
+    "D": {
+      "tag": "c:components/resistors"
+    },
+    "E": {
+      "item": "orionstech:wooden_circuit_board"
+    },
+    "F": {
+      "tag": "c:components/resistors"
+    },
+    "G": {
+      "item": "gridengineering:coated_tin_wire"
+    },
+    "H": {
+      "item": "orionstech:steel_plate"
+    },
+    "I": {
+      "item": "gridengineering:coated_tin_wire"
+    }
+  },
+  "result": {
+    "id": "orionstech:advanced1",
+    "count": 1
+  }
+}

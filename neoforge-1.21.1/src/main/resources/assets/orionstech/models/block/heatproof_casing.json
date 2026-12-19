@@ -1,0 +1,1 @@
+{"loader":"fusion:model","type":"fusion:connecting","parent":"minecraft:block/cube_all","connections":{"type":"orionstech:casing_and_hatch"},"textures":{"all":"orionstech:block/heatproof_casing"}}

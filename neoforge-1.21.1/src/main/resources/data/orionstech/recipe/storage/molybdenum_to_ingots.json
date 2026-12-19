@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "result": {
+    "count": 9,
+    "id": "orionstech:molybdenum_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:molybdenum_block"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

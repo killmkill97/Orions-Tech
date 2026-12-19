@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:crushed_raw_lead"
+  },
+  "result": {
+    "count": 2,
+    "id": "orionstech:lead_ingot"
+  },
+  "category": "misc"
+}

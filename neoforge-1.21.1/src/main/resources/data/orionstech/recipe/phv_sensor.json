@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P S",
+    "PR ",
+    "CPP"
+  ],
+  "key": {
+    "P": {
+      "item": "orionstech:post_duralumin_plate"
+    },
+    "R": {
+      "item": "orionstech:iridium_rod"
+    },
+    "S": {
+      "item": "minecraft:echo_shard"
+    },
+    "C": {
+      "tag": "c:circuits/phv"
+    }
+  },
+  "result": {
+    "id": "orionstech:phv_sensor",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "minecraft:echo_shard"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:iridium_rod"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:phv_sensor"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "orionstech:post_duralumin_plate"
+    }
+  ]
+}

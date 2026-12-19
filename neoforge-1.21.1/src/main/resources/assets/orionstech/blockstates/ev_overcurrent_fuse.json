@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/ev_overcurrent_fuse"
+    },
+    "facing=east": {
+      "model": "orionstech:block/ev_overcurrent_fuse",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/ev_overcurrent_fuse",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/ev_overcurrent_fuse",
+      "y": 270
+    }
+  }
+}

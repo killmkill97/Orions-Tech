@@ -1,0 +1,17 @@
+{
+  "item_outputs": [
+    {
+      "item": "orionstech:rhodium_platinum_wire",
+      "count": 2
+    }
+  ],
+  "item_inputs": [
+    {
+      "item": "orionstech:rhodium_platinum_ingot"
+    }
+  ],
+  "duration_ticks": 100,
+  "energy_per_tick": 8,
+  "machine": "wiremill",
+  "type": "orionstech:machine"
+}

@@ -1,0 +1,5 @@
+{
+  "parent": "neoforge:item/bucket",
+  "fluid": "orionstech:diesel",
+  "loader": "neoforge:fluid_container"
+}

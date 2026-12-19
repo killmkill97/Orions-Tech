@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "orionstech:tungsten_wire",
+    "orionstech:coated_tungsten_wire",
+    "orionstech:tungsten_wire_2mm",
+    "orionstech:coated_tungsten_wire_2mm",
+    "orionstech:tungsten_wire_4mm",
+    "orionstech:coated_tungsten_wire_4mm",
+    "orionstech:tungsten_wire_8mm",
+    "orionstech:coated_tungsten_wire_8mm",
+    "orionstech:tungsten_wire_16mm",
+    "orionstech:coated_tungsten_wire_16mm"
+  ]
+}

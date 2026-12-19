@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "lit=false": {
+            "model": "kmutliblock:block/nichrome_coil"
+        },
+        "lit=true": {
+            "model": "kmutliblock:block/nichrome_coil"
+        }
+    }
+}

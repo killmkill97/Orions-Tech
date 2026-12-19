@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:crushed_raw_zinc"
+  },
+  "result": {
+    "count": 2,
+    "id": "orionstech:zinc_ingot"
+  },
+  "category": "misc"
+}

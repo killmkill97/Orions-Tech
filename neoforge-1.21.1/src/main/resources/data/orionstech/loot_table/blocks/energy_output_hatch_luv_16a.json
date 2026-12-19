@@ -1,0 +1,14 @@
+{
+    "type": "minecraft:block",
+    "pools": [
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "minecraft:item",
+                    "name": "orionstech:energy_output_hatch_luv_16a"
+                }
+            ]
+        }
+    ]
+}

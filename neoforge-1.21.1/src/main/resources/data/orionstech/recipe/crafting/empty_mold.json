@@ -1,0 +1,18 @@
+{
+  "key": {
+    "P": {
+      "item": "orionstech:steel_plate"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "orionstech:empty_mold"
+  },
+  "pattern": [
+    "PP ",
+    "PP ",
+    "   "
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc"
+}

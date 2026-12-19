@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "orionstech:block/mv_casing",
+    "reset": "orionstech:block/machine_front/machine_hull"
+  },
+  "elements": [
+    {
+      "from": [0, 0, -0.01],
+      "to": [16, 16, 0],
+      "faces": {
+        "north": { "texture": "#reset", "uv": [0, 0, 16, 16], "cullface": "north" }
+      }
+    }
+  ]
+}

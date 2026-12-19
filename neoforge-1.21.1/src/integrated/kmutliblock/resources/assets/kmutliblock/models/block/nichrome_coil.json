@@ -1,0 +1,104 @@
+{
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:cutout",
+    "loader": "fusion:model",
+    "type": "fusion:connecting",
+    "connections": {
+        "type": "fusion:is_same_block"
+    },
+    "textures": {
+        "particle": "kmutliblock:block/coil_tint",
+        "coil": "kmutliblock:block/coil_tint",
+        "frame": "kmutliblock:block/coil_frame_tint"
+    },
+    "elements": [
+        {
+            "from": [
+                0,
+                0,
+                0
+            ],
+            "to": [
+                16,
+                16,
+                16
+            ],
+            "faces": {
+                "down": {
+                    "texture": "#coil",
+                    "tintindex": 0,
+                    "cullface": "down"
+                },
+                "up": {
+                    "texture": "#coil",
+                    "tintindex": 0,
+                    "cullface": "up"
+                },
+                "north": {
+                    "texture": "#coil",
+                    "tintindex": 0,
+                    "cullface": "north"
+                },
+                "south": {
+                    "texture": "#coil",
+                    "tintindex": 0,
+                    "cullface": "south"
+                },
+                "east": {
+                    "texture": "#coil",
+                    "tintindex": 0,
+                    "cullface": "east"
+                },
+                "west": {
+                    "texture": "#coil",
+                    "tintindex": 0,
+                    "cullface": "west"
+                }
+            }
+        },
+        {
+            "from": [
+                -0.01,
+                -0.01,
+                -0.01
+            ],
+            "to": [
+                16.01,
+                16.01,
+                16.01
+            ],
+            "faces": {
+                "down": {
+                    "texture": "#frame",
+                    "tintindex": 1,
+                    "cullface": "down"
+                },
+                "up": {
+                    "texture": "#frame",
+                    "tintindex": 1,
+                    "cullface": "up"
+                },
+                "north": {
+                    "texture": "#frame",
+                    "tintindex": 1,
+                    "cullface": "north"
+                },
+                "south": {
+                    "texture": "#frame",
+                    "tintindex": 1,
+                    "cullface": "south"
+                },
+                "east": {
+                    "texture": "#frame",
+                    "tintindex": 1,
+                    "cullface": "east"
+                },
+                "west": {
+                    "texture": "#frame",
+                    "tintindex": 1,
+                    "cullface": "west"
+                }
+            }
+        }
+    ]
+}
