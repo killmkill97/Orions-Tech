@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -66,7 +66,7 @@ public record BatteryPayload(InteractionHand hand, UUID id, String name) impleme
 
         // Assign identity only when configuring an item. A creative copy can be bound independently.
         UUID id = EnergyBatteryItem.id(stack);
-        if (id == null || Toggle.ALL.equals(id) || duplicate(player.getInventory(), stack, id)) {
+        if (id == null || Toggle.ALL.equals(id) || matches(player, id, stack)) {
             id = UUID.randomUUID();
             stack.set(EnergyBatteryItem.ID, id);
             player.getInventory().setChanged();
@@ -75,10 +75,15 @@ public record BatteryPayload(InteractionHand hand, UUID id, String name) impleme
         PacketDistributor.sendToPlayer(player, new BatteryPayload(hand, id, name == null ? "" : name.getString(MAX_NAME)));
     }
 
-    private static boolean duplicate(Inventory inventory, ItemStack stack, UUID id) {
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            var other = inventory.getItem(i);
-            if (other != stack && id.equals(EnergyBatteryItem.id(other))) return true;
+    public static boolean hasTarget(Player player, UUID id) {
+        return matches(player, id, ItemStack.EMPTY);
+    }
+
+    private static boolean matches(Player player, UUID id, ItemStack exclude) {
+        var inventory = new BatteryInventory(player);
+        for (int i = 0; i < inventory.size(); i++) {
+            var other = inventory.get(i);
+            if (other != exclude && battery(other) && (Toggle.ALL.equals(id) || id.equals(EnergyBatteryItem.id(other)))) return true;
         }
         return false;
     }
@@ -107,13 +112,13 @@ public record BatteryPayload(InteractionHand hand, UUID id, String name) impleme
     }
 
     static void toggle(ServerPlayer player, UUID target) {
-        Inventory inventory = player.getInventory();
+        var inventory = new BatteryInventory(player);
         boolean all = Toggle.ALL.equals(target);
         boolean enable = false;
         int count = 0;
         ItemStack last = ItemStack.EMPTY;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.get(i);
             if (!battery(stack)) continue;
             if (!all && target.equals(EnergyBatteryItem.id(stack))) {
                 toggleOne(player, stack);
@@ -128,11 +133,11 @@ public record BatteryPayload(InteractionHand hand, UUID id, String name) impleme
             toggleOne(player, last);
             return;
         }
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.get(i);
             if (battery(stack)) EnergyBatteryItem.setEnabled(stack, enable);
         }
-        inventory.setChanged();
+        player.getInventory().setChanged();
         player.displayClientMessage(Component.translatable("message.orionstech.battery.all", count, state(enable)), true);
     }
 }

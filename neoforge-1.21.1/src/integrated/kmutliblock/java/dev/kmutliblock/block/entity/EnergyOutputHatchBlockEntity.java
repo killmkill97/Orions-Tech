@@ -103,6 +103,12 @@ public final class EnergyOutputHatchBlockEntity extends CasingCamouflagedHatchBl
         return Math.max(0L, this.storedEnergy);
     }
 
+    public boolean leakEnergy() {
+        if (storedEnergy <= 0) return false;
+        storedEnergy -= dev.oriontech.neoforge.machine.MachineLeakage.loss(storedEnergy);
+        return true;
+    }
+
     public long remainingCapacity() {
         return Math.max(0L, this.capacity() - this.storedEnergy);
     }
@@ -114,6 +120,16 @@ public final class EnergyOutputHatchBlockEntity extends CasingCamouflagedHatchBl
             this.setChanged();
         }
         return accepted;
+    }
+
+    public long acceptDelivery(long amount) {
+        if (isLaserOutput() || isRemoved()) return 0;
+        return addGenerated(Math.min(amount, maximumOutputThisTick()), false);
+    }
+
+    // Delivered FE belongs to this hatch. Direct station draw resumes after the buffer drains.
+    private boolean buffered() {
+        return controllerPos != null || storedEnergy > 0;
     }
 
     public long capacity() {
@@ -131,7 +147,7 @@ public final class EnergyOutputHatchBlockEntity extends CasingCamouflagedHatchBl
     @Override
     public long extractInternalPower(Direction side, long amount, boolean simulate) {
         if (isLaserOutput()) return 0;
-        if (controllerPos == null) {
+        if (!buffered()) {
             long extracted = drawSubstation(Math.min(amount, remainingOutputBudget()), simulate);
             if (!simulate) outputThisTick += extracted;
             return extracted;
@@ -151,7 +167,7 @@ public final class EnergyOutputHatchBlockEntity extends CasingCamouflagedHatchBl
     @Override public boolean canReceiveInternalPower(Direction side) { return false; }
     @Override public boolean canExtractInternalPower(Direction side) {
         if (isLaserOutput()) return false;
-        return this.controllerPos != null ? this.storedEnergy > 0L : drawSubstation(1, true) > 0;
+        return buffered() ? this.storedEnergy > 0L : drawSubstation(1, true) > 0;
     }
     @Override public long getOutputVoltage() { return this.tier().voltage(); }
 
@@ -165,7 +181,7 @@ public final class EnergyOutputHatchBlockEntity extends CasingCamouflagedHatchBl
         return Math.min(this.outputAmps(), Math.max(1L, 1L + (Math.max(1L, available) - 1L) / voltage));
     }
 
-    @Override public long getAvailableOutputPower() { if (isLaserOutput()) return 0; return controllerPos == null ? drawSubstation(remainingOutputBudget(), true) : Math.min(this.storedEnergy, this.remainingOutputBudget()); }
+    @Override public long getAvailableOutputPower() { if (isLaserOutput()) return 0; return !buffered() ? drawSubstation(remainingOutputBudget(), true) : Math.min(this.storedEnergy, this.remainingOutputBudget()); }
     @Override public boolean canOutputToGrid(Direction side) { return this.canExtractInternalPower(side); }
 
     private long remainingOutputBudget() {

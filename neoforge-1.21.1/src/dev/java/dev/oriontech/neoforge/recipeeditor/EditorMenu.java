@@ -17,7 +17,7 @@ import dev.oriontech.neoforge.machine.MachineKind;
 public final class EditorMenu extends AbstractContainerMenu {
     static final String PROJECT = System.getProperty("orionstech.recipeEditorProject");
     static final MenuType<EditorMenu> TYPE = new MenuType<>(EditorMenu::new, FeatureFlags.DEFAULT_FLAGS);
-    static final int INPUT = 0, OUTPUT = 9, FLUID_IN = 19, FLUID_OUT = 22, SIZE = 27;
+    static final int INPUT = 0, OUTPUT = 9, FLUID_IN = 19, FLUID_OUT = 23, SIZE = 28;
     final SimpleContainer samples = new SimpleContainer(SIZE);
     boolean showSlots = true;
     private int inputs=9, outputs=1, fluidInputs, fluidOutputs;
@@ -33,7 +33,7 @@ public final class EditorMenu extends AbstractContainerMenu {
         super(TYPE, id);
         for (int i=0; i<9; i++) sample(i, 9+i%3*18, 38+i/3*18);
         for (int i=0; i<10; i++) sample(OUTPUT+i, 105+i%5*18, 38+i/5*18);
-        for (int i=0; i<3; i++) {
+        for (int i=0; i<FLUID_OUT-FLUID_IN; i++) {
             sample(FLUID_IN+i, 9+i*18, 101);
         }
         for (int i=0; i<SIZE-FLUID_OUT; i++) sample(FLUID_OUT+i, 105+i*18, 101);
@@ -76,7 +76,9 @@ public final class EditorMenu extends AbstractContainerMenu {
             fluidInputs=fluidOutputs=0;
         } else if (type.equals(RecipeForm.TOWER)) {
             inputs=outputs=0; fluidInputs=1; fluidOutputs=SIZE-FLUID_OUT;
-        } else if (type.equals(RecipeForm.LCR) || type.equals(RecipeForm.EBF)) {
+        } else if (type.equals(RecipeForm.VACUUM)) {
+            inputs=outputs=fluidInputs=fluidOutputs=1;
+        } else if (type.equals(RecipeForm.LCR) || type.equals(RecipeForm.EBF) || type.equals(RecipeForm.TMC)) {
             inputs=OUTPUT; outputs=FLUID_IN-OUTPUT; fluidInputs=FLUID_OUT-FLUID_IN; fluidOutputs=SIZE-FLUID_OUT;
         } else {
             var kind=MachineKind.valueOf(type.toUpperCase(java.util.Locale.ROOT));

@@ -5,6 +5,12 @@ public final class GeneratorBuffer {
     private long energy, outputTick = Long.MIN_VALUE, usedOutput;
     private int parallels;
     private long generated;
+    public boolean leakEnergy() {
+        if (energy <= 0) return false;
+        energy -= dev.oriontech.neoforge.machine.MachineLeakage.loss(energy);
+        return true;
+    }
+
     public long energy() { return energy; }
     public int parallels() { return parallels; }
     public long generated() { return generated; }

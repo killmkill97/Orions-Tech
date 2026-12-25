@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:silumin_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    },
+    {
+      "tag": "c:ingots/silumin"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

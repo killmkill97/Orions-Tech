@@ -24,30 +24,39 @@ public final class ControlMenu extends AbstractContainerMenu {
     public final int items,tanks,itemInputs,fluidInputs;
     public final StockRules stock;
     public enum Host {
-        SINGLE, PROCESSOR, STATION, TRANSFORMER, UNBOUND, CHEST, TANK;
+        SINGLE, PROCESSOR, STATION, TRANSFORMER, UNBOUND, CHEST, TANK, GENERATOR, TURBINE, COMBUSTION;
+        private boolean turbine(){return this==TURBINE || this==COMBUSTION;}
         public boolean storage(){return this==CHEST || this==TANK;}
         static Host of(BlockEntity host){
             if(host instanceof SingleMachineBlockEntity)return SINGLE;
             if(host instanceof dev.oriontech.neoforge.superstorage.SuperChestBlockEntity)return CHEST;
             if(host instanceof dev.oriontech.neoforge.superstorage.SuperTankBlockEntity)return TANK;
             if(host instanceof ControlHatch.Entity hatch)host=hatch.controller();
+            if(host instanceof dev.oriontech.neoforge.generator.GeneratorBlockEntity)return GENERATOR;
+            if(host instanceof dev.kmutliblock.block.entity.ApiMachineControllerBlockEntity c && c.turbine!=null)
+                return c.turbine instanceof dev.oriontech.neoforge.turbine.LargeCombustionTurbine ? COMBUSTION : TURBINE;
             if(host instanceof dev.oriontech.neoforge.substation.block.entity.SubstationControllerBlockEntity station)
                 return station.isActiveTransformer()?TRANSFORMER:STATION;
             return host==null?UNBOUND:PROCESSOR;
         }
-        public boolean supports(Control.Condition condition){
-            if(condition==Control.Condition.STOCK)return storage() || this==SINGLE;
+        private boolean supports(Control.Condition condition){
             if(storage())return false;
             return switch(condition){
-                case OUTPUT -> this!=SINGLE && this!=PROCESSOR;
-                case STORED -> this!=TRANSFORMER;
-                case PROGRESS, CONSUMPTION -> this!=STATION && this!=TRANSFORMER;
+                case OUTPUT -> this==STATION || this==TRANSFORMER || this==UNBOUND;
+                case GENERATION -> this==GENERATOR || turbine() || this==UNBOUND;
+                case BASE_GENERATION -> this==COMBUSTION || this==UNBOUND;
+                case STORED -> this!=TRANSFORMER && !turbine();
+                case INPUT, CONSUMPTION -> this!=GENERATOR && !turbine() &&
+                        (condition==Control.Condition.INPUT || this!=STATION && this!=TRANSFORMER);
+                case PROGRESS -> this!=GENERATOR && this!=STATION && this!=TRANSFORMER;
                 default -> true;
             };
         }
         public boolean supports(Control.Reason reason){
             return switch(this){
                 case SINGLE -> reason.ordinal()<=Control.Reason.FILTER.ordinal();
+                case GENERATOR,TURBINE,COMBUSTION -> reason==Control.Reason.ANY || reason==Control.Reason.MANUAL
+                        || reason==Control.Reason.REDSTONE || reason==Control.Reason.OUTPUT_FULL;
                 case STATION,TRANSFORMER -> reason==Control.Reason.ANY || reason==Control.Reason.MANUAL
                         || reason==Control.Reason.REDSTONE || this==STATION && reason==Control.Reason.OVER_CAPACITY;
                 case PROCESSOR -> reason!=Control.Reason.MELTING && reason!=Control.Reason.CATALYST
@@ -58,41 +67,72 @@ public final class ControlMenu extends AbstractContainerMenu {
         }
     }
     public final Host kind;
+    public final long defaultWatts;
+    private static long defaultWatts(BlockEntity host){
+        return host instanceof dev.oriontech.neoforge.generator.GeneratorBlockEntity generator
+                ?generator.tier().voltage():16384;
+    }
+    private final boolean heat;
+    public final ControlSensors.Pressure pressure;
 
     public static void open(Player player,BlockEntity host,Direction side,Control control){
         if(!(player instanceof ServerPlayer server) || !player.mayBuild() || player.isSpectator())return;
         var title=Component.translatable(host instanceof ControlHost
                 ?"item.orionstech.redstone_controller_module":"block.orionstech.redstone_control_hatch");
-        server.openMenu(new SimpleMenuProvider((id,inv,p)->new ControlMenu(id,host,side,control),title),buf->{
+        var slots=Slots.of(host);
+        var sensors=ControlSensors.of(host);
+        server.openMenu(new SimpleMenuProvider((id,inv,p)->new ControlMenu(id,host,side,control,slots,sensors),title),buf->{
             buf.writeEnum(Host.of(host));
+            if(host instanceof dev.oriontech.neoforge.generator.GeneratorBlockEntity)buf.writeVarLong(defaultWatts(host));
+            buf.writeBoolean(sensors.microHu()!=null);
+            buf.writeEnum(sensors.pressure());
             control.settings().write(buf);
-            if(host instanceof SingleMachineBlockEntity machine){
-                buf.writeVarInt(machine.getContainerSize());buf.writeVarInt(machine.fluids().getTanks());
-                buf.writeVarInt(machine.kind().itemInputs());buf.writeVarInt(machine.kind().fluidInputs());
-            }
-            if(host instanceof ControlHost)control.stock().write(buf);
+            buf.writeVarInt(slots.items);buf.writeVarInt(slots.tanks);
+            buf.writeVarInt(slots.itemInputs);buf.writeVarInt(slots.fluidInputs);
+            if(slots.items>0 || slots.tanks>0)control.stock().write(buf);
         });
     }
-    private ControlMenu(int id,BlockEntity host,Direction side,Control control){
+    private record Slots(int items,int tanks,int itemInputs,int fluidInputs){
+        static Slots of(BlockEntity host){
+            if(host instanceof SingleMachineBlockEntity machine)
+                return new Slots(machine.getContainerSize(),machine.fluids().getTanks(),
+                        machine.kind().itemInputs(),machine.kind().fluidInputs());
+            if(host instanceof ControlHatch.Entity hatch)
+                return new Slots(hatch.buses.size(),0,hatch.buses.inputs(),0);
+            return switch(Host.of(host)){
+                case CHEST -> new Slots(1,0,1,0);
+                case TANK -> new Slots(0,1,0,1);
+                default -> new Slots(0,0,0,0);
+            };
+        }
+    }
+    private ControlMenu(int id,BlockEntity host,Direction side,Control control,Slots slots,ControlSensors sensors){
         super(ModMenus.REDSTONE_CONTROL.get(),id);
         this.host=host;this.side=side;target=control;initial=control.settings();
         kind=Host.of(host);
-        var machine=host instanceof SingleMachineBlockEntity m?m:null;
-        items=machine==null?(kind==Host.CHEST?1:0):machine.getContainerSize();
-        tanks=machine==null?(kind==Host.TANK?1:0):machine.fluids().getTanks();
-        itemInputs=machine==null?items:machine.kind().itemInputs();
-        fluidInputs=machine==null?tanks:machine.kind().fluidInputs();
-        stock=host instanceof ControlHost?control.stock():null;
+        defaultWatts=defaultWatts(host);
+        heat=sensors.microHu()!=null;pressure=sensors.pressure();
+        items=slots.items;tanks=slots.tanks;itemInputs=slots.itemInputs;fluidInputs=slots.fluidInputs;
+        stock=items>0 || tanks>0?control.stock():null;
     }
     public ControlMenu(int id,Inventory inv,RegistryFriendlyByteBuf buf){
         super(ModMenus.REDSTONE_CONTROL.get(),id);
         host=null;side=null;target=null;
-        kind=buf.readEnum(Host.class);initial=Control.Settings.read(buf);
-        items=kind==Host.SINGLE?buf.readVarInt():kind==Host.CHEST?1:0;
-        tanks=kind==Host.SINGLE?buf.readVarInt():kind==Host.TANK?1:0;
-        itemInputs=kind==Host.SINGLE?buf.readVarInt():items;
-        fluidInputs=kind==Host.SINGLE?buf.readVarInt():tanks;
-        stock=kind.supports(Control.Condition.STOCK)?StockRules.read(buf):null;
+        kind=buf.readEnum(Host.class);
+        defaultWatts=kind==Host.GENERATOR?buf.readVarLong():16384;
+        heat=buf.readBoolean();pressure=buf.readEnum(ControlSensors.Pressure.class);
+        initial=Control.Settings.read(buf);
+        items=buf.readVarInt();tanks=buf.readVarInt();
+        itemInputs=buf.readVarInt();fluidInputs=buf.readVarInt();
+        stock=items>0 || tanks>0?StockRules.read(buf):null;
+    }
+    public boolean supports(Control.Condition condition){
+        return switch(condition){
+            case HEAT -> heat || kind==Host.UNBOUND;
+            case PRESSURE -> pressure!=ControlSensors.Pressure.NONE || kind==Host.UNBOUND;
+            case STOCK -> stock!=null;
+            default -> kind.supports(condition);
+        };
     }
     @Override public boolean stillValid(Player player){
         if(player.level().isClientSide)return true;
@@ -134,7 +174,7 @@ public final class ControlMenu extends AbstractContainerMenu {
         event.registrar("1").playToServer(Apply.TYPE,Apply.CODEC,(p,ctx)->ctx.enqueueWork(()->{
             var player=ctx.player();
             if(player.containerMenu instanceof ControlMenu menu && menu.containerId==p.id && menu.stillValid(player) && p.settings.valid()){
-                if(menu.kind.storage() || p.settings.condition()==Control.Condition.STOCK && menu.stock==null
+                if(menu.kind.storage() || !p.settings.input() && !menu.supports(p.settings.condition())
                         || menu.target.settings().equals(p.settings))return;
                 menu.target.configure(p.settings);
                 menu.target.updateStock(menu.host);

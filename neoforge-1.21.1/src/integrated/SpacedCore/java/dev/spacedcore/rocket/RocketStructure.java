@@ -9,16 +9,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 
 public final class RocketStructure {
@@ -28,7 +32,7 @@ public final class RocketStructure {
 
     public enum Status {
         READY, NO_PAD, INVALID_PAD, NO_FRAME, TOO_LARGE, UNLOADED,
-        NO_ENGINE, NO_COMPUTER, NO_TANK, DISCONNECTED, ASSEMBLED, OCCUPIED, FAILED
+        NO_ENGINE, NO_COMPUTER, NO_TANK, DISCONNECTED, ASSEMBLED, OCCUPIED, FAILED, NO_STATION
     }
 
     public record Pad(int minX, int maxX, int y, int minZ, int maxZ) {
@@ -63,7 +67,7 @@ public final class RocketStructure {
             // Other block entity state stays server-side until a full save/disassembly.
             if ((includeBlockEntity
                     || state.is(NFContent.FLUID_TANK.get())
-                    || state.is(NFContent.ROCKET_FUEL_TANK.get()))
+                    || NFContent.isRocketTank(state))
                     && !blockEntityData.isEmpty()) {
                 tag.put("BlockEntity", blockEntityData.copy());
             }
@@ -83,22 +87,44 @@ public final class RocketStructure {
 
     public static boolean infrastructure(BlockState state) {
         return state.is(NFContent.LAUNCH_PAD.get()) || state.is(NFContent.SPACE_STRUCTURE_BLOCK.get())
-                || state.is(NFContent.ROCKET_ASSEMBLER.get()) || state.is(NFContent.ROCKET_FUEL_LOADER.get())
-                || state.is(NFContent.ROCKET_FLUID_LOADER.get())
+                || state.getBlock() instanceof RocketFacilityBlock
                 || state.is(NFContent.ROCKET_ITEM_LOADER.get()) || state.is(NFContent.S_NET_WIRE.get())
-                || state.is(NFContent.AUTO_MISSION_STATION.get());
+                || state.is(NFContent.SNET_HATCH.get()) || state.getBlock() instanceof dev.spacedcore.snet.MissionStationBlock;
     }
 
     public static PadResult findPad(Level level, BlockPos facility, boolean allowOnPad) {
+        return findPad(facility, allowOnPad, pos -> level.hasChunkAt(pos) ? level.getBlockState(pos) : null);
+    }
+
+    /** Launch only. Read saved blocks without generating terrain or keeping a remote station ticking. */
+    public static PadResult findStationPad(ServerLevel level, BlockPos assembler) {
+        Map<Long, ChunkAccess> chunks = new LinkedHashMap<>();
+        Function<BlockPos, BlockState> read = pos -> {
+            if (!level.isInWorldBounds(pos)) return null;
+            int x = pos.getX() >> 4, z = pos.getZ() >> 4;
+            // EMPTY reads the existing chunk with a short-lived vanilla ticket, even across pad edges.
+            var chunk = chunks.computeIfAbsent(ChunkPos.asLong(x, z),
+                    key -> level.getChunk(x, z, ChunkStatus.EMPTY, true));
+            return chunk == null ? null : chunk.getBlockState(pos);
+        };
+        var station = read.apply(assembler);
+        if (station == null) return new PadResult(Status.UNLOADED, null);
+        if (!station.is(NFContent.ROCKET_ASSEMBLER.get())) return new PadResult(Status.NO_STATION, null);
+        return findPad(assembler, false, read);
+    }
+
+    private static PadResult findPad(BlockPos facility, boolean allowOnPad, Function<BlockPos, BlockState> read) {
         BlockPos start = null;
-        if (allowOnPad && level.hasChunkAt(facility.below()) && level.getBlockState(facility.below()).is(NFContent.LAUNCH_PAD.get())) {
-            start = facility.below();
+        if (allowOnPad) {
+            var below = read.apply(facility.below());
+            if (below != null && below.is(NFContent.LAUNCH_PAD.get())) start = facility.below();
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (start == null && !level.hasChunkAt(facility.relative(side))) return new PadResult(Status.UNLOADED, null);
-            if (start == null && level.getBlockState(facility.relative(side)).is(NFContent.LAUNCH_PAD.get())) {
-                start = facility.relative(side);
-            }
+            if (start != null) break;
+            var next = facility.relative(side);
+            var state = read.apply(next);
+            if (state == null) return new PadResult(Status.UNLOADED, null);
+            if (state.is(NFContent.LAUNCH_PAD.get())) start = next;
         }
         if (start == null) return new PadResult(Status.NO_PAD, null);
         Set<BlockPos> seen = new HashSet<>();
@@ -112,8 +138,11 @@ public final class RocketStructure {
             minZ = Math.min(minZ, pos.getZ()); maxZ = Math.max(maxZ, pos.getZ());
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockPos next = pos.relative(side);
-                if (!level.hasChunkAt(next)) return new PadResult(Status.UNLOADED, null);
-                if (level.getBlockState(next).is(NFContent.LAUNCH_PAD.get()) && seen.add(next)) {
+                if (seen.contains(next)) continue;
+                var state = read.apply(next);
+                if (state == null) return new PadResult(Status.UNLOADED, null);
+                if (state.is(NFContent.LAUNCH_PAD.get())) {
+                    seen.add(next);
                     if (seen.size() > MAX_PAD_BLOCKS) return new PadResult(Status.TOO_LARGE, null);
                     queue.add(next);
                 }
@@ -203,9 +232,9 @@ public final class RocketStructure {
             BlockEntity blockEntity = level.getBlockEntity(cursor);
             parts.put(relative, new Part(relative, state, blockEntity == null ? new CompoundTag() : blockEntity.saveWithFullMetadata(level.registryAccess())));
             if (parts.size() > MAX_ROCKET_BLOCKS) return empty(Status.TOO_LARGE, pad, height);
-            if (state.is(NFContent.ROCKET_ENGINE.get())) { engines++; engine = relative; }
+            if (NFContent.isRocketEngine(state)) { engines++; engine = relative; }
             if (state.is(NFContent.GUIDANCE_COMPUTER.get())) computers++;
-            if (state.is(NFContent.ROCKET_FUEL_TANK.get())) tanks++;
+            if (NFContent.isRocketTank(state)) tanks++;
             if (state.is(NFContent.ROCKET_SEAT.get())) seats++;
         }
         Status status = engines == 0 ? Status.NO_ENGINE : computers == 0 ? Status.NO_COMPUTER : tanks == 0 ? Status.NO_TANK : Status.READY;
@@ -306,6 +335,8 @@ public final class RocketStructure {
                 guidanceComputer.setItem(0, rocket.linker());
             }
         }
+        // Dismantling a parked vehicle is not a flight loss.
+        rocket.ejectPassengers();
         rocket.discard();
         return true;
     }

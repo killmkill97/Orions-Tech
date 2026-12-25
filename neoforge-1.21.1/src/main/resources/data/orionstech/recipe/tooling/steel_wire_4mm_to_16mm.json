@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "gridengineering:steel_wire_4mm"
+    },
+    {
+      "item": "gridengineering:steel_wire_4mm"
+    },
+    {
+      "item": "gridengineering:steel_wire_4mm"
+    },
+    {
+      "item": "gridengineering:steel_wire_4mm"
+    }
+  ],
+  "result": {
+    "id": "gridengineering:steel_wire_16mm",
+    "count": 1
+  }
+}

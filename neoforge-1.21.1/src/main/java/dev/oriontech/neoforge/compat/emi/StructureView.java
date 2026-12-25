@@ -48,7 +48,25 @@ final class StructureView implements CasingCamouflageModel.Preview {
         return Byte.toUnsignedInt(plan.cells()[(y*plan.size().getZ()+z)*plan.size().getX()+x]);
     }
 
-    BlockState actual(int x,int y,int z){return states[index(x,y,z)];}
+    BlockState actual(int x,int y,int z){
+        var state=states[index(x,y,z)];
+        if (dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID.equals(plan.id())) {
+            if (state.getBlock() instanceof dev.kmutliblock.block.EnergyOutputHatchBlock)
+                return state.setValue(dev.kmutliblock.block.MachinePartStateProperties.FACING, Direction.SOUTH);
+            if (y == 0 && state.hasProperty(dev.kmutliblock.block.MachinePartStateProperties.FACING))
+                return state.setValue(dev.kmutliblock.block.MachinePartStateProperties.FACING, Direction.DOWN);
+        }
+        if (dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(plan.id())) {
+            if (state.getBlock() instanceof dev.oriontech.neoforge.turbine.RotorHolderBlock)
+                return state.setValue(dev.kmutliblock.block.MachinePartStateProperties.FACING, Direction.EAST);
+            if (state.getBlock() instanceof dev.kmutliblock.block.EnergyOutputHatchBlock)
+                return state.setValue(dev.kmutliblock.block.MachinePartStateProperties.FACING, Direction.WEST);
+        }
+        if (state.getBlock() instanceof dev.oriontech.neoforge.block.LargeMotorBlock
+                && dev.oriontech.neoforge.registry.ModAirCompressor.ID.equals(plan.id()))
+            return state.setValue(dev.oriontech.neoforge.block.LargeMotorBlock.FACING,z==1?Direction.SOUTH:Direction.NORTH);
+        return state;
+    }
 
     @Override public BlockState getBlockState(BlockPos pos){
         int x=pos.getX(),y=pos.getY(),z=pos.getZ();

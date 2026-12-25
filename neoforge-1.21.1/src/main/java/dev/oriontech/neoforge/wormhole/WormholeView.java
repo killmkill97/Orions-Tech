@@ -6,7 +6,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -44,8 +43,9 @@ public final class WormholeView {
     private static void request(ServerPlayer player,Request request){
         var source=player.serverLevel();long now=source.getGameTime();if(now-LAST.getOrDefault(player,Long.MIN_VALUE/2)<20||player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(request.center))>24*24||!source.hasChunkAt(request.center))return;LAST.put(player,now);
         var data=WormholeData.get(source);var end=data.at(new WormholeData.Address(source.dimension().location(),request.center));if(end==null||!end.pair().equals(request.pair)||!WormholeLinks.loaded(source,end))return;var peer=data.peer(end);if(peer==null)return;
-        var target=source.getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,peer.address().dimension()));if(target==null)return;var center=peer.address().center();
-        target.getChunkSource().addRegionTicket(TicketType.PORTAL,new ChunkPos(center),2,center);
+        var target = WormholeRuntime.openDestination(source, peer);
+        if (target == null) return;
+        var center = peer.address().center();
         // 상시 티켓은 없으며 관찰 요청이 끊기면 바닐라 PORTAL 티켓이 만료된다.
         for(int x=(center.getX()-RADIUS)>>4;x<=(center.getX()+RADIUS)>>4;x++)for(int z=(center.getZ()-RADIUS)>>4;z<=(center.getZ()+RADIUS)>>4;z++)target.getChunk(x,z);
         if(!WormholeLinks.loaded(target,peer))return;

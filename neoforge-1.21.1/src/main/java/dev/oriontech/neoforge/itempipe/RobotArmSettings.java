@@ -31,7 +31,7 @@ public final class RobotArmSettings {
     }
     public void filter(int slot,ItemStack stack){if(slot>=0&&slot<9)filters.set(slot,stack.isEmpty()?ItemStack.EMPTY:stack.copyWithCount(1));}
     public CompoundTag save(HolderLookup.Provider lookup){
-        var tag=new CompoundTag();tag.put("Arm",arm.save(lookup));tag.putInt("Tier",tier);tag.putBoolean("Whitelist",whitelist);tag.putBoolean("MatchData",matchData);tag.putInt("Priority",priority);tag.putString("Distribution",distribution.name());
+        var tag=new CompoundTag();tag.put("Arm",arm.saveOptional(lookup));tag.putInt("Tier",tier);tag.putBoolean("Whitelist",whitelist);tag.putBoolean("MatchData",matchData);tag.putInt("Priority",priority);tag.putString("Distribution",distribution.name());
         var list=new ListTag();for(int i=0;i<9;i++)if(!filters.get(i).isEmpty()){var entry=new CompoundTag();entry.putInt("Slot",i);entry.put("Stack",filters.get(i).save(lookup));list.add(entry);}tag.put("Filters",list);
         var liquids = new ListTag();
         for (int i=0;i<9;i++) if (!fluids.get(i).isEmpty()) {

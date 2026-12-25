@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/pressure_output_hatch_ev_large"
+    },
+    "facing=east": {
+      "model": "orionstech:block/pressure_output_hatch_ev_large",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/pressure_output_hatch_ev_large",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/pressure_output_hatch_ev_large",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "orionstech:block/pressure_output_hatch_ev_large",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "orionstech:block/pressure_output_hatch_ev_large",
+      "x": 90
+    }
+  }
+}

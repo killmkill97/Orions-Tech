@@ -1,0 +1,38 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:pressure_resistant_casing",
+      "count": 4
+    },
+    {
+      "item": "orionstech:ev_piston",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_motor",
+      "count": 4
+    },
+    {
+      "item": "orionstech:impeller_shaft",
+      "count": 1
+    },
+    {
+      "item": "orionstech:impeller_blade",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:air_compressor_controller",
+      "count": 1
+    }
+  ]
+}

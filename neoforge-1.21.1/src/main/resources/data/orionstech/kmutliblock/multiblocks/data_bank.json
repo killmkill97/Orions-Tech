@@ -1,0 +1,75 @@
+{
+  "display_name": "Data Bank",
+  "machine_nbt": "orionstech:data_bank",
+  "casing": "orionstech:computing_casing",
+  "heat_capacity": 10000,
+  "controller_offset": [
+    2,
+    1,
+    0
+  ],
+  "layers": [
+    [
+      "ABBBA",
+      "ABBBA",
+      "ABBBA"
+    ],
+    [
+      "AB#BA",
+      "ACCCA",
+      "ABBBA"
+    ],
+    [
+      "ABBBA",
+      "ABBBA",
+      "ABBBA"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:advanced_computing_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:computing_casing"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:data_storage"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "B"
+    ],
+    "allowed": [
+      "energy_input",
+      "heat_hatch",
+      "data_access_input",
+      "data_access_output"
+    ],
+    "key_allowed": {
+      "B": [
+        "energy_input",
+        "heat_hatch",
+        "data_access_input",
+        "data_access_output"
+      ]
+    },
+    "minimum_blocks": {
+      "B": 10
+    },
+    "minimum": {
+      "energy_input": 1,
+      "heat_hatch": 1
+    },
+    "maximum": {}
+  }
+}

@@ -135,36 +135,36 @@ public final class SpaceSavedData extends SavedData {
         return count;
     }
 
-    /** Adds the temporary one-byte-per-second science stream to every deployed satellite. */
+    /** Adds one RDU-A per second to every deployed satellite. */
     public void tickSatelliteData() {
         if (this.artificialSatellites.isEmpty()) {
             return;
         }
         for (int index = 0; index < this.artificialSatellites.size(); index++) {
             ArtificialSatelliteData satellite = this.artificialSatellites.get(index);
-            long bytes = satellite.dataBytes() == Long.MAX_VALUE
+            long amount = satellite.astronomicalRdu() == Long.MAX_VALUE
                     ? Long.MAX_VALUE
-                    : satellite.dataBytes() + 1L;
-            this.artificialSatellites.set(index, satellite.withDataBytes(bytes));
+                    : satellite.astronomicalRdu() + 1L;
+            this.artificialSatellites.set(index, satellite.withAstronomicalRdu(amount));
         }
         this.setDirty();
     }
 
-    public long satelliteDataBytes(String systemName, String planetName) {
+    public long satelliteRdu(String systemName, String planetName) {
         long total = 0L;
         for (ArtificialSatelliteData satellite : this.artificialSatellites) {
             if (!satellite.systemName().equals(systemName) || !satellite.planetName().equals(planetName)) {
                 continue;
             }
-            if (Long.MAX_VALUE - total < satellite.dataBytes()) {
+            if (Long.MAX_VALUE - total < satellite.astronomicalRdu()) {
                 return Long.MAX_VALUE;
             }
-            total += satellite.dataBytes();
+            total += satellite.astronomicalRdu();
         }
         return total;
     }
 
-    /** Removes up to {@code amount} buffered bytes from satellites around one body. */
+    /** Removes up to {@code amount} buffered RDU-A from satellites around one body. */
     public long drainSatelliteData(String systemName, String planetName, long amount) {
         if (amount <= 0L) {
             return 0L;
@@ -176,11 +176,11 @@ public final class SpaceSavedData extends SavedData {
             if (!satellite.systemName().equals(systemName) || !satellite.planetName().equals(planetName)) {
                 continue;
             }
-            long taken = Math.min(remaining, satellite.dataBytes());
+            long taken = Math.min(remaining, satellite.astronomicalRdu());
             if (taken <= 0L) {
                 continue;
             }
-            this.artificialSatellites.set(index, satellite.withDataBytes(satellite.dataBytes() - taken));
+            this.artificialSatellites.set(index, satellite.withAstronomicalRdu(satellite.astronomicalRdu() - taken));
             moved += taken;
             remaining -= taken;
         }
@@ -190,7 +190,7 @@ public final class SpaceSavedData extends SavedData {
         return moved;
     }
 
-    /** Removes up to {@code amount} buffered bytes from one UUID-linked satellite. */
+    /** Removes up to {@code amount} buffered RDU-A from one UUID-linked satellite. */
     public long drainSatelliteData(UUID uuid, long amount) {
         if (uuid == null || amount <= 0L) {
             return 0L;
@@ -200,9 +200,9 @@ public final class SpaceSavedData extends SavedData {
             if (!satellite.uuid().equals(uuid)) {
                 continue;
             }
-            long moved = Math.min(amount, satellite.dataBytes());
+            long moved = Math.min(amount, satellite.astronomicalRdu());
             if (moved > 0L) {
-                this.artificialSatellites.set(index, satellite.withDataBytes(satellite.dataBytes() - moved));
+                this.artificialSatellites.set(index, satellite.withAstronomicalRdu(satellite.astronomicalRdu() - moved));
                 this.setDirty();
             }
             return moved;
@@ -726,6 +726,7 @@ public final class SpaceSavedData extends SavedData {
         tag.putInt("SolarPlanetRevealMask", this.solarPlanetRevealMask());
         tag.put("Industry", this.industry.save());
         tag.put("Asteroids", this.asteroids.save());
+        tag.putInt("AsteroidCatalogVersion", 2);
         tag.put("AsteroidFlights", this.asteroids.saveFlights());
         ListTag satellitesTag = new ListTag();
         this.artificialSatellites.stream().map(ArtificialSatelliteData::save).forEach(satellitesTag::add);
@@ -782,8 +783,8 @@ public final class SpaceSavedData extends SavedData {
         data.solarPlanetRevealMask = tag.contains("SolarPlanetRevealMask")
                 ? SolarSystemCatalog.sanitizeRevealMask(tag.getInt("SolarPlanetRevealMask"))
                 : SolarSystemCatalog.DEFAULT_REVEALED_PLANET_MASK;
-        data.asteroids.load(tag.getList("Asteroids", Tag.TAG_STRING));
-        data.asteroids.loadFlights(tag.getList("AsteroidFlights", Tag.TAG_COMPOUND));
+        data.asteroids.load(tag.getList("Asteroids", Tag.TAG_STRING), tag.getList("AsteroidFlights", Tag.TAG_COMPOUND),
+                tag.getInt("AsteroidCatalogVersion") < 2);
         ListTag satellitesTag = tag.getList("ArtificialSatellites", Tag.TAG_COMPOUND);
         for (int index = 0; index < Math.min(8_192, satellitesTag.size()); index++) {
             ArtificialSatelliteData.load(satellitesTag.getCompound(index)).ifPresent(data.artificialSatellites::add);

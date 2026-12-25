@@ -1,5 +1,7 @@
 package dev.oriontech.neoforge.superstorage;
 
+import dev.oriontech.neoforge.filter.SlotFilters;
+import dev.oriontech.neoforge.filter.SlotRule;
 import dev.oriontech.neoforge.registry.ModSuperStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -31,18 +33,12 @@ public final class SuperChestBlockEntity extends SuperStorageEntity implements M
             return item.copyWithCount(count);
         }
         @Override public ItemStack insertItem(int slot, ItemStack offered, boolean simulate) {
-            if (slot != 0 || offered.isEmpty() || !isItemValid(slot, offered)) return offered;
-            int accepted = (int)Math.min(offered.getCount(), (long)capacity() - count);
-            if (accepted <= 0) return offered;
-            if (!simulate) {
-                if (count == 0) item = offered.copyWithCount(1);
-                count += accepted;
-                contentsChanged();
-            }
-            if (accepted == offered.getCount() || voidMode) return ItemStack.EMPTY;
-            ItemStack remainder = offered.copy();
-            remainder.shrink(accepted);
-            return remainder;
+            if (slot != 0 || offered.isEmpty()) return offered;
+            // Voided overflow counts as accepted even when no storage space remains.
+            int accepted = (int)insertAmount(offered, offered.getCount(), simulate);
+            if (accepted == 0) return offered;
+            if (accepted == offered.getCount()) return ItemStack.EMPTY;
+            return offered.copyWithCount(offered.getCount() - accepted);
         }
         @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
             if (slot != 0 || amount <= 0 || count <= 0 || item.isEmpty()) return ItemStack.EMPTY;
@@ -57,8 +53,7 @@ public final class SuperChestBlockEntity extends SuperStorageEntity implements M
         }
         @Override public int getSlotLimit(int slot) { return slot == 0 ? capacity() : 0; }
         @Override public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == 0 && !stack.isEmpty() && (count < capacity() || voidMode)
-                    && (count == 0 || ItemStack.isSameItemSameComponents(item, stack));
+            return slot == 0 && accepts(stack);
         }
     };
 
@@ -78,8 +73,15 @@ public final class SuperChestBlockEntity extends SuperStorageEntity implements M
     public ItemStack storedItem() { return count > 0 ? item.copyWithCount(1) : ItemStack.EMPTY; }
     public IItemHandler handler() { return handler; }
 
+    boolean matchesFilter(ItemStack stack) { return SlotFilters.allows(this, 0, stack); }
+
+    private boolean accepts(ItemStack stack) {
+        return !stack.isEmpty() && (count < capacity() || voidMode)
+                && (count == 0 || ItemStack.isSameItemSameComponents(item, stack)) && matchesFilter(stack);
+    }
+
     public long insertAmount(ItemStack key, long amount, boolean simulate) {
-        if (key.isEmpty() || amount <= 0 || (count > 0 && !ItemStack.isSameItemSameComponents(item, key))) return 0;
+        if (amount <= 0 || !accepts(key)) return 0;
         long inserted = Math.min(amount, (long)capacity() - count);
         if (!simulate && inserted > 0) {
             if (count == 0) item = key.copyWithCount(1);
@@ -106,6 +108,11 @@ public final class SuperChestBlockEntity extends SuperStorageEntity implements M
         CustomData encoded = input.get(ModSuperStorage.CHEST_CONTENT.get());
         if (encoded == null || level == null) return;
         CompoundTag contents = encoded.copyTag();
+        if (!level.isClientSide && contents.contains("Filter")) {
+            var filter = SlotRule.load(contents.getCompound("Filter"), level.registryAccess());
+            if (filter.mode() != 0) SlotFilters.set(this, 0, filter);
+        }
+        if (!contents.contains("Key")) return;
         try {
             ItemStack parsed = ItemStack.parse(level.registryAccess(), contents.getCompound("Key")).orElse(ItemStack.EMPTY);
             int parsedCount = contents.getInt("Count");
@@ -119,14 +126,23 @@ public final class SuperChestBlockEntity extends SuperStorageEntity implements M
         }
     }
 
-    @Override protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        if (count > 0 && level != null) {
-            CompoundTag contents = new CompoundTag();
+    // A filtered, empty chest retains its rule. Plain empty chests have no extra component.
+    CustomData storedContents() {
+        if (level == null) return CustomData.EMPTY;
+        CompoundTag contents = new CompoundTag();
+        if (count > 0) {
             contents.put("Key", item.copyWithCount(1).save(level.registryAccess()));
             contents.putInt("Count", count);
-            builder.set(ModSuperStorage.CHEST_CONTENT.get(), CustomData.of(contents));
         }
+        var filter = SlotFilters.get(this, 0);
+        if (filter.mode() != 0) contents.put("Filter", filter.save(level.registryAccess()));
+        return contents.isEmpty() ? CustomData.EMPTY : CustomData.of(contents);
+    }
+
+    @Override protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        var contents = storedContents();
+        if (!contents.isEmpty()) builder.set(ModSuperStorage.CHEST_CONTENT.get(), contents);
         if (voidMode) builder.set(ModSuperStorage.CHEST_VOID_MODE.get(), true);
     }
 

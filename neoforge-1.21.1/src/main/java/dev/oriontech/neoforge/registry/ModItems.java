@@ -41,7 +41,13 @@ public final class ModItems {
     public static final DeferredItem<Item> REDSTONE_CONTROLLER_MODULE = ITEMS.registerSimpleItem("redstone_controller_module");
     public static final DeferredItem<Item> REDSTONE_CONTROL_HATCH = ITEMS.register("redstone_control_hatch", () -> new BlockItem(ModBlocks.REDSTONE_CONTROL_HATCH.get(),new Item.Properties()));
     public static final DeferredItem<Item> REDSTONE_CABLE = ITEMS.register("redstone_cable", () -> new BlockItem(ModBlocks.REDSTONE_CABLE.get(),new Item.Properties()));
-    public static final DeferredItem<Item> FIXED_REDSTONE_CABLE = ITEMS.register("fixed_redstone_cable", () -> new BlockItem(ModBlocks.FIXED_REDSTONE_CABLE.get(),new Item.Properties()));
+    public static final DeferredItem<Item> FIXED_REDSTONE_CABLE = ITEMS.register("constant_redstone_cable", () -> new BlockItem(ModBlocks.FIXED_REDSTONE_CABLE.get(),new Item.Properties()));
+    public static final DeferredItem<Item> REPEATER_REDSTONE_CABLE = ITEMS.register("repeater_redstone_cable", () -> new BlockItem(ModBlocks.REPEATER_REDSTONE_CABLE.get(),new Item.Properties()));
+    static {
+        // Only placed cables migrate to repeaters. Loose items remain fixed-strength cables.
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(OrionTech.MOD_ID,"fixed_redstone_cable"),
+                FIXED_REDSTONE_CABLE.getId());
+    }
     public static final DeferredItem<Item> NOT_GATE = ITEMS.register("not_gate", () -> new BlockItem(ModBlocks.NOT_GATE.get(),new Item.Properties()));
     public static final DeferredItem<Item> AND_GATE = ITEMS.register("and_gate", () -> new BlockItem(ModBlocks.AND_GATE.get(),new Item.Properties()));
     public static final DeferredItem<Item> OR_GATE = ITEMS.register("or_gate", () -> new BlockItem(ModBlocks.OR_GATE.get(),new Item.Properties()));
@@ -52,6 +58,7 @@ public final class ModItems {
     public static final DeferredItem<Item> ME_INTEGRATION_MODULE = ITEMS.registerSimpleItem("me_integration_module");
     public static final DeferredItem<Item> RAINBOW_BLOCK = ITEMS.register("rainbow_block", () -> new BlockItem(ModBlocks.RAINBOW_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<Item> BLACK_HOLE = ITEMS.register("black_hole", () -> new BlockItem(ModBlocks.BLACK_HOLE.get(), new Item.Properties()));
+    public static final DeferredItem<Item> HEAT_MONITOR = ITEMS.register("heat_monitor", dev.oriontech.neoforge.heat.HeatMonitor::new);
     public static final DeferredItem<Item> VEIN_FINDER=ITEMS.register("vein_finder",()->new dev.oriontech.neoforge.drill.VeinFinderItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> HOSTILE_ENTITY_DEPROGRAMMER=ITEMS.register("hostile_entity_deprogrammer",()->new dev.oriontech.neoforge.deprogrammer.HostileEntityDeprogrammerItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> PERSONAL_SUSPENSOR=ITEMS.register("personal_suspensor",()->new dev.oriontech.neoforge.suspensor.PersonalSuspensorItem(new Item.Properties().stacksTo(1)));
@@ -90,6 +97,7 @@ public final class ModItems {
     public static final DeferredItem<Item> SOLDER_ALLOY_DUST = ITEMS.registerSimpleItem("solder_alloy_dust");
     public static final DeferredItem<Item> LARGE_FURNACE_CONTROLLER = ITEMS.register("large_furnace_controller", () -> new BlockItem(ModBlocks.LARGE_FURNACE_CONTROLLER.get(), new Item.Properties()));
     public static final DeferredItem<Item> ELECTRIC_BLAST_FURNACE_CONTROLLER = ITEMS.register("electric_blast_furnace_controller", () -> new BlockItem(ModBlocks.ELECTRIC_BLAST_FURNACE_CONTROLLER.get(), new Item.Properties()));
+    public static final DeferredItem<Item> TMC_CONTROLLER = ITEMS.register("thermobaric_metallurgical_complex_controller", () -> new BlockItem(ModBlocks.TMC_CONTROLLER.get(), new Item.Properties()));
     public static final DeferredItem<Item> ALUMINUM_INGOT = ITEMS.registerSimpleItem("aluminum_ingot" );
     public static final DeferredItem<Item> ALUMINUM_PLATE = ITEMS.registerSimpleItem("aluminum_plate" );
     public static final DeferredItem<Item> ALUMINUM_FOIL = ITEMS.registerSimpleItem("aluminum_foil" );
@@ -180,7 +188,14 @@ public final class ModItems {
     public static final DeferredItem<Item> MAGNESIUM_DIBORIDE_INGOT = ITEMS.registerSimpleItem("magnesium_diboride_ingot");
     public static final DeferredItem<Item> MAGNESIUM_DIBORIDE_DUST = ITEMS.registerSimpleItem("magnesium_diboride_dust");
     public static final DeferredItem<Item> BISMUTH_INGOT = ITEMS.registerSimpleItem("bismuth_ingot");
+    public static final DeferredItem<Item> PALLADIUM_INGOT = ITEMS.registerSimpleItem("palladium_ingot");
     public static final DeferredItem<Item> BISMUTH_DUST = ITEMS.registerSimpleItem("bismuth_dust");
+    public static final DeferredItem<Item> PALLADIUM_DUST = ITEMS.registerSimpleItem("palladium_dust");
+    public static final DeferredItem<Item> PALLADIUM_PLATE = ITEMS.registerSimpleItem("palladium_plate");
+    public static final DeferredItem<Item> PALLADIUM_FOIL = ITEMS.registerSimpleItem("palladium_foil");
+    public static final DeferredItem<Item> PALLADIUM_RING = ITEMS.registerSimpleItem("palladium_ring");
+    public static final DeferredItem<Item> PALLADIUM_ROTOR = ITEMS.registerSimpleItem("palladium_rotor");
+    public static final DeferredItem<Item> PALLADIUM_ROD = ITEMS.registerSimpleItem("palladium_rod");
     public static final DeferredItem<Item> VANADIUM_INGOT = ITEMS.registerSimpleItem("vanadium_ingot");
     public static final DeferredItem<Item> VANADIUM_DUST = ITEMS.registerSimpleItem("vanadium_dust");
     public static final DeferredItem<Item> BORON_DUST = ITEMS.registerSimpleItem("boron_dust");
@@ -200,8 +215,96 @@ public final class ModItems {
     public static final DeferredItem<Item> NICHROME_RING = ITEMS.registerSimpleItem("nichrome_ring");
     public static final DeferredItem<Item> NICHROME_ROTOR = ITEMS.registerSimpleItem("nichrome_rotor");
     public static final DeferredItem<Item> NICHROME_ROD = ITEMS.registerSimpleItem("nichrome_rod");
+    public static final DeferredItem<Item> INCONEL_718_INGOT = ITEMS.registerSimpleItem("inconel_718_ingot");
+    public static final DeferredItem<Item> INCONEL_718_PLATE = ITEMS.registerSimpleItem("inconel_718_plate");
+    public static final DeferredItem<Item> INCONEL_718_FOIL = ITEMS.registerSimpleItem("inconel_718_foil");
+    public static final DeferredItem<Item> INCONEL_718_DUST = ITEMS.registerSimpleItem("inconel_718_dust");
+    public static final DeferredItem<Item> INCONEL_718_RING = ITEMS.registerSimpleItem("inconel_718_ring");
+    public static final DeferredItem<Item> INCONEL_718_ROTOR = ITEMS.registerSimpleItem("inconel_718_rotor");
+    public static final DeferredItem<Item> INCONEL_718_ROD = ITEMS.registerSimpleItem("inconel_718_rod");
     public static final DeferredItem<Item> HOT_TITANIUM_INGOT = ITEMS.registerSimpleItem("hot_titanium_ingot");
+    public static final DeferredItem<Item> HOT_INCONEL_718_INGOT = ITEMS.registerSimpleItem("hot_inconel_718_ingot");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_INGOT = ITEMS.registerSimpleItem("chromoly_steel_ingot");
+    public static final DeferredItem<Item> MAGNALIUM_INGOT = ITEMS.registerSimpleItem("magnalium_ingot");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_INGOT = ITEMS.registerSimpleItem("nickel_aluminide_ingot");
+    public static final DeferredItem<Item> DURALUMIN_INGOT = ITEMS.registerSimpleItem("duralumin_ingot");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_INGOT = ITEMS.registerSimpleItem("titanium_palladium_ingot");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_INGOT = ITEMS.registerSimpleItem("aluminum_bronze_ingot");
+    public static final DeferredItem<Item> SILUMIN_INGOT = ITEMS.registerSimpleItem("silumin_ingot");
+    public static final DeferredItem<Item> NAVAL_BRASS_INGOT = ITEMS.registerSimpleItem("naval_brass_ingot");
+    public static final DeferredItem<Item> MANGANESE_STEEL_INGOT = ITEMS.registerSimpleItem("manganese_steel_ingot");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_PLATE = ITEMS.registerSimpleItem("chromoly_steel_plate");
+    public static final DeferredItem<Item> MAGNALIUM_PLATE = ITEMS.registerSimpleItem("magnalium_plate");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_PLATE = ITEMS.registerSimpleItem("nickel_aluminide_plate");
+    public static final DeferredItem<Item> DURALUMIN_PLATE = ITEMS.registerSimpleItem("duralumin_plate");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_PLATE = ITEMS.registerSimpleItem("titanium_palladium_plate");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_PLATE = ITEMS.registerSimpleItem("aluminum_bronze_plate");
+    public static final DeferredItem<Item> SILUMIN_PLATE = ITEMS.registerSimpleItem("silumin_plate");
+    public static final DeferredItem<Item> NAVAL_BRASS_PLATE = ITEMS.registerSimpleItem("naval_brass_plate");
+    public static final DeferredItem<Item> MANGANESE_STEEL_PLATE = ITEMS.registerSimpleItem("manganese_steel_plate");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_FOIL = ITEMS.registerSimpleItem("chromoly_steel_foil");
+    public static final DeferredItem<Item> MAGNALIUM_FOIL = ITEMS.registerSimpleItem("magnalium_foil");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_FOIL = ITEMS.registerSimpleItem("nickel_aluminide_foil");
+    public static final DeferredItem<Item> DURALUMIN_FOIL = ITEMS.registerSimpleItem("duralumin_foil");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_FOIL = ITEMS.registerSimpleItem("titanium_palladium_foil");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_FOIL = ITEMS.registerSimpleItem("aluminum_bronze_foil");
+    public static final DeferredItem<Item> SILUMIN_FOIL = ITEMS.registerSimpleItem("silumin_foil");
+    public static final DeferredItem<Item> NAVAL_BRASS_FOIL = ITEMS.registerSimpleItem("naval_brass_foil");
+    public static final DeferredItem<Item> MANGANESE_STEEL_FOIL = ITEMS.registerSimpleItem("manganese_steel_foil");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_DUST = ITEMS.registerSimpleItem("chromoly_steel_dust");
+    public static final DeferredItem<Item> MAGNALIUM_DUST = ITEMS.registerSimpleItem("magnalium_dust");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_DUST = ITEMS.registerSimpleItem("nickel_aluminide_dust");
+    public static final DeferredItem<Item> DURALUMIN_DUST = ITEMS.registerSimpleItem("duralumin_dust");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_DUST = ITEMS.registerSimpleItem("titanium_palladium_dust");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_DUST = ITEMS.registerSimpleItem("aluminum_bronze_dust");
+    public static final DeferredItem<Item> SILUMIN_DUST = ITEMS.registerSimpleItem("silumin_dust");
+    public static final DeferredItem<Item> NAVAL_BRASS_DUST = ITEMS.registerSimpleItem("naval_brass_dust");
+    public static final DeferredItem<Item> MANGANESE_STEEL_DUST = ITEMS.registerSimpleItem("manganese_steel_dust");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_RING = ITEMS.registerSimpleItem("chromoly_steel_ring");
+    public static final DeferredItem<Item> MAGNALIUM_RING = ITEMS.registerSimpleItem("magnalium_ring");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_RING = ITEMS.registerSimpleItem("nickel_aluminide_ring");
+    public static final DeferredItem<Item> DURALUMIN_RING = ITEMS.registerSimpleItem("duralumin_ring");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_RING = ITEMS.registerSimpleItem("titanium_palladium_ring");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_RING = ITEMS.registerSimpleItem("aluminum_bronze_ring");
+    public static final DeferredItem<Item> SILUMIN_RING = ITEMS.registerSimpleItem("silumin_ring");
+    public static final DeferredItem<Item> NAVAL_BRASS_RING = ITEMS.registerSimpleItem("naval_brass_ring");
+    public static final DeferredItem<Item> MANGANESE_STEEL_RING = ITEMS.registerSimpleItem("manganese_steel_ring");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_ROTOR = ITEMS.registerSimpleItem("chromoly_steel_rotor");
+    public static final DeferredItem<Item> MAGNALIUM_ROTOR = ITEMS.registerSimpleItem("magnalium_rotor");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_ROTOR = ITEMS.registerSimpleItem("nickel_aluminide_rotor");
+    public static final DeferredItem<Item> DURALUMIN_ROTOR = ITEMS.registerSimpleItem("duralumin_rotor");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_ROTOR = ITEMS.registerSimpleItem("titanium_palladium_rotor");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_ROTOR = ITEMS.registerSimpleItem("aluminum_bronze_rotor");
+    public static final DeferredItem<Item> SILUMIN_ROTOR = ITEMS.registerSimpleItem("silumin_rotor");
+    public static final DeferredItem<Item> NAVAL_BRASS_ROTOR = ITEMS.registerSimpleItem("naval_brass_rotor");
+    public static final DeferredItem<Item> MANGANESE_STEEL_ROTOR = ITEMS.registerSimpleItem("manganese_steel_rotor");
+    public static final DeferredItem<Item> CHROMOLY_STEEL_ROD = ITEMS.registerSimpleItem("chromoly_steel_rod");
+    public static final DeferredItem<Item> MAGNALIUM_ROD = ITEMS.registerSimpleItem("magnalium_rod");
+    public static final DeferredItem<Item> NICKEL_ALUMINIDE_ROD = ITEMS.registerSimpleItem("nickel_aluminide_rod");
+    public static final DeferredItem<Item> DURALUMIN_ROD = ITEMS.registerSimpleItem("duralumin_rod");
+    public static final DeferredItem<Item> TITANIUM_PALLADIUM_ROD = ITEMS.registerSimpleItem("titanium_palladium_rod");
+    public static final DeferredItem<Item> ALUMINUM_BRONZE_ROD = ITEMS.registerSimpleItem("aluminum_bronze_rod");
+    public static final DeferredItem<Item> SILUMIN_ROD = ITEMS.registerSimpleItem("silumin_rod");
+    public static final DeferredItem<Item> NAVAL_BRASS_ROD = ITEMS.registerSimpleItem("naval_brass_rod");
+    public static final DeferredItem<Item> MANGANESE_STEEL_ROD = ITEMS.registerSimpleItem("manganese_steel_rod");
+    public static final DeferredItem<Item> HOT_CHROMOLY_STEEL_INGOT = ITEMS.registerSimpleItem("hot_chromoly_steel_ingot");
+    public static final DeferredItem<Item> HOT_MAGNALIUM_INGOT = ITEMS.registerSimpleItem("hot_magnalium_ingot");
+    public static final DeferredItem<Item> HOT_NICKEL_ALUMINIDE_INGOT = ITEMS.registerSimpleItem("hot_nickel_aluminide_ingot");
+    public static final DeferredItem<Item> HOT_DURALUMIN_INGOT = ITEMS.registerSimpleItem("hot_duralumin_ingot");
+    public static final DeferredItem<Item> HOT_TITANIUM_PALLADIUM_INGOT = ITEMS.registerSimpleItem("hot_titanium_palladium_ingot");
+    public static final DeferredItem<Item> HOT_ALUMINUM_BRONZE_INGOT = ITEMS.registerSimpleItem("hot_aluminum_bronze_ingot");
+    public static final DeferredItem<Item> HOT_SILUMIN_INGOT = ITEMS.registerSimpleItem("hot_silumin_ingot");
+    public static final DeferredItem<Item> HOT_NAVAL_BRASS_INGOT = ITEMS.registerSimpleItem("hot_naval_brass_ingot");
+    public static final DeferredItem<Item> HOT_MANGANESE_STEEL_INGOT = ITEMS.registerSimpleItem("hot_manganese_steel_ingot");
     public static final DeferredItem<Item> CARBON_DUST = ITEMS.registerSimpleItem("carbon_dust");
+    public static final DeferredItem<Item> FULLERENE_DUST = ITEMS.registerSimpleItem("fullerene_dust");
+    public static final DeferredItem<Item> ZIRCONIUM_DUST = ITEMS.registerSimpleItem("zirconium_dust");
+    public static final DeferredItem<Item> ZIRCONIUM_INGOT = ITEMS.registerSimpleItem("zirconium_ingot");
+    public static final DeferredItem<Item> ALUMINA_DUST = ITEMS.registerSimpleItem("alumina_dust");
+    public static final DeferredItem<Item> HYDRATED_ALUMINA_DUST = ITEMS.registerSimpleItem("hydrated_alumina_dust");
+    public static final DeferredItem<Item> ACTIVATED_ALUMINA_DUST = ITEMS.registerSimpleItem("activated_alumina_dust");
+    public static final DeferredItem<Item> ZEOLITE_DUST = ITEMS.registerSimpleItem("zeolite_dust");
+    public static final DeferredItem<Item> COPPER_ZINC_ALUMINA_CATALYST = ITEMS.registerSimpleItem("copper_zinc_alumina_catalyst");
     public static final DeferredItem<Item> SALT_DUST = ITEMS.registerSimpleItem("salt_dust");
     public static final DeferredItem<Item> SODIUM_DUST = ITEMS.registerSimpleItem("sodium_dust");
     public static final DeferredItem<Item> BATTERY_ALLOY_INGOT = ITEMS.registerSimpleItem("battery_alloy_ingot");
@@ -245,6 +348,9 @@ public final class ModItems {
     public static final DeferredItem<Item> NAND_CHIP = ITEMS.registerSimpleItem("nand_chip");
     public static final DeferredItem<Item> CPU_CHIP = ITEMS.registerSimpleItem("cpu_chip");
     public static final DeferredItem<Item> ASIC_CHIP = ITEMS.registerSimpleItem("asic_chip");
+    public static final DeferredItem<Item> POLYTETRAFLUOROETHYLENE_BAR = ITEMS.registerSimpleItem("polytetrafluoroethylene_bar");
+    public static final DeferredItem<Item> POLYTETRAFLUOROETHYLENE_PLATE = ITEMS.registerSimpleItem("polytetrafluoroethylene_plate");
+    public static final DeferredItem<Item> POLYTETRAFLUOROETHYLENE_FOIL = ITEMS.registerSimpleItem("polytetrafluoroethylene_foil");
     public static final DeferredItem<Item> POLYETHYLENE_BAR = ITEMS.registerSimpleItem("polyethylene_bar");
     public static final DeferredItem<Item> POLYPROPYLENE_BAR = ITEMS.registerSimpleItem("polypropylene_bar");
     public static final DeferredItem<Item> POLYPROPYLENE_FOIL = ITEMS.registerSimpleItem("polypropylene_foil");
@@ -463,28 +569,42 @@ public final class ModItems {
             VANADIUM_SILICIDE_INGOT, VANADIUM_SILICIDE_DUST,
             MAGNESIUM_DIBORIDE_INGOT, MAGNESIUM_DIBORIDE_DUST,
             BISMUTH_INGOT, BISMUTH_DUST,
+            PALLADIUM_INGOT, PALLADIUM_DUST, PALLADIUM_PLATE, PALLADIUM_FOIL,
+            PALLADIUM_RING, PALLADIUM_ROTOR, PALLADIUM_ROD,
             VANADIUM_INGOT, VANADIUM_DUST,
             BORON_DUST,
             ModLongDistance.ITEM_TERMINAL_ITEM, ModLongDistance.ITEM_PIPE_ITEM,
             ModLongDistance.FLUID_TERMINAL_ITEM, ModLongDistance.FLUID_PIPE_ITEM,
             ModLongDistance.INTEGRATED_TERMINAL_ITEM, ModLongDistance.INTEGRATED_PIPE_ITEM,
-            VEIN_FINDER,
+            VEIN_FINDER, HEAT_MONITOR,
             HOSTILE_ENTITY_DEPROGRAMMER,
             PERSONAL_SUSPENSOR,
             PERSONAL_MATTER_DISASSEMBLER,
             NOCOZOS_DELICIOUS_S3_ORANGE,
             TRASH_CAN,
-            REDSTONE_CONTROLLER_MODULE, REDSTONE_CONTROL_HATCH, REDSTONE_CABLE, FIXED_REDSTONE_CABLE, NOT_GATE, AND_GATE, OR_GATE, XOR_GATE,
+            REDSTONE_CONTROLLER_MODULE, REDSTONE_CONTROL_HATCH, REDSTONE_CABLE, FIXED_REDSTONE_CABLE, REPEATER_REDSTONE_CABLE, NOT_GATE, AND_GATE, OR_GATE, XOR_GATE,
             RS_LATCH, MEMORY_TOGGLE, TIMER,
             RAINBOW_BLOCK, BLACK_HOLE, ME_INTEGRATION_MODULE, CLIPBOARD,
             STAINLESS_STEEL_INGOT, STAINLESS_STEEL_PLATE, STAINLESS_STEEL_FOIL, STAINLESS_STEEL_DUST, STAINLESS_STEEL_RING, STAINLESS_STEEL_ROTOR, STAINLESS_STEEL_ROD, ELECTRUM_INGOT, ELECTRUM_PLATE, ELECTRUM_FOIL, ELECTRUM_DUST, ELECTRUM_RING, ELECTRUM_ROTOR, ELECTRUM_ROD, COMPUTRONIUM_INGOT, COMPUTRONIUM_PLATE, COMPUTRONIUM_FOIL, COMPUTRONIUM_DUST, COMPUTRONIUM_RING, COMPUTRONIUM_ROTOR, COMPUTRONIUM_ROD, LEAD_INGOT, LEAD_PLATE, LEAD_FOIL, LEAD_DUST, LEAD_RING, LEAD_ROTOR, LEAD_ROD, SOLDER_ALLOY_INGOT, SOLDER_ALLOY_DUST, IRON_MAGNETIC_ROD, STEEL_MAGNETIC_ROD, INVAR_ROD, 
             TIN_ROD, BRASS_ROD, BRONZE_ROD, STEEL_ROD, GOLD_ROD, COPPER_ROD, IRON_ROD, Q_BALL_ROD, MAGMATTER_ROD, NICKEL_ROD, SILVER_ROD, ZINC_ROD, ALUMINUM_ROD,
-            LARGE_FURNACE_CONTROLLER, ELECTRIC_BLAST_FURNACE_CONTROLLER, ALUMINUM_INGOT, ALUMINUM_PLATE, ALUMINUM_FOIL, ALUMINUM_DUST, ALUMINUM_RING, ALUMINUM_ROTOR,
+            LARGE_FURNACE_CONTROLLER, ELECTRIC_BLAST_FURNACE_CONTROLLER, TMC_CONTROLLER, ALUMINUM_INGOT, ALUMINUM_PLATE, ALUMINUM_FOIL, ALUMINUM_DUST, ALUMINUM_RING, ALUMINUM_ROTOR,
             TITANIUM_INGOT, TITANIUM_PLATE, TITANIUM_FOIL, TITANIUM_DUST, TITANIUM_RING, TITANIUM_ROTOR, TITANIUM_ROD, TUNGSTEN_STEEL_INGOT, TUNGSTEN_STEEL_PLATE, TUNGSTEN_STEEL_FOIL, TUNGSTEN_STEEL_DUST, TUNGSTEN_STEEL_RING, TUNGSTEN_STEEL_ROTOR, TUNGSTEN_STEEL_ROD, TUNGSTEN_INGOT, TUNGSTEN_PLATE, TUNGSTEN_FOIL, TUNGSTEN_DUST, TUNGSTEN_RING, TUNGSTEN_ROTOR, TUNGSTEN_ROD, MOLYBDENUM_INGOT, MOLYBDENUM_PLATE, MOLYBDENUM_FOIL, MOLYBDENUM_DUST, ILMENITE_DUST, PHOSPHORUS_DUST, MOLYBDENUM_RING, MOLYBDENUM_ROTOR, MOLYBDENUM_ROD, LITHIUM_INGOT, LITHIUM_PLATE, LITHIUM_FOIL, LITHIUM_DUST, LITHIUM_RING, LITHIUM_ROTOR, LITHIUM_ROD,
-            NICHROME_INGOT, NICHROME_PLATE, NICHROME_FOIL, NICHROME_DUST, NICHROME_RING, NICHROME_ROTOR, NICHROME_ROD, HOT_TITANIUM_INGOT, CARBON_DUST, SALT_DUST, SODIUM_DUST,
+            NICHROME_INGOT, NICHROME_PLATE, NICHROME_FOIL, NICHROME_DUST, NICHROME_RING, NICHROME_ROTOR, NICHROME_ROD, HOT_TITANIUM_INGOT, HOT_INCONEL_718_INGOT, CARBON_DUST, SALT_DUST, SODIUM_DUST,
+            FULLERENE_DUST, ZIRCONIUM_DUST, ZIRCONIUM_INGOT,
+            ALUMINA_DUST, HYDRATED_ALUMINA_DUST, ACTIVATED_ALUMINA_DUST, ZEOLITE_DUST, COPPER_ZINC_ALUMINA_CATALYST,
+            INCONEL_718_INGOT, INCONEL_718_PLATE, INCONEL_718_FOIL, INCONEL_718_DUST, INCONEL_718_RING, INCONEL_718_ROTOR, INCONEL_718_ROD,
+            HOT_CHROMOLY_STEEL_INGOT, CHROMOLY_STEEL_INGOT, CHROMOLY_STEEL_PLATE, CHROMOLY_STEEL_FOIL, CHROMOLY_STEEL_DUST, CHROMOLY_STEEL_RING, CHROMOLY_STEEL_ROTOR, CHROMOLY_STEEL_ROD,
+            HOT_MAGNALIUM_INGOT, MAGNALIUM_INGOT, MAGNALIUM_PLATE, MAGNALIUM_FOIL, MAGNALIUM_DUST, MAGNALIUM_RING, MAGNALIUM_ROTOR, MAGNALIUM_ROD,
+            HOT_NICKEL_ALUMINIDE_INGOT, NICKEL_ALUMINIDE_INGOT, NICKEL_ALUMINIDE_PLATE, NICKEL_ALUMINIDE_FOIL, NICKEL_ALUMINIDE_DUST, NICKEL_ALUMINIDE_RING, NICKEL_ALUMINIDE_ROTOR, NICKEL_ALUMINIDE_ROD,
+            HOT_DURALUMIN_INGOT, DURALUMIN_INGOT, DURALUMIN_PLATE, DURALUMIN_FOIL, DURALUMIN_DUST, DURALUMIN_RING, DURALUMIN_ROTOR, DURALUMIN_ROD,
+            HOT_TITANIUM_PALLADIUM_INGOT, TITANIUM_PALLADIUM_INGOT, TITANIUM_PALLADIUM_PLATE, TITANIUM_PALLADIUM_FOIL, TITANIUM_PALLADIUM_DUST, TITANIUM_PALLADIUM_RING, TITANIUM_PALLADIUM_ROTOR, TITANIUM_PALLADIUM_ROD,
+            HOT_ALUMINUM_BRONZE_INGOT, ALUMINUM_BRONZE_INGOT, ALUMINUM_BRONZE_PLATE, ALUMINUM_BRONZE_FOIL, ALUMINUM_BRONZE_DUST, ALUMINUM_BRONZE_RING, ALUMINUM_BRONZE_ROTOR, ALUMINUM_BRONZE_ROD,
+            HOT_SILUMIN_INGOT, SILUMIN_INGOT, SILUMIN_PLATE, SILUMIN_FOIL, SILUMIN_DUST, SILUMIN_RING, SILUMIN_ROTOR, SILUMIN_ROD,
+            HOT_NAVAL_BRASS_INGOT, NAVAL_BRASS_INGOT, NAVAL_BRASS_PLATE, NAVAL_BRASS_FOIL, NAVAL_BRASS_DUST, NAVAL_BRASS_RING, NAVAL_BRASS_ROTOR, NAVAL_BRASS_ROD,
+            HOT_MANGANESE_STEEL_INGOT, MANGANESE_STEEL_INGOT, MANGANESE_STEEL_PLATE, MANGANESE_STEEL_FOIL, MANGANESE_STEEL_DUST, MANGANESE_STEEL_RING, MANGANESE_STEEL_ROTOR, MANGANESE_STEEL_ROD,
             MAGNESIUM_INGOT, MAGNESIUM_PLATE, MAGNESIUM_FOIL, MAGNESIUM_DUST, MAGNESIUM_RING, MAGNESIUM_ROTOR, MAGNESIUM_ROD, MAGNESIUM_CHLORIDE_DUST, KANTHAL_INGOT, KANTHAL_PLATE, KANTHAL_FOIL, KANTHAL_DUST, KANTHAL_RING, KANTHAL_ROTOR, KANTHAL_ROD, GRAPHENE_INGOT, GRAPHENE_PLATE, GRAPHENE_FOIL, GRAPHENE_DUST, GRAPHENE_RING, GRAPHENE_ROTOR, GRAPHENE_ROD, NEODYMIUM_INGOT, NEODYMIUM_DUST, RAW_NEODYMIUM, NEODYMIUM_ROD, NEODYMIUM_MAGNETIC_ROD,
             SILICON_INGOT, SILICON_PLATE, SILICON_BOULE, SILICON_WAFER, SOC_CHIP, RAM_CHIP, PMIC_CHIP, NAND_CHIP, CPU_CHIP, ASIC_CHIP,
-            TINY_SILICON_DUST, SILICON_DUST, POLYETHYLENE_BAR, POLYETHYLENE_PLATE, POLYPROPYLENE_BAR, POLYPROPYLENE_FOIL, POLYPROPYLENE_PLATE, POLYETHYLENE_FOIL,
+            TINY_SILICON_DUST, SILICON_DUST, POLYTETRAFLUOROETHYLENE_BAR, POLYTETRAFLUOROETHYLENE_PLATE, POLYTETRAFLUOROETHYLENE_FOIL, POLYETHYLENE_BAR, POLYETHYLENE_PLATE, POLYPROPYLENE_BAR, POLYPROPYLENE_FOIL, POLYPROPYLENE_PLATE, POLYETHYLENE_FOIL,
             HEATPROOF_CASING, CUPRONICKEL_COIL, KANTHAL_COIL, NICHROME_COIL,
             MAGMATTER_INGOT, MAGMATTER_PLATE, MAGMATTER_FOIL, MAGMATTER_DUST, MAGMATTER_RING, MAGMATTER_ROTOR,
             CUPRONICKEL_INGOT, CUPRONICKEL_PLATE, CUPRONICKEL_FOIL, CUPRONICKEL_DUST, INVAR_INGOT, INVAR_PLATE, INVAR_DUST, NICKEL_INGOT, NICKEL_PLATE, NICKEL_FOIL, NICKEL_DUST, NICKEL_RING, NICKEL_ROTOR, SILVER_INGOT, SILVER_PLATE, SILVER_FOIL, SILVER_DUST, SILVER_RING, SILVER_ROTOR, ZINC_INGOT, ZINC_PLATE, ZINC_FOIL, ZINC_DUST, ZINC_RING, ZINC_ROTOR,

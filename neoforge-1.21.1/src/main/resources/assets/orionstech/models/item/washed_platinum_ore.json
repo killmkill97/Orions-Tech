@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/dust",
+    "layer2": "orionstech:item/ore_washed_overlay",
+    "layer1": "orionstech:item/crushed_ore_overlay"
+  },
+  "parent": "minecraft:item/generated"
+}

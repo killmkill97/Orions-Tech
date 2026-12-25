@@ -39,8 +39,17 @@ public final class MissionStationBlock extends BaseEntityBlock {
         return level.isClientSide ? null : createTickerHelper(type, NFContent.MISSION_STATION_ENTITY.get(), MissionStation::tick);
     }
 
+    @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        if (!state.is(next.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof MissionStation station
+                && station.logistics != null) net.minecraft.world.Containers.dropContents(level, pos, station.logistics.linker);
+        super.onRemove(state, level, pos, next, moving);
+    }
+
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MissionStation station) player.openMenu(station);
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && level.getBlockEntity(pos) instanceof MissionStation station) {
+            if (station.logistics != null) dev.oriontech.neoforge.drone.DroneMenu.open(server, station);
+            else player.openMenu(station);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

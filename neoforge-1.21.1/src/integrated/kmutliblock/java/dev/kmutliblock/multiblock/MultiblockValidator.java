@@ -2,6 +2,9 @@ package dev.kmutliblock.multiblock;
 
 import dev.kmutliblock.block.CoilBlock;
 import dev.kmutliblock.block.MachineControllerBlock;
+import dev.oriontech.neoforge.me.MeDeviceEntity;
+import dev.oriontech.neoforge.me.MeValidationContext;
+import dev.oriontech.neoforge.multiblock.ActiveCasingBlock;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -29,9 +32,13 @@ public final class MultiblockValidator {
             MachineDefinition definition, StructureDefinition structure) {
         List<Component> errors = new ArrayList<>();
         List<BlockPos> partPositions = new ArrayList<>();
+        List<BlockPos> activeCasings = new ArrayList<>();
         Map<PartRole, Integer> partCounts = new EnumMap<>(PartRole.class);
         Map<Character, Integer> blockCountsByKey = new java.util.HashMap<>();
         Set<ResourceLocation> coilBlocks = new HashSet<>();
+        MeValidationContext me = new MeValidationContext(controllerPos, definition.id());
+        boolean gasTurbine = dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(definition.id());
+        boolean combustionTurbine = dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID.equals(definition.id());
 
         for (int y = 0; y < structure.height(); y++) {
             for (int z = 0; z < structure.depth(); z++) {
@@ -44,8 +51,27 @@ public final class MultiblockValidator {
                         continue;
                     }
                     BlockPos worldPos = toWorldPos(controllerPos, facing, structure.controllerOffset(), x, y, z);
+                    if (gasTurbine || combustionTurbine) {
+                        var part = level.getBlockEntity(worldPos);
+                        if ((gasTurbine && key == 'B' && (!(part instanceof dev.oriontech.neoforge.turbine.RotorHolderBlock.Entity)
+                                || part.getBlockState().getValue(dev.oriontech.neoforge.turbine.RotorHolderBlock.FACING) != facing.getClockWise()))
+                                || (key == 'D' && (!(part instanceof dev.kmutliblock.block.entity.EnergyOutputHatchBlockEntity port)
+                                || port.isLaserOutput() || port.getBlockState().getValue(dev.kmutliblock.block.MachinePartStateProperties.FACING)
+                                != (combustionTurbine ? facing.getOpposite() : facing.getCounterClockWise())))
+                                || (part instanceof MeDeviceEntity device && device.kind() != dev.oriontech.neoforge.me.MeHatches.Kind.FLUID_INPUT)) {
+                            errors.add(Component.translatable("multiblock.kmutliblock.invalid_block", formatPos(worldPos), Character.toString(key)));
+                            continue;
+                        }
+                        if (gasTurbine && key == 'B') partPositions.add(worldPos.immutable());
+                    }
+                    if (key=='H' && dev.oriontech.neoforge.registry.ModAirCompressor.ID.equals(definition.id())
+                            && level.getBlockState(worldPos).getOptionalValue(dev.oriontech.neoforge.block.LargeMotorBlock.FACING)
+                            .orElse(null)!=(z==1?facing.getOpposite():facing)) {
+                        errors.add(Component.translatable("multiblock.orionstech.air_compressor.motor",formatPos(worldPos)));
+                        continue;
+                    }
                     if (!matches(level, worldPos, key, keyDefinition, structure, partPositions, partCounts,
-                            blockCountsByKey, coilBlocks)) {
+                            blockCountsByKey, coilBlocks, me, activeCasings)) {
                         errors.add(Component.translatable("multiblock.kmutliblock.invalid_block",
                                 formatPos(worldPos), Character.toString(key)));
                     }
@@ -99,18 +125,24 @@ public final class MultiblockValidator {
                     limit.getKey().id(), actual, limit.getValue()));
         }
         return new MultiblockScanResult(definition.id(), errors.isEmpty(), List.copyOf(partPositions),
-                Map.copyOf(partCounts), List.copyOf(errors));
+                Map.copyOf(partCounts), List.copyOf(errors), List.copyOf(activeCasings));
     }
 
     private static boolean matches(ServerLevel level, BlockPos worldPos, char key, KeyDefinition keyDefinition,
             StructureDefinition definition, List<BlockPos> partPositions, Map<PartRole, Integer> partCounts,
-            Map<Character, Integer> blockCountsByKey, Set<ResourceLocation> coilBlocks) {
+            Map<Character, Integer> blockCountsByKey, Set<ResourceLocation> coilBlocks, MeValidationContext me,
+            List<BlockPos> activeCasings) {
         BlockState state = level.getBlockState(worldPos);
         if (keyDefinition.air()) return state.isAir();
         if (keyDefinition.controller()) return state.getBlock() instanceof MachineControllerBlock;
 
         BlockEntity blockEntity = level.getBlockEntity(worldPos);
         Set<PartRole> allowedParts = definition.keyAllowedParts().getOrDefault(key, definition.allowedParts());
+        if (blockEntity instanceof MeDeviceEntity device) {
+            if (!definition.replaceableKeys().contains(key) || !me.countRoles(device, allowedParts, partCounts)) return false;
+            partPositions.add(worldPos.immutable());
+            return true;
+        }
         if (definition.replaceableKeys().contains(key) && !allowedParts.isEmpty()
                 && blockEntity instanceof dev.oriontech.neoforge.redstone.ControlHatch.Entity) {
             partPositions.add(worldPos.immutable());
@@ -129,6 +161,7 @@ public final class MultiblockValidator {
         boolean matched = keyDefinition.blocks().contains(blockId)
                 || keyDefinition.tags().stream().anyMatch(state::is);
         if (matched) blockCountsByKey.merge(key, 1, Integer::sum);
+        if (matched && state.getBlock() instanceof ActiveCasingBlock) activeCasings.add(worldPos.immutable());
         if (matched && state.getBlock() instanceof CoilBlock) {
             partPositions.add(worldPos.immutable());
             coilBlocks.add(blockId);

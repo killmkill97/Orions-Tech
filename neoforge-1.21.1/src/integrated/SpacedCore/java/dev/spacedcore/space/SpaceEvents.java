@@ -2,22 +2,29 @@ package dev.spacedcore.space;
 
 import dev.spacedcore.SpacedCore;
 import dev.spacedcore.menu.ObservatoryMenu;
+import dev.spacedcore.network.OrbitSkyPayload;
 import dev.spacedcore.network.SpaceNetwork;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** Initializes space data and restores only dynamic planets occupied by saved players. */
+/** Initializes space data and restores only dynamic levels occupied by saved players. */
+@EventBusSubscriber(modid = SpacedCore.MOD_ID)
 public final class SpaceEvents {
     /**
      * A total multiplier of -5/6 turns vanilla's 0.08 gravity into 0.013333...
@@ -117,7 +124,34 @@ public final class SpaceEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void enterOrbit(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) OrbitSkyPayload.sync(player);
+    }
+
+    @SubscribeEvent
+    public static void joinOrbit(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            OrbitSkyPayload.sync(player);
+            dev.spacedcore.network.AsteroidTablePayload.send(player);
+        }
+    }
+
+    private static void checkOrbitFall(ServerPlayer player) {
+        var level = player.serverLevel();
+        if (!OrbitDimensions.isOrbit(level.dimension()) || player.getY() >= level.getMinBuildHeight() - 8
+                || !player.isAlive() || player.isPassenger() || player.isChangingDimension()
+                || player.isSpectator() || player.isNoGravity() || player.getAbilities().flying) return;
+        var surface = OrbitDimensions.nearestSurface(level.getServer(), level.dimension());
+        var target = surface.getWorldBorder().clampToBounds(player.position());
+        if (player.teleportTo(surface, target.getX() + 0.5, surface.getMaxBuildHeight() + 32, target.getZ() + 0.5,
+                Set.of(), player.getYRot(), player.getXRot())) {
+            player.resetFallDistance();
+        }
+    }
+
     public static void onServerTick(ServerTickEvent.Post event) {
+        for (var player : event.getServer().getPlayerList().getPlayers()) checkOrbitFall(player);
         ServerLevel travelLevel = event.getServer().getLevel(DynamicPlanetDimensionManager.spaceTravelDimensionKey());
         if (travelLevel != null) {
             SpaceTravelCelestialManager.tick(travelLevel);

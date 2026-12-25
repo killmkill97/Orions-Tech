@@ -54,11 +54,12 @@ public final class SpaceBaseEnvironment {
     private SpaceBaseEnvironment() {
     }
 
-    /** Returns true for the airless Moon, Mars, and interplanetary space levels. */
+    /** Includes stations in orbit so existing room protection and suit rules apply there. */
     public static boolean isVacuum(Level level) {
         return level != null
                 && (level.dimension().equals(DynamicPlanetDimensionManager.moonDimensionKey())
                 || level.dimension().equals(DynamicPlanetDimensionManager.marsDimensionKey())
+                || OrbitDimensions.isOrbit(level.dimension())
                 || level.dimension().equals(DynamicPlanetDimensionManager.spaceTravelDimensionKey()));
     }
 

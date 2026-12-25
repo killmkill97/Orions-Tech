@@ -31,7 +31,7 @@ public final class ChanceMultiblockOutputs {
     }
     public static void finish(ApiMachineControllerBlockEntity controller,List<OutputPlan.Port> ports){
         var saved=controller.getPersistentData().getList(KEY,Tag.TAG_COMPOUND);
-        for(var value:saved){var entry=(CompoundTag)value;if(controller.getLevel().random.nextDouble()>=entry.getDouble("chance"))continue;
+        for(int i=0;i<controller.batchParallel();i++) for(var value:saved){var entry=(CompoundTag)value;if(controller.getLevel().random.nextDouble()>=entry.getDouble("chance"))continue;
             var output=ItemStack.parseOptional(controller.getLevel().registryAccess(),entry.getCompound("stack"));
             for(var port:ports){if(output.isEmpty())break;if(!port.accepts().test(output))continue;var held=port.read().get();if(!held.isEmpty()&&!ItemStack.isSameItemSameComponents(held,output))continue;int n=Math.min(output.getCount(),Math.max(0,OutputPlan.limit(port,output)-(held.isEmpty()?0:held.getCount())));if(n>0){port.write().accept(output.copyWithCount((held.isEmpty()?0:held.getCount())+n));output.shrink(n);}}
             if(!output.isEmpty())dev.oriontech.neoforge.me.MeMultiblocks.keepOptionalRemainder(controller,output);

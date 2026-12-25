@@ -61,7 +61,7 @@ public final class BubbleRuntime {
             event.setCanceled(true);event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             if(player instanceof ServerPlayer server)exit(server);return;
         }
-        if(!(level.getBlockEntity(pos) instanceof VoidBubbleBlockEntity bubble))return;
+        if(player.isSpectator() || !(level.getBlockEntity(pos) instanceof VoidBubbleBlockEntity bubble))return;
         if(!dev.oriontech.neoforge.menu.MachineInteractionRules.canOpenGui(event)){event.setUseBlock(TriState.FALSE);return;}
         event.setCanceled(true);event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
         if(player instanceof ServerPlayer server)enter(server,bubble);

@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "orionstech:block/precision_fluid_valve",
+    "particle": "#base",
+    "icon": "kmutliblock:block/machine_front/output_hatch",
+    "input": "kmutliblock:block/machine_front/input_hatch"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        -0.02
+      ],
+      "to": [
+        16,
+        16,
+        15.98
+      ],
+      "faces": {
+        "north": {
+          "texture": "#icon",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0.02
+      ],
+      "to": [
+        16,
+        16,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#input",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

@@ -6,13 +6,15 @@ import dev.spacedcore.rocket.RocketEntity;
 import dev.spacedcore.rocket.RocketStructure;
 import dev.spacedcore.registry.NFContent;
 import dev.spacedcore.space.DynamicPlanetDimensionManager;
-import dev.spacedcore.space.SpaceTravelTrajectory;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -37,8 +39,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 public final class RocketRenderer extends EntityRenderer<RocketEntity> {
     private final Map<RocketEntity, Snapshot> snapshots = new WeakHashMap<>();
@@ -60,50 +60,29 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
         boolean rotateRocket = spaceTravel || rocket.guidedFlight() && rocket.flying();
         if (rotateRocket) {
             Vec3 center = rocket.renderCenter();
-            Vec3 direction = rocket.renderDirection();
-            if (spaceTravel) {
-                direction = SpaceTravelTrajectory.routeDirection(
-                        rocket.spaceTravelRoute().orElse(null),
-                        rocket.level().getGameTime(),
-                        partialTick
-                );
-            }
             pose.pushPose();
             pose.translate(center.x, center.y, center.z);
-            pose.mulPose(new Quaternionf().rotationTo(
-                    new Vector3f(0.0F, 1.0F, 0.0F),
-                    new Vector3f((float) direction.x, (float) direction.y, (float) direction.z)
-            ));
+            pose.mulPose(rocket.renderRotation(partialTick));
             pose.translate(-center.x, -center.y, -center.z);
         }
-        for (RocketStructure.Part part : rocket.parts()) {
+        // Switching shared buffers flushes them. Keep all glass in one sortable batch
+        // after the hull and the contents of any tanks, regardless of scan order.
+        snapshot.renderLayers(false, pose, buffers, random);
+        for (BlockPos pos : snapshot.animatedCamos) {
             pose.pushPose();
-            pose.translate(part.pos().getX(), part.pos().getY(), part.pos().getZ());
-            BlockState renderState = snapshot.getBlockState(part.pos());
-            if (renderState.getRenderShape() == RenderShape.MODEL) {
-                var model = dispatcher.getBlockModel(renderState);
-                ModelData data = model.getModelData(snapshot, part.pos(), renderState, ModelData.EMPTY);
-                for (var type : model.getRenderTypes(renderState, random, data)) {
-                    dispatcher.getModelRenderer().tesselateBlock(snapshot, model, renderState, part.pos(), pose,
-                            buffers.getBuffer(RenderTypeHelper.getMovingBlockRenderType(type)), true, random,
-                            renderState.getSeed(part.pos()), OverlayTexture.NO_OVERLAY, data, type);
-                }
-            } else if (part.state().is(NFContent.ROCKET_FUEL_TANK.get())
-                    && renderState.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED) {
-                dispatcher.renderSingleBlock(
-                        renderState, pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null
-                );
-            }
-            BlockEntity blockEntity = snapshot.getBlockEntity(part.pos());
-            // Fuel tanks are rendered from their displayed state above.  The
-            // block-entity renderer has no access to the complete virtual
-            // rocket neighbour map and would otherwise draw the camo block a
-            // second time without connected-texture data.
-            if (blockEntity != null && !(blockEntity instanceof RocketFuelTankBlockEntity)) {
-                renderBlockEntity(blockEntity, partialTick, pose, buffers, light);
-            }
+            pose.translate(pos.getX(), pos.getY(), pos.getZ());
+            dispatcher.renderSingleBlock(snapshot.getBlockState(pos), pose, buffers, light,
+                    OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             pose.popPose();
         }
+        for (BlockEntity entity : snapshot.entities.values()) {
+            BlockPos pos = entity.getBlockPos();
+            pose.pushPose();
+            pose.translate(pos.getX(), pos.getY(), pos.getZ());
+            renderBlockEntity(entity, partialTick, pose, buffers, light);
+            pose.popPose();
+        }
+        snapshot.renderLayers(true, pose, buffers, random);
         if (rotateRocket) pose.popPose();
         super.render(rocket, yaw, partialTick, pose, buffers, light);
     }
@@ -122,6 +101,9 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
         private final List<RocketStructure.Part> parts;
         private final Map<BlockPos, BlockState> states = new HashMap<>();
         private final Map<BlockPos, BlockEntity> entities = new HashMap<>();
+        private record Surface(BlockPos pos, BlockState state, BakedModel model, ModelData data, long seed) {}
+        private final Map<RenderType, List<Surface>> layers = new HashMap<>();
+        private final List<BlockPos> animatedCamos = new ArrayList<>();
         private BlockPos origin;
 
         Snapshot(RocketEntity rocket) {
@@ -130,20 +112,58 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
             parts = rocket.parts();
             for (RocketStructure.Part part : parts) {
                 BlockState displayedState = part.state();
-                if (part.state().is(NFContent.ROCKET_FUEL_TANK.get())) {
+                if (NFContent.isRocketTank(part.state())) {
                     displayedState = RocketFuelTankBlockEntity.readDisplayedState(
                             part.state(), part.blockEntityData(), level.holderLookup(Registries.BLOCK)
                     );
+                    if (displayedState.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED) {
+                        animatedCamos.add(part.pos());
+                    }
                 }
                 states.put(part.pos(), displayedState);
-                if (part.state().getBlock() instanceof EntityBlock block) {
+                if (!NFContent.isRocketTank(part.state()) && part.state().getBlock() instanceof EntityBlock block) {
                     BlockEntity entity = part.blockEntityData().isEmpty()
                             ? block.newBlockEntity(part.pos(), part.state())
                             : BlockEntity.loadStatic(part.pos(), part.state(), part.blockEntityData(), level.registryAccess());
                     if (entity != null) { entity.setLevel(level); entities.put(part.pos(), entity); }
                 }
             }
+            // Resolve connected textures only after every neighbour has its displayed state.
+            // Renderer instances (and their snapshots) are replaced on resource reload.
+            var dispatcher = Minecraft.getInstance().getBlockRenderer();
+            RandomSource random = RandomSource.create(42);
+            for (RocketStructure.Part part : parts) {
+                BlockPos pos = part.pos();
+                BlockState state = getBlockState(pos);
+                if (state.getRenderShape() != RenderShape.MODEL) continue;
+                BakedModel model = dispatcher.getBlockModel(state);
+                ModelData data = model.getModelData(this, pos, state, ModelData.EMPTY);
+                long seed = state.getSeed(pos);
+                random.setSeed(seed);
+                Surface surface = new Surface(pos, state, model, data, seed);
+                for (RenderType type : model.getRenderTypes(state, random, data)) {
+                    layers.computeIfAbsent(type, ignored -> new ArrayList<>()).add(surface);
+                }
+            }
         }
+
+        void renderLayers(boolean sorted, PoseStack pose, MultiBufferSource buffers, RandomSource random) {
+            var renderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+            for (RenderType type : RenderType.chunkBufferLayers()) {
+                List<Surface> batch = layers.get(type);
+                if (batch == null || type.sortOnUpload() != sorted) continue;
+                var vertices = buffers.getBuffer(RenderTypeHelper.getMovingBlockRenderType(type));
+                for (Surface surface : batch) {
+                    BlockPos pos = surface.pos();
+                    pose.pushPose();
+                    pose.translate(pos.getX(), pos.getY(), pos.getZ());
+                    renderer.tesselateBlock(this, surface.model(), surface.state(), pos, pose, vertices,
+                            true, random, surface.seed(), OverlayTexture.NO_OVERLAY, surface.data(), type);
+                    pose.popPose();
+                }
+            }
+        }
+
         @Override public BlockState getBlockState(BlockPos pos) { return states.getOrDefault(pos, Blocks.AIR.defaultBlockState()); }
         @Override public BlockEntity getBlockEntity(BlockPos pos) { return entities.get(pos); }
         @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }

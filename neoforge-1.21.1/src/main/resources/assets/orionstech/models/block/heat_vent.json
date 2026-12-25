@@ -1,0 +1,11 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/high_temperature_casing_sides",
+  "textures": {
+    "overlay": "orionstech:block/heat_vent"
+  },
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  }
+}

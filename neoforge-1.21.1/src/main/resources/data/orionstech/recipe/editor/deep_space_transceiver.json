@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:astronomical_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:glass_lens",
+      "count": 4
+    },
+    {
+      "item": "orionstech:ev_emitter",
+      "count": 1
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 2
+    },
+    {
+      "item": "orionstech:titanium_frame",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:deep_space_transceiver",
+      "count": 1
+    }
+  ]
+}

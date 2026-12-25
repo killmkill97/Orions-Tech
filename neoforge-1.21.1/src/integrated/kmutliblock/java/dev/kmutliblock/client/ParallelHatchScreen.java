@@ -15,7 +15,7 @@ public final class ParallelHatchScreen extends AbstractContainerScreen<ParallelH
     public ParallelHatchScreen(ParallelHatchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 232;
-        this.imageHeight = 128;
+        this.imageHeight = 90;
         this.titleLabelX = 8;
         this.titleLabelY = 8;
         this.inventoryLabelY = 1000;
@@ -33,10 +33,11 @@ public final class ParallelHatchScreen extends AbstractContainerScreen<ParallelH
                 20,
                 Component.translatable("screen.kmutliblock.parallel_hatch.cores")
         );
-        this.coresBox.setMaxLength(7);
-        this.coresBox.setFilter(value -> value.isEmpty() || value.chars().allMatch(Character::isDigit));
+        this.coresBox.setMaxLength(2);
+        this.coresBox.setFilter(value -> value.isEmpty() || value.matches("[1-9][0-9]?") && Integer.parseInt(value) <= this.menu.maxCores());
         this.coresBox.setValue(Integer.toString(this.lastSyncedCores));
-        this.coresBox.setResponder(ignored -> {
+        this.coresBox.setResponder(value -> {
+            if (!value.isEmpty()) this.setLimit(Integer.parseInt(value));
         });
         this.addRenderableWidget(this.coresBox);
 
@@ -52,64 +53,27 @@ public final class ParallelHatchScreen extends AbstractContainerScreen<ParallelH
                 )
                 .bounds(this.leftPos + 186, this.topPos + 52, 24, 20)
                 .build(MachineGuiStyle.MachineButton::new));
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("screen.kmutliblock.parallel_hatch.apply"),
-                        button -> this.applyCores()
-                )
-                .bounds(this.leftPos + 80, this.topPos + 82, 72, 20)
-                .build(MachineGuiStyle.MachineButton::new));
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
         int synced = this.menu.configuredCores();
-        if (synced != this.lastSyncedCores && !this.coresBox.isFocused()) {
+        if (!this.coresBox.isFocused() && !this.coresBox.getValue().equals(Integer.toString(synced))) {
             this.lastSyncedCores = synced;
             this.coresBox.setValue(Integer.toString(synced));
         }
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if ((keyCode == 257 || keyCode == 335) && this.coresBox.isFocused()) {
-            this.applyCores();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
     private void changeCores(int buttonId) {
-        if (this.minecraft == null || this.minecraft.gameMode == null) {
-            return;
-        }
-        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, buttonId);
-        int local = buttonId == ParallelHatchMenu.BUTTON_DECREASE
-                ? this.lastSyncedCores - 1
-                : this.lastSyncedCores + 1;
-        local = Math.max(1, Math.min(this.menu.maxCores(), local));
-        this.lastSyncedCores = local;
-        this.coresBox.setValue(Integer.toString(local));
+        int delta = buttonId == ParallelHatchMenu.BUTTON_DECREASE ? -1 : 1;
+        this.coresBox.setValue(Integer.toString(Math.clamp(this.lastSyncedCores + delta, 1, this.menu.maxCores())));
     }
 
-    private void applyCores() {
-        if (this.minecraft == null || this.minecraft.gameMode == null) {
-            return;
-        }
-        int value;
-        try {
-            long parsed = Long.parseLong(this.coresBox.getValue());
-            value = (int) Math.max(1L, Math.min(this.menu.maxCores(), parsed));
-        } catch (NumberFormatException exception) {
-            value = 1;
-        }
+    private void setLimit(int value) {
+        if (value < 1 || value == this.lastSyncedCores || this.minecraft == null || this.minecraft.gameMode == null) return;
         this.lastSyncedCores = value;
-        this.coresBox.setValue(Integer.toString(value));
-        this.minecraft.gameMode.handleInventoryButtonClick(
-                this.menu.containerId,
-                ParallelHatchMenu.BUTTON_SET_BASE + value
-        );
-        this.setFocused(null);
+        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, ParallelHatchMenu.BUTTON_SET_BASE + value);
     }
 
     @Override

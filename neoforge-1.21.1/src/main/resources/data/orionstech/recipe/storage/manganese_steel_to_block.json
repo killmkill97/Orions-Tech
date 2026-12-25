@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:manganese_steel_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    },
+    {
+      "tag": "c:ingots/manganese_steel"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

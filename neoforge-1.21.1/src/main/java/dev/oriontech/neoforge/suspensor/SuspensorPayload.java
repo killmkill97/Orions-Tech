@@ -18,7 +18,7 @@ public record SuspensorPayload(boolean request,SuspensorSettings settings,int se
     public static void register(RegisterPayloadHandlersEvent event){
         var registrar=event.registrar("1");
         registrar.playToServer(TYPE,CODEC,(p,c)->c.enqueueWork(()->{
-            if(!(c.player() instanceof ServerPlayer player)||!PersonalSuspensorRuntime.hasDevice(player)||!player.isAlive())return;
+            if(!(c.player() instanceof ServerPlayer player)||player.isSpectator()||!PersonalSuspensorRuntime.hasDevice(player)||!player.isAlive())return;
             if(!p.request){p.settings.save(player);SuspensorMovement.prepare(player,true);}
             PacketDistributor.sendToPlayer(player,new Sync(p.request,SuspensorSettings.read(player),p.sequence));
         }));

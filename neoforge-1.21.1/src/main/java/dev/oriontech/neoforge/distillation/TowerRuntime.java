@@ -15,11 +15,14 @@ import java.util.*;
 public final class TowerRuntime {
  public static final ResourceLocation ID=ResourceLocation.parse("orionstech:distillation_tower");
  public static final List<ResourceLocation> FRACTIONATION_FEEDS=List.of(
-         ResourceLocation.parse("orionstech:refinery_gas"),ResourceLocation.parse("orionstech:naphtha"));
+         ResourceLocation.parse("orionstech:refinery_gas"),ResourceLocation.parse("orionstech:naphtha"),
+         ResourceLocation.parse("orionstech:crude_oil"));
  public static boolean modeDependent(MultiblockRecipe recipe){
   return fractionation(recipe)||recipe.fluidInputs().stream().anyMatch(input->FRACTIONATION_FEEDS.contains(input.fluidId()));
  }
- public static boolean fractionation(MultiblockRecipe recipe){return recipe.category().equals("hv_fractionation");}
+ public static boolean fractionation(MultiblockRecipe recipe){
+  return recipe.category().equals("hv_fractionation")||recipe.category().equals("ev_fractionation");
+ }
  public static boolean fractionation(ApiMachineControllerBlockEntity c){return c.getPersistentData().getBoolean("orionstech_hv_fractionation");}
  public static boolean toggleFractionation(ApiMachineControllerBlockEntity c){
   if(!c.currentRecipeId().isEmpty())return false;
@@ -46,8 +49,11 @@ public final class TowerRuntime {
   }return 0;
  }
  public static boolean allowed(ApiMachineControllerBlockEntity c,MultiblockRecipe r){
-  return (!modeDependent(r)||fractionation(r)==fractionation(c))
-          &&PowerTier.forRecipePower(r.energyPerTick()).ordinal()<=selected(c)&&blocked(c,r)==0;
+  return (!modeDependent(r)||fractionation(r)==fractionation(c))&&canProcess(c,r);
+ }
+ // Mode is locked at batch start. Saved basic crude batches may predate EV fractionation.
+ private static boolean canProcess(ApiMachineControllerBlockEntity c,MultiblockRecipe r){
+  return PowerTier.forRecipePower(r.energyPerTick()).ordinal()<=selected(c)&&blocked(c,r)==0;
  }
  public static boolean insert(ApiMachineControllerBlockEntity c,MultiblockRecipe r){
   if(blocked(c,r)!=0)return false;var l=LAYOUTS.get(c);
@@ -68,7 +74,7 @@ public final class TowerRuntime {
     }LAYOUTS.put(c,new Layout(List.copyOf(powers),Map.copyOf(outputs)));dev.oriontech.neoforge.multiblock.MultiblockCamouflage.track(c,s);return null;
    }
    @Override public ProcessingResult beforeRecipeProgress(ServerLevel level,ApiMachineControllerBlockEntity c,MultiblockRecipe r){
-    boolean advance=!dev.oriontech.neoforge.tool.MachineWorkControl.paused(c)&&allowed(c,r)&&EbfRuntime.consumePower(energy(c),EbfRuntime.power(r,selected(c)),true);
+    boolean advance=!dev.oriontech.neoforge.tool.MachineWorkControl.paused(c)&&canProcess(c,r)&&EbfRuntime.consumePower(energy(c),EbfRuntime.power(r,selected(c)),true);
     c.setFunctionRecipeEnergyPerTick(0);c.setFunctionRecipeSpeed(advance?EbfRuntime.speed(r,selected(c)):0);return ProcessingResult.CONTINUE;
    }
   });

@@ -1,8 +1,10 @@
 package dev.spacedcore.client;
 
 import dev.spacedcore.SpacedCore;
+import dev.spacedcore.block.RocketFuelTankBlock;
 import dev.spacedcore.material.NFMaterial;
 import dev.spacedcore.registry.NFContent;
+import dev.spacedcore.space.OrbitDimensions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.world.level.GrassColor;
@@ -10,6 +12,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -24,12 +27,23 @@ public final class NFClientEvents {
     private NFClientEvents() { }
 
     @SubscribeEvent
-    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SpacedCore.MOD_ID, "space_suit_oxygen"), SpaceSuitHud::render);
+    public static void registerPlanetShader(net.neoforged.neoforge.client.event.RegisterShadersEvent event)
+            throws java.io.IOException {
+        PlanetRenderer.register(event);
     }
 
     @SubscribeEvent
+    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SpacedCore.MOD_ID, "space_suit_oxygen"), SpaceSuitHud::render);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SpacedCore.MOD_ID, "space_travel"), SpaceTravelHud::render);
+    }
+
+    private static final int CREATIVE_ROCKET_TINT = 0xFFB16AFF;
+
+    @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tint) -> CREATIVE_ROCKET_TINT,
+                NFContent.CREATIVE_ROCKET_ENGINE_ITEM.get(), NFContent.CREATIVE_ROCKET_FUEL_TANK_ITEM.get());
         event.register((stack, tintIndex) -> NFMaterial.TITANIUM_STEEL.color(), NFContent.SPACE_STRUCTURE_BLOCK_ITEM.get());
         NFContent.materialItems().forEach(item -> event.register(
                 (stack, tintIndex) -> tintIndex == 0 ? item.get().material().color() : 0xFFFFFFFF,
@@ -46,6 +60,14 @@ public final class NFClientEvents {
 
     @SubscribeEvent
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        var colors = event.getBlockColors();
+        event.register((state, level, pos, tintIndex) -> {
+            int base = state.is(NFContent.CREATIVE_ROCKET_FUEL_TANK.get()) ? CREATIVE_ROCKET_TINT : -1;
+            if (level == null || pos == null) return base;
+            var displayed = RocketFuelTankBlock.appearance(level, pos, state);
+            return displayed.is(state.getBlock()) ? base : colors.getColor(displayed, level, pos, tintIndex);
+        }, NFContent.ROCKET_FUEL_TANK.get(), NFContent.CREATIVE_ROCKET_FUEL_TANK.get());
+        event.register((state, level, pos, tint) -> CREATIVE_ROCKET_TINT, NFContent.CREATIVE_ROCKET_ENGINE.get());
         event.register((state, level, pos, tintIndex) -> NFMaterial.TITANIUM_STEEL.color(), NFContent.SPACE_STRUCTURE_BLOCK.get());
         event.register(
                 (state, level, pos, tintIndex) -> tintIndex == 0
@@ -67,8 +89,17 @@ public final class NFClientEvents {
     }
 
     @SubscribeEvent
+    public static void registerTankModels(ModelEvent.ModifyBakingResult event) {
+        var tank = NFContent.ROCKET_FUEL_TANK.getId();
+        event.getModels().replaceAll((id, model) -> (id.id().equals(tank) || id.id().equals(NFContent.CREATIVE_ROCKET_FUEL_TANK.getId()))
+                && id.getVariant().contains("camo=true")
+                ? new RocketFuelTankModel(model) : model);
+    }
+
+    @SubscribeEvent
     public static void registerDimensionSpecialEffects(RegisterDimensionSpecialEffectsEvent event) {
         event.register(SpaceTravelEffects.ID, new SpaceTravelEffects());
+        event.register(OrbitDimensions.EFFECTS, new SpaceTravelEffects());
         event.register(MoonEffects.ID, MoonEffects.INSTANCE);
         event.register(MarsEffects.ID, MarsEffects.INSTANCE);
     }
@@ -82,6 +113,7 @@ public final class NFClientEvents {
         event.register(NFContent.ENERGY_INPUT_HATCH_MENU.get(), EnergyInputHatchScreen::new);
         event.register(NFContent.OBSERVATORY_MENU.get(), ObservatoryScreen::new);
         event.register(NFContent.ROCKET_FACILITY_MENU.get(), RocketFacilityScreen::new);
+        event.register(NFContent.ROCKET_FLUID_LOADER_MENU.get(), RocketFluidLoaderScreen::new);
         event.register(NFContent.MISSION_MENU.get(), MissionScreen::new);
         event.register(NFContent.ROCKET_MENU.get(), RocketScreen::new);
         event.register(NFContent.ROCKET_ITEM_LOADER_MENU.get(), RocketItemLoaderScreen::new);

@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "crusher",
+  "item_inputs": [
+    {
+      "item": "orionstech:aluminum_bronze_ingot",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:aluminum_bronze_dust",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 2,
+  "duration_ticks": 100
+}

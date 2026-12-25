@@ -1,0 +1,14 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "parent": "orionstech:block/chemical_reaction_pipe_casing",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "orionstech:block/high_stress_casing",
+    "particle": "#all",
+    "overlay": "orionstech:block/gear_box_casing"
+  }
+}

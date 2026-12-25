@@ -3,8 +3,8 @@
     "render_type": "minecraft:cutout",
     "ambientocclusion": true,
     "textures": {
-        "particle": "spaced_core:block/casing/observation_casing",
-        "casing": "spaced_core:block/casing/observation_casing",
+        "particle": "orionstech:block/astronomical_casing",
+        "casing": "orionstech:block/astronomical_casing",
         "overlay": "spaced_core:block/machine_front/energy_input_hatch"
     },
     "elements": [

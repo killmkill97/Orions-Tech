@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    },
+    {
+      "item": "gridengineering:tin_wire"
+    }
+  ],
+  "result": {
+    "id": "gridengineering:tin_wire_8mm",
+    "count": 1
+  }
+}

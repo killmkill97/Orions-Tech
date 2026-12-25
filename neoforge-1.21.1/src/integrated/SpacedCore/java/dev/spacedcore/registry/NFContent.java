@@ -48,6 +48,7 @@ import net.minecraft.world.item.ArmorMaterial.Layer;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
@@ -103,6 +104,12 @@ public final class NFContent {
     }
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(SpacedCore.MOD_ID, path); }
 
+    public static final DeferredBlock<Block> CREATIVE_ROCKET_ENGINE = BLOCKS.registerSimpleBlock("creative_rocket_engine", machine().noOcclusion());
+    public static final DeferredItem<BlockItem> CREATIVE_ROCKET_ENGINE_ITEM = ITEMS.registerSimpleBlockItem("creative_rocket_engine", CREATIVE_ROCKET_ENGINE);
+    public static final DeferredBlock<RocketFuelTankBlock> CREATIVE_ROCKET_FUEL_TANK = BLOCKS.registerBlock("creative_rocket_fuel_tank", RocketFuelTankBlock::new, machine().noOcclusion());
+    public static final DeferredItem<BlockItem> CREATIVE_ROCKET_FUEL_TANK_ITEM = ITEMS.registerSimpleBlockItem("creative_rocket_fuel_tank", CREATIVE_ROCKET_FUEL_TANK);
+
+
     public static final DeferredBlock<Block> ROCKET_ENGINE = BLOCKS.registerSimpleBlock("rocket_engine", machine().noOcclusion());
     public static final DeferredItem<BlockItem> ROCKET_ENGINE_ITEM = ITEMS.registerSimpleBlockItem("rocket_engine", ROCKET_ENGINE);
     public static final DeferredBlock<RocketCargoBayBlock> ROCKET_CARGO_BAY = BLOCKS.registerBlock("rocket_cargo_bay", RocketCargoBayBlock::new, machine());
@@ -117,6 +124,12 @@ public final class NFContent {
     public static final DeferredItem<BlockItem> SPACE_STRUCTURE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("space_structure_block", SPACE_STRUCTURE_BLOCK);
     public static final DeferredBlock<SNetWire> S_NET_WIRE = BLOCKS.registerBlock("s_net_wire", SNetWire::new, machine().noOcclusion());
     public static final DeferredItem<BlockItem> S_NET_WIRE_ITEM = ITEMS.registerSimpleBlockItem("s_net_wire", S_NET_WIRE);
+    public static final DeferredBlock<SNetHatch> SNET_HATCH = BLOCKS.registerBlock("snet_hatch", SNetHatch::new, machine());
+    public static final DeferredItem<BlockItem> SNET_HATCH_ITEM = ITEMS.registerSimpleBlockItem("snet_hatch", SNET_HATCH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SNetHatch.Entity>> SNET_HATCH_ENTITY =
+            BLOCK_ENTITY_TYPES.register("snet_hatch", () -> BlockEntityType.Builder.of(SNetHatch.Entity::new, SNET_HATCH.get()).build(null));
+    public static final DeferredBlock<MissionStationBlock> LOGISTICS_STATION = BLOCKS.registerBlock("automatic_planetary_logistics_station", MissionStationBlock::new, machine());
+    public static final DeferredItem<BlockItem> LOGISTICS_STATION_ITEM = ITEMS.registerSimpleBlockItem("automatic_planetary_logistics_station", LOGISTICS_STATION);
     public static final DeferredBlock<MissionStationBlock> AUTO_MISSION_STATION = BLOCKS.registerBlock("automatic_asteroid_mission_station", MissionStationBlock::new, machine());
     public static final DeferredItem<BlockItem> AUTO_MISSION_STATION_ITEM = ITEMS.registerSimpleBlockItem("automatic_asteroid_mission_station", AUTO_MISSION_STATION);
     public static final DeferredBlock<Block> INTERSTELLAR_MINING_DRILL = BLOCKS.registerSimpleBlock("interstellar_mining_drill", machine());
@@ -132,6 +145,16 @@ public final class NFContent {
     public static final DeferredItem<BlockItem> ROCKET_ASSEMBLER_ITEM = ITEMS.registerSimpleBlockItem("rocket_assembler", ROCKET_ASSEMBLER);
     public static final DeferredBlock<RocketFacilityBlock> ROCKET_FUEL_LOADER = BLOCKS.registerBlock("rocket_fuel_loader", RocketFacilityBlock::new, machine());
     public static final DeferredItem<BlockItem> ROCKET_FUEL_LOADER_ITEM = ITEMS.registerSimpleBlockItem("rocket_fuel_loader", ROCKET_FUEL_LOADER);
+    public static final java.util.Map<dev.oriontech.neoforge.machine.PowerTier, DeferredBlock<RocketFacilityBlock>> ENERGY_LOADERS =
+            new java.util.EnumMap<>(dev.oriontech.neoforge.machine.PowerTier.class);
+    static {
+        for (var tier : dev.oriontech.neoforge.machine.PowerTier.values()) {
+            String id = tier.name().toLowerCase(java.util.Locale.ROOT) + "_rocket_energy_loader";
+            var loader = BLOCKS.registerBlock(id, props -> new RocketFacilityBlock(props, tier), machine());
+            ITEMS.registerSimpleBlockItem(id, loader);
+            ENERGY_LOADERS.put(tier, loader);
+        }
+    }
     public static final DeferredBlock<RocketFacilityBlock> ROCKET_FLUID_LOADER = BLOCKS.registerBlock("rocket_fluid_loader", RocketFacilityBlock::new, machine());
     public static final DeferredItem<BlockItem> ROCKET_FLUID_LOADER_ITEM = ITEMS.registerSimpleBlockItem("rocket_fluid_loader", ROCKET_FLUID_LOADER);
     public static final DeferredBlock<RocketItemLoaderBlock> ROCKET_ITEM_LOADER = BLOCKS.registerBlock("rocket_item_loader", RocketItemLoaderBlock::new, machine());
@@ -152,6 +175,7 @@ public final class NFContent {
     public static final DeferredItem<BlockItem> CREATIVE_POWER_ITEM = ITEMS.registerSimpleBlockItem("creative_power", CREATIVE_POWER);
 
     public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = MOB_EFFECTS.register("bleeding", BleedingEffect::new);
+    public static final DeferredItem<Item> NBB_ALLOY_INGOT = ITEMS.registerSimpleItem("nbb_alloy_ingot");
     public static final DeferredItem<RocketLinkerItem> ROCKET_LINKER = ITEMS.register("rocket_linker", () -> new RocketLinkerItem(new Item.Properties()));
     public static final DeferredItem<ObservationSatelliteItem> OBSERVATION_SATELLITE = ITEMS.register("observation_satellite", () -> new ObservationSatelliteItem(new Item.Properties()));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> SPACE_SUIT_OXYGEN = DATA_COMPONENTS.registerComponentType("space_suit_oxygen", b -> b.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
@@ -172,10 +196,10 @@ public final class NFContent {
     public static final DeferredItem<BlockItem> CREATIVE_FLUID_TANK_ITEM = ITEMS.registerSimpleBlockItem("space_creative_fluid_tank", CREATIVE_FLUID_TANK);
     public static final DeferredBlock<ObservatoryBlock> OBSERVATORY = BLOCKS.registerBlock("observatory", ObservatoryBlock::new, machine());
     public static final DeferredItem<BlockItem> OBSERVATORY_ITEM = ITEMS.registerSimpleBlockItem("observatory", OBSERVATORY);
-    public static final DeferredBlock<Block> OBSERVATION_CASING = BLOCKS.registerSimpleBlock("observation_casing", machine());
-    public static final DeferredItem<BlockItem> OBSERVATION_CASING_ITEM = ITEMS.registerSimpleBlockItem("observation_casing", OBSERVATION_CASING);
-    public static final DeferredBlock<TransparentBlock> ASTRONOMICAL_LENS = BLOCKS.registerBlock("astronomical_lens", TransparentBlock::new, glass());
-    public static final DeferredItem<BlockItem> ASTRONOMICAL_LENS_ITEM = ITEMS.registerSimpleBlockItem("astronomical_lens", ASTRONOMICAL_LENS);
+    public static final DeferredBlock<Block> ASTRONOMICAL_CASING = BLOCKS.registerSimpleBlock("astronomical_casing", machine());
+    public static final DeferredItem<BlockItem> ASTRONOMICAL_CASING_ITEM = ITEMS.registerSimpleBlockItem("astronomical_casing", ASTRONOMICAL_CASING);
+    public static final DeferredBlock<TransparentBlock> ASTRONOMICAL_GLASS = BLOCKS.registerBlock("astronomical_glass", TransparentBlock::new, glass());
+    public static final DeferredItem<BlockItem> ASTRONOMICAL_GLASS_ITEM = ITEMS.registerSimpleBlockItem("astronomical_glass", ASTRONOMICAL_GLASS);
     public static final DeferredBlock<Block> CELESTIAL_MECHANISM = BLOCKS.registerSimpleBlock("celestial_mechanism", machine());
     public static final DeferredItem<BlockItem> CELESTIAL_MECHANISM_ITEM = ITEMS.registerSimpleBlockItem("celestial_mechanism", CELESTIAL_MECHANISM);
     public static final DeferredBlock<ObservatoryBlock> CELESTIAL_CONTROL_TOWER = BLOCKS.registerBlock("celestial_control_tower", p -> new ObservatoryBlock(p, ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER), machine());
@@ -216,8 +240,6 @@ public final class NFContent {
     public static final DeferredItem<BlockItem> BRIDGE_ENERGY_HATCH_ITEM = ITEMS.registerSimpleBlockItem("bridge_energy_hatch", BRIDGE_ENERGY_HATCH);
     public static final DeferredBlock<EnergyInputHatchBlock> ENERGY_INPUT_HATCH = BLOCKS.registerBlock("space_energy_input_hatch", p -> new EnergyInputHatchBlock(p, dev.spacedcore.voltage.NFVoltageTier.LV), machine());
     public static final DeferredItem<BlockItem> ENERGY_INPUT_HATCH_ITEM = ITEMS.registerSimpleBlockItem("space_energy_input_hatch", ENERGY_INPUT_HATCH);
-    public static final DeferredBlock<ItemBusBlock> ITEM_BUS = BLOCKS.registerBlock("space_item_bus", p -> new ItemBusBlock(p, dev.spacedcore.voltage.NFVoltageTier.LV, PartRole.ITEM_INPUT, 4, 16), machine());
-    public static final DeferredItem<BlockItem> ITEM_BUS_ITEM = ITEMS.registerSimpleBlockItem("space_item_bus", ITEM_BUS);
     public static final DeferredBlock<FluidHatchBlock> FLUID_HATCH = BLOCKS.registerBlock("space_fluid_hatch", p -> new FluidHatchBlock(p, dev.spacedcore.voltage.NFVoltageTier.LV, PartRole.FLUID_INPUT), machine());
     public static final DeferredItem<BlockItem> FLUID_HATCH_ITEM = ITEMS.registerSimpleBlockItem("space_fluid_hatch", FLUID_HATCH);
     /** Steel and titanium fluid pipes use fixed material throughput, independent of FE voltage tiers. */
@@ -225,14 +247,12 @@ public final class NFContent {
     public static final DeferredItem<BlockItem> FLUID_PIPE_LV_ITEM = ITEMS.registerSimpleBlockItem("fluid_pipe_lv", FLUID_PIPE_LV);
     public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE_TITANIUM = BLOCKS.registerBlock("fluid_pipe_titanium", p -> new FluidPipeBlock(p, NFMaterial.TITANIUM, FluidPipeBlock.TITANIUM_TRANSFER_MB_PER_TICK), machine().noOcclusion());
     public static final DeferredItem<BlockItem> FLUID_PIPE_TITANIUM_ITEM = ITEMS.registerSimpleBlockItem("fluid_pipe_titanium", FLUID_PIPE_TITANIUM);
-    public static final DeferredBlock<ItemBusBlock> DATA_HATCH = BLOCKS.registerBlock("data_hatch", p -> new ItemBusBlock(p, dev.spacedcore.voltage.NFVoltageTier.LV, PartRole.DATA_INPUT, 4, 16), machine());
+    public static final DeferredBlock<ItemBusBlock> DATA_HATCH = BLOCKS.registerBlock("data_hatch", p -> new ItemBusBlock(p, dev.spacedcore.voltage.NFVoltageTier.LV, PartRole.DATA_INPUT, 1, 1), machine());
     public static final DeferredItem<BlockItem> DATA_HATCH_ITEM = ITEMS.registerSimpleBlockItem("data_hatch", DATA_HATCH);
-    public static final DeferredBlock<ItemBusBlock> CELESTIAL_DATA_HATCH = BLOCKS.registerBlock("celestial_data_hatch", p -> new ItemBusBlock(p, dev.spacedcore.voltage.NFVoltageTier.LV, PartRole.DATA_INPUT, 4, 16), machine());
-    public static final DeferredItem<BlockItem> CELESTIAL_DATA_HATCH_ITEM = ITEMS.registerSimpleBlockItem("celestial_data_hatch", CELESTIAL_DATA_HATCH);
 
     // Internal life-support fluid; the player-facing oxygen bucket is not registered.
     public static final GasRegistration OXYGEN_GAS = registerGas("space_oxygen", 0xFF8EDBFF, 90, false);
-    public static final GasRegistration ROCKET_FUEL = registerGas("rocket_fuel", 0xFF83C9B3, 300);
+    public static final GasRegistration ROCKET_FUEL = registerGas("rp_1", 0xFF83C9B3, 300);
 
     /** General-purpose data stick retained for compatibility with the catalog UI. */
     /** Data stick used by satellite download and observatory analysis. */
@@ -244,13 +264,15 @@ public final class NFContent {
 
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MissionStation>> MISSION_STATION_ENTITY =
-            BLOCK_ENTITY_TYPES.register("automatic_asteroid_mission_station", () -> BlockEntityType.Builder.of(MissionStation::new, AUTO_MISSION_STATION.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RocketFacilityBlockEntity>> ROCKET_FACILITY_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("rocket_facility", () -> BlockEntityType.Builder.of(RocketFacilityBlockEntity::new, ROCKET_ASSEMBLER.get(), ROCKET_FUEL_LOADER.get(), ROCKET_FLUID_LOADER.get()).build(null));
+            BLOCK_ENTITY_TYPES.register("automatic_asteroid_mission_station", () -> BlockEntityType.Builder.of(MissionStation::new, AUTO_MISSION_STATION.get(), LOGISTICS_STATION.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RocketFacilityBlockEntity>> ROCKET_FACILITY_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("rocket_facility", () -> BlockEntityType.Builder.of(RocketFacilityBlockEntity::create,
+                    java.util.stream.Stream.concat(java.util.stream.Stream.of(ROCKET_ASSEMBLER.get(), ROCKET_FUEL_LOADER.get(), ROCKET_FLUID_LOADER.get()),
+                            ENERGY_LOADERS.values().stream().map(DeferredBlock::get)).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RocketCargoBayBlockEntity>> ROCKET_CARGO_BAY_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("rocket_cargo_bay", () -> BlockEntityType.Builder.of(RocketCargoBayBlockEntity::new, ROCKET_CARGO_BAY.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RocketFuelTankBlockEntity>> ROCKET_FUEL_TANK_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("rocket_fuel_tank", () -> BlockEntityType.Builder.of(RocketFuelTankBlockEntity::new, ROCKET_FUEL_TANK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RocketFuelTankBlockEntity>> ROCKET_FUEL_TANK_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("rocket_fuel_tank", () -> BlockEntityType.Builder.of(RocketFuelTankBlockEntity::new, ROCKET_FUEL_TANK.get(), CREATIVE_ROCKET_FUEL_TANK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GuidanceComputerBlockEntity>> GUIDANCE_COMPUTER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("guidance_computer", () -> BlockEntityType.Builder.of(GuidanceComputerBlockEntity::new, GUIDANCE_COMPUTER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RocketItemLoaderBlockEntity>> ROCKET_ITEM_LOADER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("rocket_item_loader", () -> BlockEntityType.Builder.of(RocketItemLoaderBlockEntity::new, ROCKET_ITEM_LOADER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemBusBlockEntity>> ITEM_BUS_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("space_item_bus", () -> BlockEntityType.Builder.of(ItemBusBlockEntity::new, ITEM_BUS.get(), DATA_HATCH.get(), CELESTIAL_DATA_HATCH.get(), BRIDGE_ITEM_BUS.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemBusBlockEntity>> ITEM_BUS_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("space_item_bus", () -> BlockEntityType.Builder.of(ItemBusBlockEntity::new, DATA_HATCH.get(), BRIDGE_ITEM_BUS.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidHatchBlockEntity>> FLUID_HATCH_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("space_fluid_hatch", () -> BlockEntityType.Builder.of(FluidHatchBlockEntity::new, FLUID_HATCH.get(), BRIDGE_FLUID_HATCH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPipeBlockEntity>> FLUID_PIPE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("fluid_pipe", () -> BlockEntityType.Builder.of(FluidPipeBlockEntity::new, FLUID_PIPE_LV.get(), FLUID_PIPE_TITANIUM.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidTankBlockEntity>> FLUID_TANK_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("space_fluid_tank", () -> BlockEntityType.Builder.of(FluidTankBlockEntity::new, FLUID_TANK.get()).build(null));
@@ -266,6 +288,7 @@ public final class NFContent {
     public static final DeferredHolder<MenuType<?>, MenuType<MissionMenu>> MISSION_MENU =
             MENU_TYPES.register("automatic_asteroid_mission_station", () -> new MenuType<>(MissionMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<RocketFacilityMenu>> ROCKET_FACILITY_MENU = MENU_TYPES.register("rocket_facility", () -> new MenuType<>(RocketFacilityMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<RocketFluidLoaderMenu>> ROCKET_FLUID_LOADER_MENU = MENU_TYPES.register("rocket_fluid_loader", () -> new MenuType<>(RocketFluidLoaderMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<RocketMenu>> ROCKET_MENU = MENU_TYPES.register("rocket", () -> new MenuType<>((IContainerFactory<RocketMenu>) RocketMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<RocketItemLoaderMenu>> ROCKET_ITEM_LOADER_MENU = MENU_TYPES.register("rocket_item_loader", () -> new MenuType<>((IContainerFactory<RocketItemLoaderMenu>) RocketItemLoaderMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<ItemBusMenu>> ITEM_BUS_MENU = MENU_TYPES.register("space_item_bus", () -> new MenuType<>((IContainerFactory<ItemBusMenu>) ItemBusMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -273,8 +296,17 @@ public final class NFContent {
     public static final DeferredHolder<MenuType<?>, MenuType<FluidTankMenu>> FLUID_TANK_MENU = MENU_TYPES.register("space_fluid_tank", () -> new MenuType<>((IContainerFactory<FluidTankMenu>) FluidTankMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<CreativeFluidTankMenu>> CREATIVE_FLUID_TANK_MENU = MENU_TYPES.register("space_creative_fluid_tank", () -> new MenuType<>((IContainerFactory<CreativeFluidTankMenu>) CreativeFluidTankMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<EnergyInputHatchMenu>> ENERGY_INPUT_HATCH_MENU = MENU_TYPES.register("space_energy_input_hatch", () -> new MenuType<>((IContainerFactory<EnergyInputHatchMenu>) EnergyInputHatchMenu::new, FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<ObservatoryMenu>> OBSERVATORY_MENU = MENU_TYPES.register("observatory", () -> new MenuType<>(ObservatoryMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<ObservatoryMenu>> OBSERVATORY_MENU = MENU_TYPES.register("observatory",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(ObservatoryMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<RecipeWorkbenchMenu>> RECIPE_WORKBENCH_MENU = MENU_TYPES.register("recipe_workbench", () -> new MenuType<>((IContainerFactory<RecipeWorkbenchMenu>) RecipeWorkbenchMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static boolean isRocketEngine(BlockState state) {
+        return state.is(ROCKET_ENGINE.get()) || state.is(CREATIVE_ROCKET_ENGINE.get());
+    }
+
+    public static boolean isRocketTank(BlockState state) {
+        return state.getBlock() instanceof RocketFuelTankBlock;
+    }
 
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ROCKET_LINKER);
@@ -287,6 +319,8 @@ public final class NFContent {
         output.accept(CREATIVE_POWER);
         output.accept(ROCKET_ENGINE);
         output.accept(ROCKET_FUEL_TANK);
+        output.accept(CREATIVE_ROCKET_ENGINE);
+        output.accept(CREATIVE_ROCKET_FUEL_TANK);
         output.accept(ROCKET_CARGO_BAY);
         output.accept(ROCKET_SEAT);
         output.accept(LAUNCH_PAD);
@@ -295,13 +329,17 @@ public final class NFContent {
         output.accept(ROCKET_ASSEMBLER);
         output.accept(ROCKET_FUEL_LOADER);
         output.accept(ROCKET_FLUID_LOADER);
+        ENERGY_LOADERS.values().forEach(loader -> output.accept(loader.get()));
         output.accept(ROCKET_ITEM_LOADER);
         output.accept(SPACE_CASING);
         output.accept(INTERSTELLAR_MINING_DRILL);
         output.accept(S_NET_WIRE);
+        output.accept(SNET_HATCH);
         output.accept(AUTO_MISSION_STATION);
+        output.accept(LOGISTICS_STATION);
         output.accept(SPACE_GLASS);
         output.accept(SPACE_BASE_CONTROLLER);
+        output.accept(NBB_ALLOY_INGOT);
         output.accept(SPACE_CENTER_CONTROLLER);
         output.accept(SPACE_CENTER_CASING);
         output.accept(GROUND_LOGISTICS_CENTER_CONTROLLER);
@@ -310,19 +348,17 @@ public final class NFContent {
         output.accept(BRIDGE_FLUID_HATCH);
         output.accept(BRIDGE_ENERGY_HATCH);
         output.accept(ENERGY_INPUT_HATCH);
-        output.accept(ITEM_BUS);
         output.accept(FLUID_HATCH);
         output.accept(FLUID_PIPE_LV);
         output.accept(FLUID_PIPE_TITANIUM);
         output.accept(FLUID_TANK);
         output.accept(CREATIVE_FLUID_TANK);
         output.accept(OBSERVATORY);
-        output.accept(OBSERVATION_CASING);
-        output.accept(ASTRONOMICAL_LENS);
+        output.accept(ASTRONOMICAL_CASING);
+        output.accept(ASTRONOMICAL_GLASS);
         output.accept(CELESTIAL_MECHANISM);
         output.accept(CELESTIAL_CONTROL_TOWER);
         output.accept(DATA_HATCH);
-        output.accept(CELESTIAL_DATA_HATCH);
         output.accept(PLANETARY_REGOLITH);
         output.accept(MARS_ROCK);
         output.accept(MARS_DIRT);
@@ -345,8 +381,26 @@ public final class NFContent {
     }
 
     public static void register(IEventBus bus) {
+        dev.kmutliblock.registry.ApiContent.registerDedicatedController(RoomDefinitions.SPACE_BASE_ID,
+                () -> SPACE_BASE_CONTROLLER.get().asItem().getDefaultInstance());
+        aliasBlockAndItem("space_item_bus", dev.kmutliblock.registry.ApiContent.ITEM_INPUT_BUSES.get(dev.kmutliblock.voltage.NFVoltageTier.HV));
+        aliasBlockAndItem("celestial_data_hatch", DATA_HATCH);
+        aliasBlockAndItem("observation_casing", ASTRONOMICAL_CASING);
+        aliasBlockAndItem("astronomical_lens", ASTRONOMICAL_GLASS);
+        // Rockets store numeric fuel units. Loaders, tanks and inventory stacks use registry IDs.
+        for (String namespace : List.of(SpacedCore.MOD_ID, "spaced_core")) {
+            ResourceLocation oldFuel = ResourceLocation.fromNamespaceAndPath(namespace, "rocket_fuel");
+            FLUID_TYPES.addAlias(oldFuel, ROCKET_FUEL.fluidType().getId());
+            FLUIDS.addAlias(oldFuel, ROCKET_FUEL.fluid().getId());
+            ITEMS.addAlias(oldFuel.withSuffix("_bucket"), ROCKET_FUEL.bucket().getId());
+        }
         BLOCKS.register(bus); ITEMS.register(bus); FLUID_TYPES.register(bus); FLUIDS.register(bus); ENTITY_TYPES.register(bus); BLOCK_ENTITY_TYPES.register(bus); MENU_TYPES.register(bus); DATA_COMPONENTS.register(bus); ARMOR_MATERIALS.register(bus); MOB_EFFECTS.register(bus);
         bus.addListener(NFContent::registerCapabilities);
+    }
+
+    private static void aliasBlockAndItem(String previous, DeferredBlock<?> replacement) {
+        BLOCKS.addAlias(id(previous), replacement.getId());
+        ITEMS.addAlias(id(previous), replacement.getId());
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent e) {
@@ -356,7 +410,9 @@ public final class NFContent {
         e.registerItem(Capabilities.FluidHandler.ITEM,
                 (stack, context) -> ((SpaceSuitItem) stack.getItem()).fluidHandler(stack),
                 LUNAR_SPACE_SUIT_CHEST_PLATE.get());
+        dev.oriontech.neoforge.api.rdu.RduCapabilities.register(e);
         e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ITEM_BUS_BLOCK_ENTITY.get(), (be, side) -> be.getItemHandler(side));
+        e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ROCKET_ITEM_LOADER_BLOCK_ENTITY.get(), RocketItemLoaderBlockEntity::itemHandler);
         e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FLUID_HATCH_BLOCK_ENTITY.get(), (be, side) -> be.getFluidHandler(side));
         e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FLUID_TANK_BLOCK_ENTITY.get(), (be, side) -> be.getFluidHandler(side));
         e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CREATIVE_FLUID_TANK_BLOCK_ENTITY.get(), (be, side) -> be.getFluidHandler(side));
@@ -392,8 +448,6 @@ public final class NFContent {
         return fluid == null ? Fluids.EMPTY : fluid;
     }
     public static DeferredBlock<EnergyInputHatchBlock> energyInputHatch(dev.spacedcore.voltage.NFVoltageTier tier) { return ENERGY_INPUT_HATCH; }
-    public static DeferredBlock<ItemBusBlock> itemInputBus(dev.spacedcore.voltage.NFVoltageTier tier) { return ITEM_BUS; }
-    public static DeferredBlock<ItemBusBlock> itemOutputBus(dev.spacedcore.voltage.NFVoltageTier tier) { return ITEM_BUS; }
     public static DeferredBlock<FluidHatchBlock> fluidInputHatch(dev.spacedcore.voltage.NFVoltageTier tier) { return FLUID_HATCH; }
     public static DeferredBlock<FluidHatchBlock> fluidOutputHatch(dev.spacedcore.voltage.NFVoltageTier tier) { return FLUID_HATCH; }
     public static Collection<DeferredBlock<Block>> materialBlocks() { return List.of(); }
@@ -403,11 +457,13 @@ public final class NFContent {
     }
     public static Collection<DeferredItem<Item>> magneticRods() { return List.of(); }
     public static DeferredItem<? extends Item> materialIngot(NFMaterial material) {
+        if (material == NFMaterial.NBB_ALLOY) return NBB_ALLOY_INGOT;
         if (material == NFMaterial.NIOBIUM) return dev.oriontech.neoforge.registry.ModItems.NIOBIUM_INGOT;
         DeferredItem<TintedMaterialItem> item = BASIC_METAL_FORMS
                 .getOrDefault(material, Map.of())
                 .get(MaterialForm.INGOT);
-        return item != null ? item : ITEMS.register("material_" + material.id(), () -> new Item(new Item.Properties()));
+        if (item == null) throw new IllegalArgumentException("Unregistered ingot " + material.id());
+        return item;
     }
     public static DeferredItem<? extends Item> materialRawOre(NFMaterial material) {
         DeferredItem<TintedMaterialItem> rawOre = BASIC_METAL_FORMS

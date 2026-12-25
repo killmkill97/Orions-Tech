@@ -20,7 +20,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class MissionMenu extends AbstractContainerMenu {
-    public static final int ROWS = 6;
+    public static final int CLEAR_FILTERS = 9;
+    public static final int ROWS = 5;
     private final MissionStation station;
     private final Player viewer;
     private int page, tab;
@@ -35,7 +36,7 @@ public final class MissionMenu extends AbstractContainerMenu {
         viewer = inventory.player;
     }
 
-    public record View(int container, int tab, int page, int pages, boolean enabled, boolean cleanup, int policy,
+    public record View(int container, int tab, int page, int pages, boolean enabled, boolean cleanup, int policy, int limit, int priority, boolean force,
                        Component summary, List<Component> rows) implements CustomPacketPayload {
         private static final Type<View> TYPE = new Type<>(ResourceLocation.parse("orionstech:s_net_view"));
         @Override public Type<View> type() { return TYPE; }
@@ -45,6 +46,7 @@ public final class MissionMenu extends AbstractContainerMenu {
             buf.writeVarInt(page);
             buf.writeVarInt(pages);
             buf.writeBoolean(enabled).writeBoolean(cleanup).writeByte(policy);
+            buf.writeVarInt(limit).writeInt(priority).writeBoolean(force);
             ComponentSerialization.STREAM_CODEC.encode(buf, summary);
             buf.writeByte(rows.size());
             for (var row : rows) ComponentSerialization.STREAM_CODEC.encode(buf, row);
@@ -54,16 +56,35 @@ public final class MissionMenu extends AbstractContainerMenu {
             int container = buf.readVarInt(), tab = buf.readUnsignedByte(), page = buf.readVarInt(), pages = buf.readVarInt();
             boolean enabled = buf.readBoolean(), cleanup = buf.readBoolean();
             int policy = buf.readUnsignedByte();
+            int limit = buf.readVarInt(), priority = buf.readInt();
+            boolean force = buf.readBoolean();
             var summary = ComponentSerialization.STREAM_CODEC.decode(buf);
             int size = buf.readUnsignedByte();
             if (size > ROWS) throw new IllegalArgumentException("Too many S-Net rows");
             var rows = new ArrayList<Component>(size);
             for (int i = 0; i < size; i++) rows.add(ComponentSerialization.STREAM_CODEC.decode(buf));
-            return new View(container, tab, page, pages, enabled, cleanup, policy, summary, rows);
+            return new View(container, tab, page, pages, enabled, cleanup, policy, limit, priority, force, summary, rows);
         }
     }
 
+    public record Setting(int menu, boolean priority, int value) implements CustomPacketPayload {
+        static final Type<Setting> TYPE = new Type<>(ResourceLocation.parse("orionstech:mission_setting"));
+        @Override public Type<Setting> type() { return TYPE; }
+    }
+
     public static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(Setting.TYPE, StreamCodec.<RegistryFriendlyByteBuf, Setting>of(
+                (buf,p) -> buf.writeVarInt(p.menu).writeBoolean(p.priority).writeInt(p.value),
+                buf -> new Setting(buf.readVarInt(), buf.readBoolean(), buf.readInt())),
+                (p,ctx) -> ctx.enqueueWork(() -> {
+                    var player = ctx.player();
+                    if (player.isSpectator() || !player.mayBuild() || !(player.containerMenu instanceof MissionMenu m)
+                            || m.containerId != p.menu || m.station == null || !m.stillValid(player)) return;
+                    if (p.priority) m.station.priority = Math.clamp(p.value, -999, 999);
+                    else m.station.scanLimit = Math.clamp(p.value, 0, 1024);
+                    m.station.setChanged();
+                    m.nextSync = 0;
+                }));
         registrar.playToClient(View.TYPE, StreamCodec.of((buf, view) -> view.write(buf), View::read),
                 (packet, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player().containerMenu instanceof MissionMenu menu && menu.containerId == packet.container) menu.view = packet;
@@ -89,11 +110,15 @@ public final class MissionMenu extends AbstractContainerMenu {
         } else if (button == 4) page = Math.max(0, page - 1);
         else if (button == 5) page++;
         else {
-            if (button == 6) station.enabled = !station.enabled;
+            if (player.isSpectator() || !player.mayBuild()) return false;
+            if (button == 16) station.force = !station.force;
+            else if (button == 6) station.enabled = !station.enabled;
             else if (button == 7) station.cleanup = !station.cleanup;
             else if (button == 8) {
                 var modes = MissionStation.Policy.values();
                 station.policy = modes[(station.policy.ordinal() + 1) % modes.length];
+            } else if (tab == 3 && button == CLEAR_FILTERS && !player.isSpectator()) {
+                station.blocked.clear();
             } else if (tab == 3 && button >= 10 && button - 10 < visibleFilters.size()) {
                 var type = visibleFilters.get(button - 10);
                 if (!station.blocked.remove(type)) station.blocked.add(type);
@@ -121,9 +146,7 @@ public final class MissionMenu extends AbstractContainerMenu {
         var net = SNet.at(server, station.getBlockPos());
         var belt = SpaceSavedData.asteroidBelt(server);
         var scopes = MissionStation.observatories(server, net);
-        var owner = MissionStation.coordinator(server, net);
-        var summary = owner != null && owner != station ? label("standby", pos(owner.getBlockPos()))
-                : label("summary", scopes.size(), net.assemblers.size(), net.towers.size(), net.stations.size());
+        var summary = label("summary", scopes.size(), net.assemblers.size(), net.towers.size(), net.stations.size());
         List<Component> rows = new ArrayList<>();
         visibleFilters = List.of();
         if (tab == 0) {
@@ -132,14 +155,14 @@ public final class MissionMenu extends AbstractContainerMenu {
                 String name = dock.name().isBlank() ? pos(dock.pos()) : dock.name();
                 var target = rocket == null ? null : rocket.miningTarget();
                 String code = target == null ? "" : "  #" + target.toString().substring(0, 8).toUpperCase(Locale.ROOT);
-                rows.add(label("dock", name, label(rocket == null ? "empty" : rocket.dispatchStatus()), code));
+                rows.add(label("dock", name, label(rocket == null ? "empty" : rocket.dispatchStatus(station.force)), code));
             }
         } else if (tab == 1) {
             for (var obs : scopes) rows.add(label("scope", pos(obs.getBlockPos()), label(obs.missionStatus())));
             for (var tower : net.towers) rows.add(label("tower", pos(tower)));
         } else if (tab == 2) {
             var assigned = belt.assigned();
-            for (var body : MissionStation.localBodies(belt, scopes)) {
+            for (var body : belt.bodies()) {
                 if (!body.scanned()) rows.add(label("unknown", body.code()));
                 else {
                     String state = body.exhausted() ? "depleted" : assigned.contains(body.id()) ? "assigned"
@@ -154,7 +177,7 @@ public final class MissionMenu extends AbstractContainerMenu {
         }
         int pages = Math.max(1, Math.ceilDiv(rows.size(), ROWS));
         return new View(containerId, tab, Math.min(page, pages - 1), pages, station.enabled, station.cleanup,
-                station.policy.ordinal(), summary, slice(rows));
+                station.policy.ordinal(), station.scanLimit, station.priority, station.force, summary, slice(rows));
     }
 
     private <T> List<T> slice(List<T> entries) {

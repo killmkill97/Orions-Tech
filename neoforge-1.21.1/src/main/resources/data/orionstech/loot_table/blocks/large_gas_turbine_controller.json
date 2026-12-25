@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "orionstech:large_gas_turbine_controller"}],
+      "conditions": [{"condition": "minecraft:survives_explosion"}]
+    }
+  ]
+}

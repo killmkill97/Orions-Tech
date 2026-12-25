@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:chromoly_steel_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    },
+    {
+      "tag": "c:ingots/chromoly_steel"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

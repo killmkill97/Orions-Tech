@@ -22,7 +22,7 @@ public record TowerSync(List<String> recipes) implements CustomPacketPayload {
      for (var machine : List.of(TowerRuntime.ID, dev.oriontech.neoforge.registry.ModLargeChemicalReactor.ID,
              dev.oriontech.neoforge.registry.ModVacuumCooler.ID, dev.oriontech.neoforge.registry.ModPrecisionLaserEngraver.ID)) {
          for (var recipe : MultiblockRecipeRegistry.forMultiblock(machine)) {
-             if (dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes.isInherited(recipe)) continue;
+             if (dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.isInherited(recipe)) continue;
              // The six built-in engravings already have dedicated EMI displays.
              if (dev.oriontech.neoforge.precision.PrecisionLaserEngraverRuntime.catalystFor(recipe.id()) != null) continue;
              serialized.add(MultiblockRecipeJsonReloadListener.toJson(recipe).toString());

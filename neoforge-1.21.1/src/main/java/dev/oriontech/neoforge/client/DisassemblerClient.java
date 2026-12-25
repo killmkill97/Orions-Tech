@@ -37,7 +37,7 @@ public final class DisassemblerClient {
     }
     static boolean toggle(Action action){
         var mc=Minecraft.getInstance();
-        if(mc.player==null||!mc.player.isAlive()||!MatterDisassemblerRuntime.hasDevice(mc.player))return false;
+        if(mc.player==null||mc.player.isSpectator()||!mc.player.isAlive()||!MatterDisassemblerRuntime.hasDevice(mc.player))return false;
         if(action!=Action.GUI){
             var next=settings().toggle(action);
             next.save(mc.player);

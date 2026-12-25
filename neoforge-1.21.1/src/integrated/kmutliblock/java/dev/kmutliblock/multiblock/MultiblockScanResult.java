@@ -11,8 +11,14 @@ public record MultiblockScanResult(
         boolean formed,
         List<BlockPos> partPositions,
         Map<PartRole, Integer> partCounts,
-        List<Component> errors
+        List<Component> errors,
+        List<BlockPos> activeCasings
 ) {
+    public MultiblockScanResult(ResourceLocation machineId, boolean formed, List<BlockPos> partPositions,
+            Map<PartRole, Integer> partCounts, List<Component> errors) {
+        this(machineId, formed, partPositions, partCounts, errors, List.of());
+    }
+
     public static MultiblockScanResult missing(ResourceLocation machineId, Component error) {
         return new MultiblockScanResult(machineId, false, List.of(), Map.of(), List.of(error));
     }

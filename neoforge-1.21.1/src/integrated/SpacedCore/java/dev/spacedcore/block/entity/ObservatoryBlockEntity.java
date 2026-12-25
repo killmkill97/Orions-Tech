@@ -12,7 +12,10 @@ import dev.spacedcore.material.NFMaterial;
 import dev.spacedcore.menu.ObservatoryMenu;
 import dev.spacedcore.item.RocketLinkerItem;
 import dev.spacedcore.network.AsteroidPayload;
-import dev.spacedcore.item.AstronomicalDataStickItem;
+import dev.oriontech.neoforge.api.rdu.RduCapabilities;
+import dev.oriontech.neoforge.api.rdu.RduStack;
+import dev.oriontech.neoforge.api.rdu.RduStorage;
+import dev.oriontech.neoforge.api.rdu.RduTypes;
 import dev.spacedcore.multiblock.MultiblockPart;
 import dev.spacedcore.multiblock.MultiblockDefinitions;
 import dev.spacedcore.multiblock.MultiblockScanResult;
@@ -70,10 +73,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /** Server-authoritative state machine for the observatory prototype. */
-public final class ObservatoryBlockEntity extends BlockEntity implements MenuProvider, Container {
+public final class ObservatoryBlockEntity extends BlockEntity implements MenuProvider, Container,
+        net.neoforged.neoforge.client.extensions.IMenuProviderExtension {
     public static final int OBSERVATION_TIME = 200;
     public static final int ANALYSIS_TIME = 1_200;
-    public static final int ANALYSIS_BYTES_PER_SECOND = 2;
+    public static final int OPERATING_FE = 2048;
+    private boolean powerBlocked;
+    public static final int ANALYSIS_RDU_PER_SECOND = 2;
     public static final int MINING_TIME = 600;
     public static final int VIEW_SOLAR = 0;
     public static final int VIEW_EXOPLANET = 1;
@@ -117,7 +123,15 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     private int miningProgress;
     private boolean observing;
     private UUID discoverySource = UUID.randomUUID();
+    private static final java.util.Set<ObservatoryBlockEntity> SCOPES =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private final Set<String> discardedTypes = new LinkedHashSet<>();
+    private long filterRevision;
+    public long filterRevision() { return filterRevision; }
+    public List<String> discardedTypes() { return List.copyOf(discardedTypes); }
+
     private boolean searchingAsteroid;
+    private int autoSearchLimit;
     private UUID scanningAsteroid;
     private boolean analyzing;
     private boolean mining;
@@ -138,6 +152,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     private int lastLithium;
     private boolean structureFormed;
     private int structureCheckTicker = 19;
+    private boolean checkLegacyWires = true;
     private List<BlockPos> infrastructureParts = List.of();
     private List<BlockPos> skinnedInfrastructureParts = List.of();
     private int buildType;
@@ -161,6 +176,8 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     private double screenLocalCenterYAu;
     private int screenLockedPlanetSystem = Integer.MIN_VALUE;
     private int screenLockedPlanetIndex = -1;
+    private int screenTrackingOffsetX;
+    private int screenTrackingOffsetY;
     private int screenLocallySelectedSystem = Integer.MIN_VALUE;
     private int screenLocallySelectedPlanet;
     private int screenSelectedBody = 1;
@@ -170,6 +187,12 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     private int screenOverviewReturnSystem = Integer.MIN_VALUE;
     private int screenCatalogScroll;
     private boolean screenCatalogCollapsed;
+    private boolean screenAsteroidMode;
+    @Nullable private UUID screenAsteroid;
+    @Nullable private UUID screenFlight;
+    private CelestialMass.Unit screenMassUnit = CelestialMass.Unit.KILOGRAM;
+    private int screenConstructionAction = BUILD_MINING_MEGASTRUCTURE;
+    private int screenDeliveryAction = ObservatoryMenu.BUTTON_START_TRANSPORT;
     private String groundOrderResource = "";
     private BigInteger groundOrderRemainingItems = BigInteger.ZERO;
     private final NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
@@ -180,10 +203,12 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     @Override public void onLoad() {
         super.onLoad();
+        if (level instanceof ServerLevel && (searchingAsteroid || scanningAsteroid != null)) SCOPES.add(this);
         dev.spacedcore.snet.SNet.changed(level, worldPosition);
     }
 
     @Override public void setRemoved() {
+        if (level instanceof ServerLevel) SCOPES.remove(this);
         dev.spacedcore.snet.SNet.changed(level, worldPosition);
         super.setRemoved();
     }
@@ -204,6 +229,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             observatory.structureCheckTicker = 0;
             observatory.validateInfrastructure(serverLevel);
         }
+        observatory.powerBlocked = false;
         if (!observatory.structureFormed) {
             observatory.observing = false;
             observatory.searchingAsteroid = false;
@@ -216,17 +242,17 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             observatory.setMachineActive(serverLevel, false);
             return;
         }
-        observatory.setMachineActive(
-                serverLevel,
-                observatory.observing || observatory.analyzing || observatory.mining
-        );
+        boolean working = observatory.observing || observatory.analyzing || observatory.mining;
+        observatory.powerBlocked = working && !observatory.consumeInfrastructureEnergy(serverLevel, OPERATING_FE);
+        observatory.setMachineActive(serverLevel, working && !observatory.powerBlocked);
+        if (observatory.powerBlocked) return;
         if (observatory.searchingAsteroid || observatory.scanningAsteroid != null) {
             observatory.tickAsteroid(serverLevel);
             return;
         }
         if (observatory.analyzing) {
             if (++observatory.analysisProgress % 20 == 0
-                    && !observatory.consumeAnalysisData(ANALYSIS_BYTES_PER_SECOND)) {
+                    && !observatory.consumeAnalysisData(ANALYSIS_RDU_PER_SECOND)) {
                 observatory.analyzing = false;
                 observatory.analysisProgress = 0;
                 observatory.status = STATUS_ANALYSIS_FAILED;
@@ -329,7 +355,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     }
 
     private void serverTickDataTower(ServerLevel level) {
-        if (++this.structureCheckTicker >= 20 || this.infrastructureParts.isEmpty()) {
+        if (++this.structureCheckTicker >= 20) {
             this.structureCheckTicker = 0;
             this.validateInfrastructure(level);
             SpaceSavedData space = SpaceSavedData.get(level);
@@ -339,12 +365,9 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                 }
             }
         }
-        // Data tower downloads are driven by the rocket linkers in its item-input
-        // buses.  No GUI toggle is required; each linked satellite is handled
-        // automatically while the formed tower is loaded.
-        if (this.structureFormed) {
-            this.downloadData(level);
-        }
+        // A newly linked satellite can have buffered data even between production ticks.
+        powerBlocked = false;
+        setMachineActive(level, structureFormed && downloadData(level) > 0);
     }
 
     private void tickConstruction(ServerLevel level) {
@@ -445,6 +468,10 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         ObservatoryBlock.Kind kind = this.controllerKind();
         if (kind == ObservatoryBlock.Kind.OBSERVATORY
                 || kind == ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER) {
+            if (checkLegacyWires) {
+                checkLegacyWires = false;
+                dev.spacedcore.snet.SNet.disconnectLegacyWires(level, worldPosition);
+            }
             ResourceLocation definitionId = kind == ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER
                     ? NFContent.CELESTIAL_CONTROL_TOWER_ID
                     : NFContent.OBSERVATORY_ID;
@@ -555,7 +582,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             }
         }
         ResourceLocation casing = switch (this.controllerKind()) {
-            case OBSERVATORY, CELESTIAL_CONTROL_TOWER -> NFContent.OBSERVATION_CASING.getId();
+            case OBSERVATORY, CELESTIAL_CONTROL_TOWER -> NFContent.ASTRONOMICAL_CASING.getId();
             case SPACE_CENTER -> NFContent.SPACE_CENTER_CASING.getId();
             case GROUND_LOGISTICS -> NFContent.GROUND_LOGISTICS_CASING.getId();
         };
@@ -563,11 +590,11 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.skinnedInfrastructureParts = List.copyOf(nextParts);
     }
 
-    private static void setPartSkin(ServerLevel level, BlockPos pos, MachinePartSkin skin, @Nullable ResourceLocation casing) {
+    private void setPartSkin(ServerLevel level, BlockPos pos, MachinePartSkin skin, @Nullable ResourceLocation casing) {
         if (!level.hasChunkAt(pos)) return;
         BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof dev.oriontech.neoforge.laser.LaserPorts.Input
-                && level.getBlockEntity(pos) instanceof dev.kmutliblock.block.entity.EnergyInputHatchBlockEntity hatch) {
+        if (level.getBlockEntity(pos) instanceof dev.kmutliblock.block.entity.CasingCamouflagedHatchBlockEntity hatch) {
+            if (hatch instanceof dev.spacedcore.snet.SNetHatch.Entity port) port.bind(this, casing != null);
             hatch.setMultiblockCasing(casing);
             return;
         }
@@ -591,7 +618,11 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     @Nullable
     private static PartRole infrastructureRole(ServerLevel level, BlockPos pos, BlockState state) {
-        if (level.getBlockEntity(pos) instanceof MultiblockPart part) {
+        var entity = level.getBlockEntity(pos);
+        if (entity instanceof dev.kmutliblock.block.entity.ItemBusBlockEntity bus) {
+            return MultiblockValidator.itemRole(bus);
+        }
+        if (entity instanceof MultiblockPart part && part.isAvailableForMultiblock()) {
             return part.role();
         }
         Block block = state.getBlock();
@@ -715,7 +746,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     private boolean consumeConstructionItems() {
         Item nbb = NFContent.materialIngot(NFMaterial.NBB_ALLOY).get();
         int available = 0;
-        for (ItemBusBlockEntity bus : this.itemBuses(PartRole.ITEM_INPUT)) {
+        for (var bus : this.itemBuses(PartRole.ITEM_INPUT)) {
             available += bus.extractMatching(nbb, CONSTRUCTION_NBB_INGOTS - available, true);
             if (available >= CONSTRUCTION_NBB_INGOTS) {
                 break;
@@ -725,7 +756,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             return false;
         }
         int remaining = CONSTRUCTION_NBB_INGOTS;
-        for (ItemBusBlockEntity bus : this.itemBuses(PartRole.ITEM_INPUT)) {
+        for (var bus : this.itemBuses(PartRole.ITEM_INPUT)) {
             remaining -= bus.extractMatching(nbb, remaining, false);
             if (remaining <= 0) {
                 return true;
@@ -760,7 +791,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     private int insertOutput(ItemStack stack) {
         int remaining = stack.getCount();
-        for (ItemBusBlockEntity bus : this.itemBuses(PartRole.ITEM_OUTPUT)) {
+        for (var bus : this.itemBuses(PartRole.ITEM_OUTPUT)) {
             ItemStack remainder = bus.insertFromController(stack.copyWithCount(remaining));
             remaining = remainder.getCount();
             if (remaining <= 0) {
@@ -770,15 +801,23 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         return stack.getCount() - remaining;
     }
 
-    private List<ItemBusBlockEntity> itemBuses(PartRole role) {
-        if (this.level == null) {
-            return List.of();
+    private List<dev.kmutliblock.block.entity.ItemBusBlockEntity> itemBuses(PartRole role) {
+        if (level == null) return List.of();
+        var result = new ArrayList<dev.kmutliblock.block.entity.ItemBusBlockEntity>();
+        for (BlockPos pos : infrastructureParts) {
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof dev.kmutliblock.block.entity.ItemBusBlockEntity bus
+                    && !bus.isRemoved() && MultiblockValidator.itemRole(bus) == role) result.add(bus);
         }
-        List<ItemBusBlockEntity> result = new ArrayList<>();
-        for (BlockPos pos : this.infrastructureParts) {
-            if (this.level.getBlockEntity(pos) instanceof ItemBusBlockEntity bus && bus.role() == role) {
-                result.add(bus);
-            }
+        return result;
+    }
+
+    private List<RduStorage> dataHatches() {
+        if (level == null) return List.of();
+        List<RduStorage> result = new ArrayList<>();
+        for (BlockPos pos : infrastructureParts) {
+            if (!level.hasChunkAt(pos)) continue;
+            var storage = level.getCapability(RduCapabilities.BLOCK, pos, null);
+            if (storage != null) result.add(storage);
         }
         return result;
     }
@@ -789,7 +828,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         }
         List<StoredHatchPower> result = new ArrayList<>();
         for (BlockPos pos : this.infrastructureParts) {
-            if (this.level.getBlockEntity(pos) instanceof StoredHatchPower hatch) {
+            if (this.level.hasChunkAt(pos) && this.level.getBlockEntity(pos) instanceof StoredHatchPower hatch) {
                 result.add(hatch);
             }
         }
@@ -832,7 +871,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             case "gold" -> Items.RAW_GOLD;
             case "redstone" -> Items.REDSTONE;
             case "lead", "uranium", "lithium", "postium", "steel", "titanium", "beryllium" -> Items.AIR;
-            case "monazite" -> NFContent.materialRawOre(NFMaterial.MONAZITE).get();
+            case "monazite" -> BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("orionstech:monazite_raw_ore")).orElse(Items.AIR);
             default -> {
                 try {
                     yield NFContent.materialIngot(NFMaterial.byId(resource)).get();
@@ -916,15 +955,14 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
         if (player instanceof ServerPlayer serverPlayer && this.level instanceof ServerLevel serverLevel) {
             this.validateStructure(serverLevel);
-            if ((this.controllerKind() == ObservatoryBlock.Kind.OBSERVATORY
-                    || this.controllerKind() == ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER)
-                    && !this.structureFormed) {
-                return null;
-            }
             SpaceNetwork.sendCatalog(serverPlayer, SpaceSavedData.get(serverLevel));
-            SpaceNetwork.sendObservatoryScreenState(serverPlayer, containerId, this);
         }
         return new ObservatoryMenu(containerId, inventory, this);
+    }
+
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+        ((ObservatoryMenu) menu).writeView(buffer);
     }
 
     public ObservatoryScreenStatePayload screenStatePayload(int containerId) {
@@ -941,6 +979,8 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                 this.screenLocalCenterYAu,
                 this.screenLockedPlanetSystem,
                 this.screenLockedPlanetIndex,
+                this.screenTrackingOffsetX,
+                this.screenTrackingOffsetY,
                 this.screenLocallySelectedSystem,
                 this.screenLocallySelectedPlanet,
                 this.screenSelectedBody,
@@ -948,7 +988,13 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                 this.screenSelectedSatelliteUuid == null ? "" : this.screenSelectedSatelliteUuid.toString(),
                 this.screenOverviewReturnSystem,
                 this.screenCatalogScroll,
-                this.screenCatalogCollapsed
+                this.screenCatalogCollapsed,
+                this.screenAsteroidMode,
+                this.screenAsteroid,
+                this.screenFlight,
+                this.screenMassUnit,
+                this.screenConstructionAction,
+                this.screenDeliveryAction
         );
     }
 
@@ -964,6 +1010,8 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.screenLocalCenterYAu = finiteClamp(payload.localCenterYAu(), -1_000_000_000.0D, 1_000_000_000.0D, 0.0D);
         this.screenLockedPlanetSystem = clamp(payload.lockedPlanetSystem(), Integer.MIN_VALUE, 16_384);
         this.screenLockedPlanetIndex = clamp(payload.lockedPlanetIndex(), -1, 1_024);
+        this.screenTrackingOffsetX = clamp(payload.trackingOffsetX(), -1_000_000, 1_000_000);
+        this.screenTrackingOffsetY = clamp(payload.trackingOffsetY(), -1_000_000, 1_000_000);
         this.screenLocallySelectedSystem = clamp(payload.locallySelectedSystem(), Integer.MIN_VALUE, 16_384);
         this.screenLocallySelectedPlanet = clamp(payload.locallySelectedPlanet(), 0, 1_024);
         this.screenSelectedBody = clamp(payload.selectedBody(), 0, 2);
@@ -973,7 +1021,21 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.screenOverviewReturnSystem = clamp(payload.overviewReturnSystem(), Integer.MIN_VALUE, 16_384);
         this.screenCatalogScroll = clamp(payload.catalogScroll(), 0, 1_024);
         this.screenCatalogCollapsed = payload.catalogCollapsed();
+        this.screenAsteroidMode = payload.asteroidMode() && this.screenFocusSystemIndex == -1
+                && this.controllerKind() == ObservatoryBlock.Kind.OBSERVATORY;
+        this.screenAsteroid = payload.selectedAsteroid();
+        this.screenFlight = payload.selectedFlight();
+        this.screenMassUnit = payload.massUnit();
+        this.setScreenActions(payload.constructionAction(), payload.deliveryAction());
         this.setChanged();
+    }
+
+    private void setScreenActions(int construction, int delivery) {
+        this.screenConstructionAction = clamp(construction, BUILD_MINING_MEGASTRUCTURE, BUILD_CARGO_SHIP);
+        this.screenDeliveryAction = switch (delivery) {
+            case ObservatoryMenu.BUTTON_START_CREATIVE_TRANSPORT, ObservatoryMenu.BUTTON_CANCEL_TRANSPORT -> delivery;
+            default -> ObservatoryMenu.BUTTON_START_TRANSPORT;
+        };
     }
 
     private static int clamp(int value, int minimum, int maximum) {
@@ -1008,10 +1070,22 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         return observing || analyzing || mining ? "busy" : "ready";
     }
 
-    public void requestSurvey(dev.spacedcore.space.AsteroidBelt belt) {
+    public void requestSurvey(dev.spacedcore.space.AsteroidBelt belt, int limit) {
         if (!availableForMissions() || observing || analyzing || mining) return;
+        // A newly placed scope can be asked to search before its deferred onLoad callback.
+        SCOPES.add(this);
+        int pending = 0;
+        var scans = new java.util.HashSet<UUID>();
+        for (var scope : SCOPES) {
+            if (scope.isRemoved() || scope.level == null || scope.level.getServer() != level.getServer()) continue;
+            if (scope.searchingAsteroid) pending++;
+            if (scope.scanningAsteroid != null) scans.add(scope.scanningAsteroid);
+        }
+        int active = 0;
         for (var body : belt.bodies()) {
-            if (discoverySource.equals(body.observatory()) && !body.scanned()) {
+            if (body.exhausted()) continue;
+            active++;
+            if (!body.scanned() && !scans.contains(body.id())) {
                 scanningAsteroid = body.id();
                 analyzing = true;
                 analysisProgress = 0;
@@ -1020,7 +1094,8 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                 return;
             }
         }
-        if (!belt.full()) {
+        if (!belt.full() && (limit == 0 || active + pending < limit)) {
+            autoSearchLimit = limit;
             searchingAsteroid = observing = true;
             observationProgress = 0;
             status = STATUS_NONE;
@@ -1030,18 +1105,41 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     public void asteroidAction(ServerPlayer player, AsteroidPayload.Action action) {
         if (!(level instanceof ServerLevel server) || controllerKind() != ObservatoryBlock.Kind.OBSERVATORY
-                || observing || analyzing || mining || !validateStructure(server)) return;
-        var belt = SpaceSavedData.get(server).asteroids;
+                || !structureFormed || player.isSpectator()) return;
+        var belt = SpaceSavedData.asteroidBelt(server);
+        if (action.operation() == AsteroidPayload.DELETE_SCANNED) {
+            if (player.mayBuild() && validateStructure(server)) belt.deleteScanned(action.typeId());
+            return;
+        }
+        if (action.operation() == AsteroidPayload.PIN || action.operation() == AsteroidPayload.UNPIN) {
+            String type = action.typeId();
+            if (type.isEmpty() || !player.mayBuild() || !validateStructure(server)) return;
+            boolean changed = action.operation() == AsteroidPayload.PIN
+                    ? (dev.spacedcore.space.AsteroidConfig.typeIds().contains(type)
+                        || belt.bodies().stream().anyMatch(entry -> entry.scanned() && entry.type().id().equals(type)))
+                        && discardedTypes.add(type)
+                    : discardedTypes.remove(type);
+            if (changed) {
+                filterRevision++;
+                setChanged();
+            }
+            return;
+        }
+        if (observing || analyzing || mining || !validateStructure(server)) return;
         var body = belt.get(action.id());
+        SCOPES.add(this);
         switch (action.operation()) {
             case AsteroidPayload.SEARCH -> {
                 if (belt.full()) return;
+                autoSearchLimit = 0;
                 searchingAsteroid = observing = true;
                 observationProgress = 0;
                 status = STATUS_NONE;
             }
             case AsteroidPayload.SCAN -> {
-                if (body == null || body.scanned()) return;
+                if (body == null || body.scanned() || SCOPES.stream().anyMatch(scope -> !scope.isRemoved()
+                        && scope.level != null && scope.level.getServer() == server.getServer()
+                        && body.id().equals(scope.scanningAsteroid))) return;
                 scanningAsteroid = body.id();
                 analyzing = true;
                 analysisProgress = 0;
@@ -1065,7 +1163,10 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     private void tickAsteroid(ServerLevel server) {
         if (searchingAsteroid) {
             if (++observationProgress >= OBSERVATION_TIME) {
-                SpaceSavedData.asteroidBelt(server).discover(server.getRandom(), discoverySource);
+                var belt = SpaceSavedData.asteroidBelt(server);
+                if (autoSearchLimit <= 0 || belt.bodies().stream().filter(body -> !body.exhausted()).count() < autoSearchLimit)
+                    belt.discover(server.getRandom(), discoverySource, discardedTypes);
+                autoSearchLimit = 0;
                 searchingAsteroid = observing = false;
                 observationProgress = 0;
             }
@@ -1149,22 +1250,10 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                         || !(this.getItem(0).getItem() instanceof RocketLinkerItem)) {
                     return false;
                 }
-                String systemName;
-                String planetName;
-                if (this.view == VIEW_SOLAR) {
-                    if (!space.isSolarPlanetRevealed(this.selectedPlanet)) {
-                        return false;
-                    }
-                    PlanetSnapshot selected = SolarSystemCatalog.snapshot().planets().get(this.selectedPlanet);
-                    systemName = "sol";
-                    planetName = selected.name();
-                } else {
-                    StarSystemData system = space.system(this.selectedSystem);
-                    PlanetData selected = system == null ? null : system.planet(this.selectedPlanet);
-                    if (selected == null) return false;
-                    systemName = system.name();
-                    planetName = selected.name();
-                }
+                var body = selectedAnalysisTarget(space);
+                if (body == null) return false;
+                String systemName = body.systemName();
+                String planetName = body.displayName();
                 RocketLinkerItem.setOrbitTarget(this.getItem(0), systemName, planetName);
                 this.status = STATUS_ORBIT_ENGRAVED;
                 player.displayClientMessage(Component.translatable(
@@ -1445,6 +1534,13 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     }
 
     @Nullable
+    public net.minecraft.resources.ResourceKey<Level> selectedOrbit() {
+        if (!availableForMissions() || !(level instanceof ServerLevel server)) return null;
+        var body = selectedAnalysisTarget(SpaceSavedData.get(server));
+        return body == null ? null : dev.spacedcore.space.OrbitDimensions.key(body.systemName(), body.displayName());
+    }
+
+    @Nullable
     private AnalysisTarget selectedAnalysisTarget(@Nullable SpaceSavedData space) {
         if (space == null) {
             return null;
@@ -1484,48 +1580,32 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     @Nullable
     private DataSource findAnalysisSource(AnalysisTarget target, SpaceSavedData space) {
-        for (ItemBusBlockEntity bus : this.itemBuses(PartRole.DATA_INPUT)) {
-            for (Map.Entry<Integer, ItemStack> entry : bus.storedItems()) {
-                ItemStack stack = entry.getValue();
-                if (!(stack.getItem() instanceof AstronomicalDataStickItem)) {
-                    continue;
-                }
-                String sourceSystem = AstronomicalDataStickItem.dataSystem(stack);
-                String sourcePlanet = AstronomicalDataStickItem.dataPlanet(stack);
-                if (!sourceSystem.isBlank() && !sourcePlanet.isBlank()
-                        && AstronomicalDataStickItem.acceptsTarget(stack, sourceSystem, sourcePlanet)
-                        && canAnalyze(sourceSystem, sourcePlanet, target, space)) {
-                    return new DataSource(sourceSystem, sourcePlanet);
-                }
+        for (var hatch : dataHatches()) {
+            var data = hatch.contents().orElse(null);
+            if (data == null || data.amount() == 0 || !data.type().equals(RduTypes.ASTRONOMICAL)) continue;
+            String system = data.source().getOrDefault("system", "");
+            String planet = data.source().getOrDefault("planet", "");
+            if (!system.isBlank() && !planet.isBlank() && canAnalyze(system, planet, target, space)) {
+                return new DataSource(system, planet);
             }
         }
         return null;
     }
 
     private boolean consumeAnalysisData(long amount) {
-        long remaining = Math.max(0L, amount);
-        if (remaining <= 0L) {
-            return true;
-        }
-        for (ItemBusBlockEntity bus : this.itemBuses(PartRole.DATA_INPUT)) {
-            for (Map.Entry<Integer, ItemStack> entry : bus.storedItems()) {
-                ItemStack stack = entry.getValue();
-                if (!(stack.getItem() instanceof AstronomicalDataStickItem)
-                        || !AstronomicalDataStickItem.dataSystem(stack).equals(this.analysisSourceSystem)
-                        || !AstronomicalDataStickItem.dataPlanet(stack).equals(this.analysisSourcePlanet)) {
-                    continue;
-                }
-                long consumed = AstronomicalDataStickItem.consumeData(stack, remaining);
-                if (consumed > 0L) {
-                    bus.setChanged();
-                    remaining -= consumed;
-                }
-                if (remaining <= 0L) {
-                    return true;
-                }
+        if (amount <= 0) return true;
+        var request = RduStack.astronomical(amount, analysisSourceSystem, analysisSourcePlanet);
+        var hatches = dataHatches();
+        // Verify the entire second's cost before consuming from any device.
+        for (boolean simulate : new boolean[]{true, false}) {
+            long remaining = amount;
+            for (var hatch : hatches) {
+                remaining -= hatch.extract(request.withAmount(remaining), simulate);
+                if (remaining == 0) break;
             }
+            if (remaining != 0) return false;
         }
-        return false;
+        return true;
     }
 
     private static boolean canAnalyze(
@@ -1671,6 +1751,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                     case ObservatoryMenu.DATA_DOWNLOAD_DATA_ENABLED -> ObservatoryBlockEntity.this.downloadDataEnabled ? 1 : 0;
                     case ObservatoryMenu.DATA_ANALYSIS_PROGRESS -> ObservatoryBlockEntity.this.analysisProgress;
                     case ObservatoryMenu.DATA_ANALYZING -> ObservatoryBlockEntity.this.analyzing ? 1 : 0;
+                    case ObservatoryMenu.DATA_POWER_BLOCKED -> powerBlocked ? 1 : 0;
                     case ObservatoryMenu.DATA_ASTEROID_JOB -> searchingAsteroid ? 1 : scanningAsteroid != null ? 2 : 0;
                     case ObservatoryMenu.DATA_SELECTED_MOON -> ObservatoryBlockEntity.this.selectedMoon;
                     case ObservatoryMenu.DATA_SELECTED_ANALYZED -> {
@@ -1746,9 +1827,8 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     }
 
     private long downloadData(ServerLevel level) {
-        SpaceSavedData space = SpaceSavedData.get(level);
         Set<UUID> linkedSatellites = new LinkedHashSet<>();
-        for (ItemBusBlockEntity bus : this.itemBuses(PartRole.ITEM_INPUT)) {
+        for (var bus : this.itemBuses(PartRole.ITEM_INPUT)) {
             for (Map.Entry<Integer, ItemStack> entry : bus.storedItems()) {
                 ItemStack stack = entry.getValue();
                 if (stack.getItem() instanceof RocketLinkerItem) {
@@ -1760,37 +1840,29 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             return 0L;
         }
         long downloaded = 0L;
+        var hatches = dataHatches();
+        if (hatches.isEmpty()) return 0;
+        SpaceSavedData space = SpaceSavedData.get(level);
         for (UUID satelliteUuid : linkedSatellites) {
             ArtificialSatelliteData satellite = space.findSatellite(satelliteUuid).orElse(null);
-            if (satellite == null || satellite.dataBytes() <= 0L) {
-                continue;
-            }
-            long remaining = satellite.dataBytes();
-            for (ItemBusBlockEntity bus : this.itemBuses(PartRole.DATA_INPUT)) {
-                for (Map.Entry<Integer, ItemStack> entry : bus.storedItems()) {
-                    ItemStack stack = entry.getValue();
-                    if (!(stack.getItem() instanceof AstronomicalDataStickItem)
-                            || !AstronomicalDataStickItem.acceptsTarget(
-                            stack, satellite.systemName(), satellite.planetName())) {
-                        continue;
-                    }
-                    long moved = space.drainSatelliteData(satelliteUuid, remaining);
-                    if (moved <= 0L) {
-                        break;
-                    }
-                    AstronomicalDataStickItem.addData(
-                            stack, satellite.systemName(), satellite.planetName(), moved
-                    );
-                    bus.setChanged();
-                    downloaded += moved;
-                    remaining -= moved;
-                    if (remaining <= 0L) {
-                        break;
+            if (satellite == null || satellite.astronomicalRdu() <= 0L) continue;
+            long remaining = satellite.astronomicalRdu();
+            for (var hatch : hatches) {
+                var offered = RduStack.astronomical(remaining, satellite.systemName(), satellite.planetName());
+                // Charge once per receiving tick, even when several sticks or satellites contribute.
+                if (downloaded == 0) {
+                    if (hatch.insert(offered, true) <= 0) continue;
+                    if (!consumeInfrastructureEnergy(level, OPERATING_FE)) {
+                        powerBlocked = true;
+                        return 0;
                     }
                 }
-                if (remaining <= 0L) {
-                    break;
-                }
+                long moved = hatch.insert(offered, false);
+                if (moved <= 0) continue;
+                space.drainSatelliteData(satelliteUuid, moved);
+                downloaded += Math.min(Long.MAX_VALUE - downloaded, moved);
+                remaining -= moved;
+                if (remaining == 0) break;
             }
         }
         if (downloaded > 0L) {
@@ -1829,6 +1901,10 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         tag.putInt("MiningProgress", this.miningProgress);
         tag.putBoolean("Observing", this.observing);
         tag.putUUID("DiscoverySource", discoverySource);
+        tag.putInt("AutoSearchLimit", autoSearchLimit);
+        var filters = new net.minecraft.nbt.ListTag();
+        for (String type : discardedTypes) filters.add(net.minecraft.nbt.StringTag.valueOf(type));
+        tag.put("DiscardedAsteroidTypes", filters);
         tag.putBoolean("SearchingAsteroid", searchingAsteroid);
         if (scanningAsteroid != null) tag.putUUID("ScanningAsteroid", scanningAsteroid);
         tag.putBoolean("Analyzing", this.analyzing);
@@ -1867,6 +1943,8 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         tag.putDouble("ScreenLocalCenterYAu", this.screenLocalCenterYAu);
         tag.putInt("ScreenLockedPlanetSystem", this.screenLockedPlanetSystem);
         tag.putInt("ScreenLockedPlanetIndex", this.screenLockedPlanetIndex);
+        tag.putInt("ScreenTrackingOffsetX", this.screenTrackingOffsetX);
+        tag.putInt("ScreenTrackingOffsetY", this.screenTrackingOffsetY);
         tag.putInt("ScreenLocallySelectedSystem", this.screenLocallySelectedSystem);
         tag.putInt("ScreenLocallySelectedPlanet", this.screenLocallySelectedPlanet);
         tag.putInt("ScreenSelectedBody", this.screenSelectedBody);
@@ -1877,6 +1955,12 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         tag.putInt("ScreenOverviewReturnSystem", this.screenOverviewReturnSystem);
         tag.putInt("ScreenCatalogScroll", this.screenCatalogScroll);
         tag.putBoolean("ScreenCatalogCollapsed", this.screenCatalogCollapsed);
+        tag.putBoolean("ScreenAsteroidMode", this.screenAsteroidMode);
+        if (this.screenAsteroid != null) tag.putUUID("ScreenAsteroid", this.screenAsteroid);
+        if (this.screenFlight != null) tag.putUUID("ScreenFlight", this.screenFlight);
+        tag.putString("ScreenMassUnit", this.screenMassUnit.name());
+        tag.putInt("ScreenConstructionAction", this.screenConstructionAction);
+        tag.putInt("ScreenDeliveryAction", this.screenDeliveryAction);
         tag.putString("GroundOrderResource", this.groundOrderResource);
         tag.putString("GroundOrderRemainingItems", this.groundOrderRemainingItems.toString());
         ContainerHelper.saveAllItems(tag, this.items, registries);
@@ -1891,6 +1975,14 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.observing = tag.getBoolean("Observing");
         this.analyzing = tag.getBoolean("Analyzing");
         if (tag.hasUUID("DiscoverySource")) discoverySource = tag.getUUID("DiscoverySource");
+        autoSearchLimit = tag.getInt("AutoSearchLimit");
+        discardedTypes.clear();
+        var filters = tag.getList("DiscardedAsteroidTypes", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < filters.size(); i++) {
+            String type = filters.getString(i);
+            if (!type.isBlank() && type.length() <= 32) discardedTypes.add(type);
+        }
+        filterRevision++;
         searchingAsteroid = observing && tag.getBoolean("SearchingAsteroid");
         scanningAsteroid = analyzing && tag.hasUUID("ScanningAsteroid") ? tag.getUUID("ScanningAsteroid") : null;
         this.mining = tag.getBoolean("Mining");
@@ -1930,14 +2022,25 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.screenLocalCenterYAu = finiteClamp(tag.getDouble("ScreenLocalCenterYAu"), -1_000_000_000.0D, 1_000_000_000.0D, 0.0D);
         this.screenLockedPlanetSystem = clamp(tag.getInt("ScreenLockedPlanetSystem"), Integer.MIN_VALUE, 16_384);
         this.screenLockedPlanetIndex = clamp(tag.getInt("ScreenLockedPlanetIndex"), -1, 1_024);
+        this.screenTrackingOffsetX = clamp(tag.getInt("ScreenTrackingOffsetX"), -1_000_000, 1_000_000);
+        this.screenTrackingOffsetY = clamp(tag.getInt("ScreenTrackingOffsetY"), -1_000_000, 1_000_000);
         this.screenLocallySelectedSystem = clamp(tag.getInt("ScreenLocallySelectedSystem"), Integer.MIN_VALUE, 16_384);
         this.screenLocallySelectedPlanet = clamp(tag.getInt("ScreenLocallySelectedPlanet"), 0, 1_024);
         this.screenSelectedBody = clamp(tag.getInt("ScreenSelectedBody"), 0, 2);
         this.screenSelectedMoonIndex = clamp(tag.getInt("ScreenSelectedMoonIndex"), 0, 1_024);
         this.screenSelectedSatelliteUuid = parseUuid(tag.getString("ScreenSelectedSatelliteUuid"));
+        this.selectedSatelliteUuid = this.screenSelectedSatelliteUuid;
         this.screenOverviewReturnSystem = clamp(tag.getInt("ScreenOverviewReturnSystem"), Integer.MIN_VALUE, 16_384);
         this.screenCatalogScroll = clamp(tag.getInt("ScreenCatalogScroll"), 0, 1_024);
         this.screenCatalogCollapsed = tag.getBoolean("ScreenCatalogCollapsed");
+        this.screenAsteroidMode = tag.getBoolean("ScreenAsteroidMode");
+        this.screenAsteroid = tag.hasUUID("ScreenAsteroid") ? tag.getUUID("ScreenAsteroid") : null;
+        this.screenFlight = tag.hasUUID("ScreenFlight") ? tag.getUUID("ScreenFlight") : null;
+        this.screenMassUnit = CelestialMass.Unit.KILOGRAM;
+        for (var unit : CelestialMass.Unit.values()) {
+            if (unit.name().equals(tag.getString("ScreenMassUnit"))) this.screenMassUnit = unit;
+        }
+        this.setScreenActions(tag.getInt("ScreenConstructionAction"), tag.getInt("ScreenDeliveryAction"));
         this.groundOrderResource = tag.getString("GroundOrderResource");
         this.groundOrderRemainingItems = CelestialMass.parseKilograms(tag.getString("GroundOrderRemainingItems"));
         ContainerHelper.loadAllItems(tag, this.items, registries);

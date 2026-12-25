@@ -32,7 +32,8 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
     private Choice<Control.Condition> what,metric;
     private Choice<Control.Reason> why;
     private Choice<?> open;
-    private Button combine,type,range,direction;
+    private Button combine,type,range,direction,stockModeButton;
+    private boolean stockLatch;
     private int editing=-1;
     private Rule draft;
     private EditBox start,stop;
@@ -43,8 +44,9 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         var s=menu.initial;
         lastSent=s;
         condition=s.condition();reason=s.reason();input=s.input();latch=s.latch();
-        metrics=Arrays.stream(Control.Condition.values()).filter(Control.Condition::power).filter(menu.kind::supports).toList();
-        power=metrics.contains(condition)?condition:metrics.isEmpty()?null:metrics.getFirst();
+        metrics=Arrays.stream(Control.Condition.values()).filter(Control.Condition::power).filter(menu::supports).toList();
+        power=metrics.contains(condition)?condition:menu.kind==ControlMenu.Host.GENERATOR
+                ?Control.Condition.GENERATION:metrics.isEmpty()?null:metrics.getFirst();
         upper=Long.toString(s.high());lower=Long.toString(s.low());
     }
     private static Component label(String id){return Component.translatable("gui.orionstech.control."+id);}
@@ -56,7 +58,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         var box=addRenderableWidget(new EditBox(font,leftPos+99,topPos+y,129,16,label(name)));
         box.setMaxLength(19);
         box.setFilter(v->v.isEmpty() || v.matches("[0-9]{1,19}") && (v.length()<19 || v.compareTo("9223372036854775807")<=0));
-        box.setValue(text);box.setResponder(v->{update.accept(v);refresh();});
+        box.setValue(text);box.setResponder(v->{update.accept(v);if(editing<0)refresh();});
         return box;
     }
     @Override protected void init(){
@@ -77,21 +79,31 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
             input=!input;
         });
         // All power measurements share one top-level entry. Save only the chosen measurement.
-        var categories=Arrays.stream(Control.Condition.values()).filter(menu.kind::supports)
+        var categories=Arrays.stream(Control.Condition.values()).filter(menu::supports)
                 .filter(c->!c.power() || c==metrics.getFirst()).toList();
-        what=new Choice<>(46,categories,c->c.power()?label("power"):c.label(),c->condition=c.power()?power:c);
+        what=new Choice<>(46,categories,c->c.power()?label("power"):
+                c==Control.Condition.PRESSURE && menu.pressure==ControlSensors.Pressure.PEAK_OUTPUT?label("peak_pressure"):
+                c==Control.Condition.PRESSURE && menu.pressure==ControlSensors.Pressure.INPUT?label("input_pressure"):c.label(),
+                c->chooseCondition(c.power()?power:c));
         why=new Choice<>(69,Arrays.stream(Control.Reason.values()).filter(menu.kind::supports).toList(),
                 Control.Reason::label,r->reason=r);
-        metric=new Choice<>(69,metrics,Control.Condition::label,c->condition=power=c);
+        metric=new Choice<>(69,metrics,Control.Condition::label,c->chooseCondition(power=c));
         hold=button(69,()->latch=!latch);
         high=number(119,"high",upper,v->upper=v);
         low=number(142,"low",lower,v->lower=v);
         refresh();
     }
+    private void chooseCondition(Control.Condition next){
+        condition=next;
+        if(next.generation() && lastSent.condition()!=next && upper.equals("1") && lower.equals("0")){
+            high.setValue(Long.toString(next==Control.Condition.BASE_GENERATION
+                    ?dev.oriontech.neoforge.turbine.LargeCombustionTurbine.BASE_LIMIT:menu.defaultWatts));
+        }
+    }
     private Control.Settings settings(){
         return new Control.Settings(input,condition,reason,
                 high.visible && !upper.isEmpty()?Long.parseLong(upper):lastSent.high(),
-                latch,low.visible && !lower.isEmpty()?Long.parseLong(lower):lastSent.low());
+                !condition.generation() && latch,low.visible && !lower.isEmpty()?Long.parseLong(lower):lastSent.low());
     }
     private void refresh(){
         combine.visible=stockMode();
@@ -101,10 +113,12 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         what.show(!input && !menu.kind.storage(),condition.power()?metrics.getFirst():condition);
         why.show(!input && condition==Control.Condition.STOPPED,reason);
         metric.show(!input && condition.power(),condition);
-        hold.visible=high.visible=!input && condition.numeric();
+        boolean generation=condition.generation();
+        high.visible=!input && condition.numeric();
+        hold.visible=high.visible && !generation;
         hold.setY(topPos+(condition.power()?92:69));
         hold.setMessage(label(latch?"band":"simple"));
-        low.visible=high.visible && latch;
+        low.visible=high.visible && (generation || latch);
         var next=settings();
         invalid=!next.valid() || high.visible && upper.isEmpty() || low.visible && lower.isEmpty();
         if(!invalid && !next.equals(lastSent)){
@@ -125,12 +139,15 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
             return;
         }
         if(input)g.drawWordWrap(font,label("pause"),12,53,214,0x373737);
-        if(high.visible)g.drawString(font,label(!latch && condition.power()?"above":"high"),12,123,0x373737,false);
-        if(low.visible)g.drawString(font,label("low"),12,146,0x373737,false);
+        boolean generation=condition.generation();
+        if(generation && !input)g.drawWordWrap(font,label(condition==Control.Condition.BASE_GENERATION
+                ?"base_generation_hint":"generation_hint"),12,94,216,0x373737);
+        if(high.visible)g.drawString(font,label(generation?"max_watts":!latch && condition.power()?"above":"high"),12,123,0x373737,false);
+        if(low.visible)g.drawString(font,label(generation?"min_watts":"low"),12,146,0x373737,false);
         if(!input && !condition.numeric())g.drawWordWrap(font,label("hint"),12,99,215,0x373737);
-        if(invalid)g.drawString(font,label("invalid"),12,164,0x992020,false);
+        if(invalid)g.drawString(font,label(generation?"invalid_range":"invalid"),12,164,0x992020,false);
     }
-    private boolean stockMode(){return !input && condition==Control.Condition.STOCK;}
+    private boolean stockMode(){return !input && menu.stock!=null && condition==Control.Condition.STOCK;}
     private Rule defaultRule(boolean fluid){
         return new Rule(fluid,null,-1,false,fluid?1000:1,0);
     }
@@ -138,6 +155,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         editing=index;
         draft=menu.stock.get(index);
         if(draft==null)draft=defaultRule(menu.items==0);
+        stockLatch=draft.hysteresis();
         rebuildWidgets();
     }
     private void closeRule(){
@@ -153,6 +171,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         action(184,5,46,"back",this::closeRule);
         type=action(33,27,66,"item",()->{
             draft=defaultRule(!draft.fluid());
+            stockLatch=draft.hysteresis();
             rebuildWidgets();
             changed();
         });
@@ -164,11 +183,23 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
             changed();
         });
         range.active=!menu.kind.storage();
-        direction=action(10,48,220,"rising",()->{
+        direction=action(10,48,108,"rising",()->{
             draft=new Rule(draft.fluid(),draft.id(),draft.slot(),!draft.reverse(),draft.stop(),draft.start());
             updating=true;
             start.setValue(Long.toString(draft.start()));stop.setValue(Long.toString(draft.stop()));
             updating=false;
+            changed();
+        });
+        stockModeButton=action(122,48,108,"simple",()->{
+            stockLatch=!stockLatch;
+            if(stockLatch && !start.getValue().isEmpty()){
+                long on=Long.parseLong(start.getValue());
+                long off=stop.getValue().isEmpty()?on:Long.parseLong(stop.getValue());
+                if(draft.reverse()?off<=on:off>=on){
+                    if(draft.reverse() && on<Long.MAX_VALUE)stop.setValue(Long.toString(on+1));
+                    else if(!draft.reverse() && on>0)stop.setValue(Long.toString(on-1));
+                }
+            }
             changed();
         });
         start=number(69,"high",Long.toString(draft.start()),v->changed());
@@ -184,15 +215,20 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         type.setMessage(label(draft.fluid()?"fluid":"item"));
         range.setMessage(slotLabel(draft));
         direction.setMessage(label(draft.reverse()?"falling":"rising"));
+        stockModeButton.setMessage(label(stockLatch?"band":"simple"));
+        stop.visible=stockLatch;
     }
     private boolean complete(){
-        return !start.getValue().isEmpty() && !stop.getValue().isEmpty() && draft.valid(menu.items,menu.tanks);
+        return !start.getValue().isEmpty() && (!stockLatch || !stop.getValue().isEmpty())
+                && stockLatch==draft.hysteresis() && draft.valid(menu.items,menu.tanks);
     }
     private void changed(){
         if(updating)return;
-        if(!start.getValue().isEmpty() && !stop.getValue().isEmpty())
-            draft=new Rule(draft.fluid(),draft.id(),draft.slot(),draft.reverse(),
-                    Long.parseLong(start.getValue()),Long.parseLong(stop.getValue()));
+        if(!start.getValue().isEmpty() && (!stockLatch || !stop.getValue().isEmpty())){
+            long on=Long.parseLong(start.getValue());
+            draft=new Rule(draft.fluid(),draft.id(),draft.slot(),draft.reverse(),on,
+                    stockLatch?Long.parseLong(stop.getValue()):on);
+        }
         updateLabels();
         if(complete())send(editing,draft);
     }
@@ -234,7 +270,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         else {
             boolean switchType=draft.fluid()!=fluid;
             draft=next;
-            if(switchType)rebuildWidgets();
+            if(switchType){stockLatch=draft.hysteresis();rebuildWidgets();}
             changed();
         }
         return true;
@@ -265,7 +301,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         drawRule(g,11,27,draft);
         int color=complete()?0x373737:0xaa1b12;
         g.drawString(font,label(draft.reverse()?"low_on":"high"),11,73,color,false);
-        g.drawString(font,offLabel(draft),11,93,color,false);
+        if(stockLatch)g.drawString(font,label(draft.reverse()?"high_off":"low"),11,93,color,false);
         for(int i=0;i<36;i++){
             int x=40+i%9*18,y=115+i/9*18;
             ModGuiStyle.slot(g,x,y);
@@ -274,7 +310,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         }
     }
     private Component offLabel(Rule rule){
-        if(rule.start()==rule.stop())return label(rule.reverse()?"above_off":"below_off");
+        if(!rule.hysteresis())return label(rule.reverse()?"above_off":"below_off");
         return label(rule.reverse()?"high_off":"low");
     }
     private Component resource(Rule rule){
@@ -297,7 +333,7 @@ public final class ControlScreen extends AbstractContainerScreen<ControlMenu> {
         if(r==null){g.renderTooltip(font,label("edit"),x,y);return;}
         var on=label(r.reverse()?"low_on":"high").copy().append(" "+r.start());
         var off=offLabel(r).copy().append(" "+r.stop());
-        g.renderComponentTooltip(font,List.of(resource(r),slotLabel(r),on,off,label("edit")),x,y);
+        g.renderComponentTooltip(font,List.of(resource(r),slotLabel(r),label(r.hysteresis()?"band":"simple"),on,off,label("edit")),x,y);
     }
     private final class Choice<T> {
         private static final int ROW=16;

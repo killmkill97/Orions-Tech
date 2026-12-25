@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:palladium_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    },
+    {
+      "tag": "c:ingots/palladium"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

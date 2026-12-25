@@ -1,6 +1,7 @@
 package dev.oriontech.neoforge.multiblock;
 
 import dev.kmutliblock.block.*;
+import dev.kmutliblock.registry.ApiContent;
 import dev.kmutliblock.multiblock.PartRole;
 import dev.kmutliblock.multiblock.StructureDefinition;
 import dev.kmutliblock.multiblock.VoltageTierRange;
@@ -37,6 +38,9 @@ final class StructureChoices {
                 parts.add(new Part(b,b.role(),b.tier(),b.capacityMb()!=FluidHatchBlock.capacityMb(b.tier())));
             else if (block instanceof EnergyInputHatchBlock b) parts.add(new Part(b,PartRole.ENERGY_INPUT,b.tier(),false));
             else if (block instanceof EnergyOutputHatchBlock b) parts.add(new Part(b,PartRole.ENERGY_OUTPUT,b.tier(),false));
+            else if (block instanceof dev.oriontech.neoforge.heat.HeatHatch) parts.add(new Part(block,PartRole.HEAT,NFVoltageTier.EV,false));
+            else if (block instanceof dev.oriontech.neoforge.databank.DataAccessHatch hatch) parts.add(new Part(block,hatch.role(),NFVoltageTier.EV,false));
+            else if (block instanceof dev.oriontech.neoforge.pressure.PressureHatch b) parts.add(new Part(b,b.role,b.tier,false));
             else if (block instanceof ParallelHatchBlock b) parts.add(new Part(b,PartRole.PARALLEL_HATCH,b.tier(),false));
             else if (block instanceof dev.oriontech.neoforge.drone.ConfigurationHatch) parts.add(new Part(block,PartRole.CONFIGURATION,NFVoltageTier.EV,false));
         }
@@ -86,6 +90,8 @@ final class StructureChoices {
                           VoltageTierRange range, boolean station) {
         if (roles.isEmpty()) return;
         boolean standardOnly = ModS7Entities.ID.equals(machine);
+        boolean turbine = dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(machine)
+                || dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID.equals(machine);
         boolean drone = dev.oriontech.neoforge.registry.ModDronePort.ID.equals(machine);
         var grouped = new LinkedHashMap<Group,List<Block>>();
         for (var part : parts) {
@@ -93,6 +99,7 @@ final class StructureChoices {
             if (!roles.contains(part.role) || range!=null && !range.contains(part.tier)) continue;
             if (standardOnly && part.bulk) continue;
             if (drone && part.role == PartRole.ENERGY_INPUT && part.tier.ordinal() < NFVoltageTier.EV.ordinal()) continue;
+            if ((drone || turbine) && part.role == PartRole.ENERGY_OUTPUT && block instanceof LaserPorts.Optical) continue;
             if (station && block instanceof LaserPorts.Optical) continue;
             if (BronzeHatchRules.isBronze(block) && !BronzeHatchRules.allowed(machine)) continue;
             grouped.computeIfAbsent(new Group(block.getClass(),part.role,part.bulk),k->new ArrayList<>()).add(block);
@@ -100,14 +107,14 @@ final class StructureChoices {
         result.addAll(grouped.values());
         if (!standardOnly && !drone) for (var entry : MeHatches.ENTRIES) {
             if (entry.kind()==MeHatches.Kind.PATTERN) {
-                if (machine.getPath().contains("assembly_line")) continue;
+                if (turbine || machine.getPath().contains("assembly_line")) continue;
                 boolean item = roles.contains(PartRole.ITEM_INPUT) && !TowerRuntime.ID.equals(machine);
                 boolean fluid = roles.contains(PartRole.FLUID_INPUT) && !SteamFurnaceRuntime.MACHINE_ID.equals(machine);
                 if (!item && !fluid) continue;
             } else if (!roles.contains(entry.kind().role)) continue;
             result.add(List.of(entry.block().get()));
         }
-        if (!controls.isEmpty()) result.add(controls);
+        if (!controls.isEmpty() && !(turbine && roles.contains(PartRole.ENERGY_OUTPUT))) result.add(controls);
     }
 
     List<Choices> station(int size) {
@@ -135,12 +142,21 @@ final class StructureChoices {
         var result = new HashMap<Character,Choices>();
         for (var key : shape.replaceableKeys()) {
             var groups = new ArrayList<List<Block>>();
-            groups.add(List.of(NFContent.OBSERVATION_CASING.get()));
+            groups.add(List.of(NFContent.ASTRONOMICAL_CASING.get()));
             var allowed = shape.keyAllowedParts().getOrDefault(key,shape.allowedParts());
+            if (allowed.contains(dev.spacedcore.multiblock.PartRole.ENERGY_INPUT)) {
+                groups.add(ApiContent.ALL_ENERGY_INPUT_HATCHES.stream().map(b -> (Block) b.get()).toList());
+                groups.add(List.of(NFContent.ENERGY_INPUT_HATCH.get()));
+            }
             if (allowed.contains(dev.spacedcore.multiblock.PartRole.DATA_INPUT))
-                groups.add(List.of(NFContent.DATA_HATCH.get(),NFContent.CELESTIAL_DATA_HATCH.get()));
-            if (allowed.contains(dev.spacedcore.multiblock.PartRole.ITEM_INPUT))
-                groups.add(List.of(NFContent.ITEM_BUS.get(),NFContent.BRIDGE_ITEM_BUS.get()));
+                groups.add(List.of(NFContent.DATA_HATCH.get()));
+            if (allowed.contains(dev.spacedcore.multiblock.PartRole.SNET))
+                groups.add(List.of(NFContent.SNET_HATCH.get()));
+            if (allowed.contains(dev.spacedcore.multiblock.PartRole.ITEM_INPUT)) {
+                groups.add(ApiContent.ITEM_INPUT_BUSES.values().stream().map(b -> (Block) b.get()).toList());
+                groups.add(ApiContent.SUPER_ITEM_BUSES.stream().map(b -> b.get())
+                        .filter(bus -> bus.role() == PartRole.ITEM_INPUT).map(bus -> (Block) bus).toList());
+            }
             result.put(key,new Choices(0,groups));
         }
         return result;

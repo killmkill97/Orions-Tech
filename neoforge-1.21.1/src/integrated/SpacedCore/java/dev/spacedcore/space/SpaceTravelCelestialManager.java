@@ -28,7 +28,8 @@ public final class SpaceTravelCelestialManager {
     private static final double BODY_REHYDRATION_DISTANCE_BLOCKS = 4_096.0D;
     /** Minecraft's section-coordinate range is finite; keep entities inside it. */
     private static final double MAX_WORLD_RADIUS_BLOCKS = 29_000_000.0D;
-    /** Keep the staging point at (0,480,0) outside the Sun's physical volume. */
+    private static final String SOLAR_STAR_ID = "sol/star";
+    /** Orbital reference only. The travel sky already draws the Sun. */
     private static final Vec3 SOLAR_ORIGIN = new Vec3(0.5D, TRAVEL_PLANE_Y, 128.5D);
 
     private SpaceTravelCelestialManager() {
@@ -40,23 +41,18 @@ public final class SpaceTravelCelestialManager {
             return;
         }
 
+        if (level.players().isEmpty()) return;
         SpaceSavedData savedData = SpaceSavedData.get(level);
         List<BodySpec> bodies = catalogBodies(savedData);
-
-        // There is no reason to keep the entire astronomical catalog loaded
-        // while the travel dimension is empty.  More importantly, doing so
-        // would make every distant catalog object request a new chunk on a
-        // dedicated server that has no traveller yet.
-        if (level.players().isEmpty()) {
-            return;
-        }
 
         Map<String, Vec3> positions = new HashMap<>();
         Map<String, Boolean> activeBodies = new HashMap<>();
         for (BodySpec spec : bodies) {
             Vec3 position = safeWorldPosition(positionOf(spec, positions, level.getGameTime() / 20.0D));
             positions.put(spec.id(), position);
-            boolean active = isSolarBody(spec) || isNearTraveller(level, position);
+            // Travel sky positions are observer-relative. Physical map entities would duplicate them.
+            if (renderedInSky(spec.id())) continue;
+            boolean active = isNearTraveller(level, position);
             activeBodies.put(spec.id(), active);
             if (active) {
                 // Keep the entity section alive while a player is using the
@@ -70,6 +66,10 @@ public final class SpaceTravelCelestialManager {
         Map<String, CelestialBodyEntity> loaded = new LinkedHashMap<>();
         for (Entity entity : level.getAllEntities()) {
             if (entity instanceof CelestialBodyEntity body && !body.bodyId().isBlank()) {
+                if (renderedInSky(body.bodyId())) {
+                    body.discard();
+                    continue;
+                }
                 CelestialBodyEntity previous = loaded.putIfAbsent(body.bodyId(), body);
                 // A one-time recovery can overlap an entity that was still in
                 // the process of loading from an old, unforced chunk. Keep a
@@ -123,8 +123,9 @@ public final class SpaceTravelCelestialManager {
         return spec.star() || position.distanceToSqr(SOLAR_ORIGIN) <= ORBIT_UPDATE_DISTANCE_BLOCKS * ORBIT_UPDATE_DISTANCE_BLOCKS;
     }
 
-    private static boolean isSolarBody(BodySpec spec) {
-        return spec.id().startsWith("sol/");
+    static boolean renderedInSky(String id) {
+        return SOLAR_STAR_ID.equals(id) || id.startsWith("sol/moon/")
+                || id.startsWith("sol/planet/") && PlanetModel.named(id.substring("sol/planet/".length())) != PlanetModel.OTHER;
     }
 
     private static boolean isNearTraveller(ServerLevel level, Vec3 position) {

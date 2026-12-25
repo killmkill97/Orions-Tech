@@ -1,0 +1,26 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:ethylene",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:distilled_water",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:industrial_ethanol",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 320
+}

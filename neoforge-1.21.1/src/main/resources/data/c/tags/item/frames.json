@@ -3,9 +3,19 @@
   "values": [
     "#c:frames/steel",
     "#c:frames/titanium",
+    "#c:frames/stainless_steel",
+    "#c:frames/duralumin",
+    "#c:frames/titanium_palladium",
+    "#c:frames/aluminum_bronze",
+    "#c:frames/silumin",
+    "#c:frames/naval_brass",
+    "#c:frames/manganese_steel",
+    "#c:frames/chromoly_steel",
+    "#c:frames/inconel_718",
     "#c:frames/invar",
     "#c:frames/aluminum",
     "#c:frames/polypropylene",
-    "#c:frames/magmatter"
+    "#c:frames/magmatter",
+    "#c:frames/magnalium"
   ]
 }

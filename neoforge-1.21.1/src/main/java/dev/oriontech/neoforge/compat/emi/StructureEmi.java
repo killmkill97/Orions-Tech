@@ -68,6 +68,8 @@ final class StructureEmi implements EmiRecipe {
             List<Block> tiers=List.of();
             if(palette.contains(Substation.lvBattery()))
                 tiers=Arrays.stream(PowerTier.values()).map(Substation::battery).toList();
+            else if (dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(plans.getFirst().id()))
+                tiers = dev.oriontech.neoforge.registry.ModRotors.HOLDERS.values().stream().map(h -> (Block)h.get()).toList();
             else if(!data.coils().isEmpty() && palette.contains(data.coils().getFirst()))
                 tiers=data.coils();
             registry.addRecipe(new StructureEmi(category,List.copyOf(plans),tiers));

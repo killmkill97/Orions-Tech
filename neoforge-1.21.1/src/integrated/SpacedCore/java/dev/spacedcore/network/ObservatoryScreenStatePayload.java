@@ -1,6 +1,9 @@
 package dev.spacedcore.network;
 
 import dev.spacedcore.SpacedCore;
+import dev.spacedcore.space.CelestialMass;
+import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,6 +23,8 @@ public record ObservatoryScreenStatePayload(
         double localCenterYAu,
         int lockedPlanetSystem,
         int lockedPlanetIndex,
+        int trackingOffsetX,
+        int trackingOffsetY,
         int locallySelectedSystem,
         int locallySelectedPlanet,
         int selectedBody,
@@ -27,7 +32,13 @@ public record ObservatoryScreenStatePayload(
         String selectedSatelliteUuid,
         int overviewReturnSystem,
         int catalogScroll,
-        boolean catalogCollapsed
+        boolean catalogCollapsed,
+        boolean asteroidMode,
+        @Nullable UUID selectedAsteroid,
+        @Nullable UUID selectedFlight,
+        CelestialMass.Unit massUnit,
+        int constructionAction,
+        int deliveryAction
 ) implements CustomPacketPayload {
     public static final Type<ObservatoryScreenStatePayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(SpacedCore.MOD_ID, "observatory_screen_state")
@@ -53,6 +64,8 @@ public record ObservatoryScreenStatePayload(
         buffer.writeDouble(payload.localCenterYAu);
         buffer.writeVarInt(payload.lockedPlanetSystem);
         buffer.writeVarInt(payload.lockedPlanetIndex);
+        buffer.writeInt(payload.trackingOffsetX);
+        buffer.writeInt(payload.trackingOffsetY);
         buffer.writeVarInt(payload.locallySelectedSystem);
         buffer.writeVarInt(payload.locallySelectedPlanet);
         buffer.writeVarInt(payload.selectedBody);
@@ -61,6 +74,12 @@ public record ObservatoryScreenStatePayload(
         buffer.writeVarInt(payload.overviewReturnSystem);
         buffer.writeVarInt(payload.catalogScroll);
         buffer.writeBoolean(payload.catalogCollapsed);
+        buffer.writeBoolean(payload.asteroidMode);
+        buffer.writeNullable(payload.selectedAsteroid, (buf, id) -> buf.writeUUID(id));
+        buffer.writeNullable(payload.selectedFlight, (buf, id) -> buf.writeUUID(id));
+        buffer.writeEnum(payload.massUnit);
+        buffer.writeVarInt(payload.constructionAction);
+        buffer.writeVarInt(payload.deliveryAction);
     }
 
     private static ObservatoryScreenStatePayload read(RegistryFriendlyByteBuf buffer) {
@@ -77,6 +96,8 @@ public record ObservatoryScreenStatePayload(
                 buffer.readDouble(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
+                buffer.readInt(),
+                buffer.readInt(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
@@ -84,7 +105,13 @@ public record ObservatoryScreenStatePayload(
                 buffer.readUtf(36),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
-                buffer.readBoolean()
+                buffer.readBoolean(),
+                buffer.readBoolean(),
+                buffer.readNullable(buf -> buf.readUUID()),
+                buffer.readNullable(buf -> buf.readUUID()),
+                buffer.readEnum(CelestialMass.Unit.class),
+                buffer.readVarInt(),
+                buffer.readVarInt()
         );
     }
 }

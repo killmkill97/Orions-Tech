@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    },
+    {
+      "item": "orionstech:aluminum_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:aluminum_wire_8mm",
+    "count": 1
+  }
+}

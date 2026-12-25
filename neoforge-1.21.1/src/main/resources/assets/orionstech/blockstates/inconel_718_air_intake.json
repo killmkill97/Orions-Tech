@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "orionstech:block/inconel_718_air_intake"
+    },
+    "lit=true": {
+      "model": "orionstech:block/inconel_718_air_intake_active"
+    }
+  }
+}

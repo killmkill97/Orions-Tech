@@ -8,18 +8,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
-import dev.spacedcore.SpacedCore;
+import dev.spacedcore.space.PlanetModel;
 import dev.spacedcore.space.LunarAstronomy;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+
 import org.joml.Matrix4f;
 
 /** Renders the Moon's black sky from the shared lunar ephemeris. */
 public final class MoonSkyRenderer {
-    private static final ResourceLocation EARTH_TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            "spaced_core", "textures/environment/space_earth.png"
-    );
+
     private static final float CELESTIAL_DISTANCE = 100.0F;
     private static final float SKYBOX_DISTANCE = 120.0F;
 
@@ -38,12 +36,12 @@ public final class MoonSkyRenderer {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
-        LunarAstronomy.SkyState sky = LunarAstronomy.skyAt(level.getGameTime() + partialTick);
+        LunarAstronomy.SkyState sky = LunarAstronomy.skyAt((double)level.getGameTime() + partialTick);
         // Fixed catalog bodies are only drawn on the lunar night side. Their
         // positions come from catalog coordinates and the shared lunar clock,
         // not from camera- or X/Z-dependent hard-coded points.
         if (!sky.isSunVisible()) {
-            FixedCelestialSkyRenderer.renderNightSky(poseStack, level.getGameTime() + partialTick);
+            FixedCelestialSkyRenderer.renderNightSky(poseStack, (double)level.getGameTime() + partialTick);
         }
         if (sky.isSunVisible()) {
             renderSun(
@@ -54,17 +52,12 @@ public final class MoonSkyRenderer {
             );
         }
         if (sky.isEarthVisible()) {
-            renderBody(
-                    poseStack,
-                    projectionMatrix,
-                    EARTH_TEXTURE,
-                    (float) sky.earthAzimuthDegrees(),
-                    polarAngle(sky.earthAltitudeDegrees()),
-                    radiusForAngularRadius(sky.earthAngularRadiusDegrees()),
-                    (float) sky.earthRotationDegrees(),
-                    (float) sky.earthIllumination(),
-                    (float) sky.earthSunPositionAngleDegrees()
-            );
+            try (var renderer = new PlanetRenderer(modelViewMatrix, projectionMatrix,
+                    ((double)level.getGameTime() + partialTick) / 20.0)) {
+                renderer.fromSurface(PlanetModel.EARTH, sky.earthAzimuthDegrees(), sky.earthAltitudeDegrees(),
+                        sky.earthAngularRadiusDegrees(), sky.earthIllumination(), sky.earthSunPositionAngleDegrees(),
+                        0x6095DC, 1);
+            }
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -115,80 +108,6 @@ public final class MoonSkyRenderer {
 
     private static float radiusForAngularRadius(double angularRadiusDegrees) {
         return (float) (CELESTIAL_DISTANCE * Math.tan(Math.toRadians(angularRadiusDegrees)));
-    }
-
-    private static void renderBody(
-            PoseStack poseStack,
-            Matrix4f projectionMatrix,
-            ResourceLocation texture,
-            float yaw,
-            float pitch,
-            float radius,
-            float rotation,
-            float illumination,
-            float sunPositionAngle
-    ) {
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
-        Matrix4f celestialMatrix = new Matrix4f(poseStack.last().pose());
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
-        Matrix4f matrix = poseStack.last().pose();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(matrix, -radius, CELESTIAL_DISTANCE, -radius).setUv(0.0F, 0.0F);
-        buffer.addVertex(matrix, radius, CELESTIAL_DISTANCE, -radius).setUv(1.0F, 0.0F);
-        buffer.addVertex(matrix, radius, CELESTIAL_DISTANCE, radius).setUv(1.0F, 1.0F);
-        buffer.addVertex(matrix, -radius, CELESTIAL_DISTANCE, radius).setUv(0.0F, 1.0F);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        renderEarthNightSide(celestialMatrix, radius, illumination, sunPositionAngle);
-        poseStack.popPose();
-    }
-
-    /** Draws the dark half of the Earth as the ellipse required by a lit sphere, not a brightness fade. */
-    private static void renderEarthNightSide(Matrix4f matrix, float radius, float illumination, float sunPositionAngle) {
-        if (illumination >= 0.9999F) {
-            return;
-        }
-        float terminator = Math.clamp(illumination * 2.0F - 1.0F, -1.0F, 1.0F);
-        double angle = Math.toRadians(sunPositionAngle);
-        float lightX = (float) Math.cos(angle);
-        float lightZ = (float) Math.sin(angle);
-        float perpendicularX = -lightZ;
-        float perpendicularZ = lightX;
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (int segment = 0; segment < 48; segment++) {
-            double firstAngle = -Math.PI * 0.5D + Math.PI * segment / 48.0D;
-            double secondAngle = -Math.PI * 0.5D + Math.PI * (segment + 1) / 48.0D;
-            addNightSideVertex(buffer, matrix, radius, -Math.cos(firstAngle), Math.sin(firstAngle),
-                    lightX, lightZ, perpendicularX, perpendicularZ);
-            addNightSideVertex(buffer, matrix, radius, -terminator * Math.cos(firstAngle), Math.sin(firstAngle),
-                    lightX, lightZ, perpendicularX, perpendicularZ);
-            addNightSideVertex(buffer, matrix, radius, -terminator * Math.cos(secondAngle), Math.sin(secondAngle),
-                    lightX, lightZ, perpendicularX, perpendicularZ);
-            addNightSideVertex(buffer, matrix, radius, -Math.cos(secondAngle), Math.sin(secondAngle),
-                    lightX, lightZ, perpendicularX, perpendicularZ);
-        }
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    private static void addNightSideVertex(
-            BufferBuilder buffer,
-            Matrix4f matrix,
-            float radius,
-            double alongLight,
-            double perpendicular,
-            float lightX,
-            float lightZ,
-            float perpendicularX,
-            float perpendicularZ
-    ) {
-        float x = (float) ((alongLight * lightX + perpendicular * perpendicularX) * radius);
-        float z = (float) ((alongLight * lightZ + perpendicular * perpendicularZ) * radius);
-        buffer.addVertex(matrix, x, CELESTIAL_DISTANCE, z).setColor(0, 0, 0, 255);
     }
 
     /** Vanilla's sun texture has an opaque black background, so draw a clean disc directly. */

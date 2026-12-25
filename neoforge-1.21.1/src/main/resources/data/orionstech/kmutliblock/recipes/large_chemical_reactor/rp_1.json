@@ -1,0 +1,32 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:activated_alumina_dust",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:low_sulfur_refined_kerosene",
+      "amount": 2000
+    },
+    {
+      "fluid": "orionstech:nitrogen",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:rp_1",
+      "amount": 2000
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 300
+}

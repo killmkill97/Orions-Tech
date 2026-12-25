@@ -25,6 +25,19 @@ public final class ControlFaces {
     }
     public Control get(Direction side){return ports[local(side)];}
     public void set(Direction side,Control control){ports[local(side)]=control;}
+    public void restoreMixerLayout() {
+        for (var port : ports) {
+            if (port == null) continue;
+            var stock = port.stock();
+            for (int i = 0; i < StockRules.SIZE; i++) {
+                var rule = stock.get(i);
+                if (rule == null || !rule.fluid() || rule.slot() < 2) continue;
+                // Only the former output has a counterpart in the two-input layout.
+                stock.set(i, rule.slot() == 4
+                        ? new StockRules.Rule(true, rule.id(), 2, rule.reverse(), rule.start(), rule.stop()) : null);
+            }
+        }
+    }
     public int mask(){
         int mask=0;
         for(var side:SIDES)if(ports[side.ordinal()]!=null)mask|=1<<side.ordinal();
@@ -58,14 +71,18 @@ public final class ControlFaces {
         int percent=active && machine.effectiveDuration()==0 ? 100 : Control.Sample.percent(machine.progress(),machine.effectiveDuration());
         var level=machine.getLevel();
         var sample=new Control.Sample(active,reason,percent,consumed,input.previous(level.getGameTime()),0,machine.energy());
+        publish(sample);
+    }
+    public void publish(Control.Sample sample){
+        var sensors=ControlSensors.of(host);
         boolean changed=false;
         for(var port:ports)if(port!=null){
-            changed|=port.update(sample);
+            changed|=port.update(sample,sensors);
             changed|=port.updateStock(host);
         }
         if(changed){
-            machine.setChanged();
-            level.updateNeighborsAt(machine.getBlockPos(),machine.getBlockState().getBlock());
+            host.setChanged();
+            host.getLevel().updateNeighborsAt(host.getBlockPos(),host.getBlockState().getBlock());
         }
     }
     public void storageChanged(){

@@ -20,7 +20,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /** Controller block shared by clean rooms and future environmental room types. */
-public final class RoomControllerBlock extends BaseEntityBlock {
+public final class RoomControllerBlock extends BaseEntityBlock implements dev.kmutliblock.block.MultiblockController {
+    @Override
+    public ResourceLocation machineId() {
+        return this.roomTypeId;
+    }
+
     private final ResourceLocation roomTypeId;
     private final MapCodec<RoomControllerBlock> codec;
 

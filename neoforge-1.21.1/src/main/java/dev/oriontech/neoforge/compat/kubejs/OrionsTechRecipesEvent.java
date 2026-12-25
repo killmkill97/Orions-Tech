@@ -53,7 +53,7 @@ public final class OrionsTechRecipesEvent implements KubeEvent {
             var json = data.deepCopy();
             String directory = "recipe/";
             switch (kind) {
-                case "electric_blast_furnace", "distillation_tower", "large_chemical_reactor",
+                case "thermobaric_metallurgical_complex", "electric_blast_furnace", "distillation_tower", "large_chemical_reactor",
                      "precision_laser_engraver", "vacuum_cooler" -> {
                     multiblock(key, kind, json);
                     directory = "kmutliblock/recipes/";
@@ -106,7 +106,7 @@ public final class OrionsTechRecipesEvent implements KubeEvent {
     }
 
     private static void multiblock(ResourceLocation key, String name, JsonObject json) {
-        boolean ebf = name.equals("electric_blast_furnace");
+        boolean ebf = name.equals("electric_blast_furnace") || name.equals("thermobaric_metallurgical_complex");
         boolean tower = name.equals("distillation_tower");
         json.addProperty("multiblock", "orionstech:" + name);
         if (!json.has("category")) json.addProperty("category", ebf ? "blast_furnace" : tower ? "distillation" : name);

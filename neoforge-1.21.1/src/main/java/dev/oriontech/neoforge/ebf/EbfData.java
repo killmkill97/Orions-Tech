@@ -34,6 +34,15 @@ public final class EbfData {
         return java.util.stream.Stream.concat(wireRecipes.stream(), EbfGasRecipes.displayData().stream()).map(text -> {
             var json = JsonParser.parseString(text).getAsJsonObject();
             minimumCoil(json.get("required_coil_grade").getAsInt()).ifPresent(id -> json.addProperty("_coil_block", id.toString()));
+            if (!json.has("pressure")) {
+                var machine = ResourceLocation.parse(json.get("multiblock").getAsString());
+                dev.kmutliblock.multiblock.MultiblockDefinitions.get(machine)
+                        .map(dev.kmutliblock.multiblock.MachineDefinition::pressure).ifPresent(rule -> rule.write(json));
+            }
+            if (!json.has("heat_per_fe") && !json.has("heat_per_tick") && EbfRuntime.TMC.toString().equals(json.get("multiblock").getAsString())) {
+                dev.kmutliblock.multiblock.MultiblockDefinitions.get(EbfRuntime.TMC).ifPresent(def ->
+                        json.addProperty("heat_per_fe",java.math.BigDecimal.valueOf(def.microHuPerFe(),6)));
+            }
             json.add("_coil_grades", profiles);
             return json.toString();
         }).toList();
@@ -58,7 +67,8 @@ public final class EbfData {
         if(clientRecipes!=null)return clientRecipes;
         try{
             var bundled=new ArrayList<Display>();
-            for(String name:List.of("aluminum","silicon","silicon_boule","solder_alloy","stainless_steel","kanthal","nichrome","hot_titanium","tungsten")){
+            for(String name:List.of("aluminum","silicon","silicon_boule","solder_alloy","stainless_steel","kanthal","nichrome","hot_titanium","tungsten","inconel_718","chromoly_steel","magnalium","nickel_aluminide",
+                    "duralumin","titanium_palladium","aluminum_bronze","silumin","naval_brass","manganese_steel")){
                 var recipe=bundledRecipe(name);if(recipe!=null)bundled.add(recipe);
             }
             return List.copyOf(bundled);
@@ -92,7 +102,7 @@ public final class EbfData {
     }
     public static Map<ResourceLocation,Integer> parseRequirements(Map<ResourceLocation,JsonElement> json){
         var result=new HashMap<ResourceLocation,Integer>();for(var entry:json.entrySet()){
-            var o=entry.getValue().getAsJsonObject();if(!o.has("multiblock")||!o.get("multiblock").getAsString().equals(EbfRuntime.ID.toString()))continue;
+            var o=entry.getValue().getAsJsonObject();if(!o.has("multiblock")||!EbfRuntime.isFurnace(ResourceLocation.tryParse(o.get("multiblock").getAsString())))continue;
             if(!o.has("hooks")||!o.getAsJsonObject("hooks").has("on_start")||!o.getAsJsonObject("hooks").has("on_processing_tick")
                     ||!o.getAsJsonObject("hooks").get("on_start").getAsString().equals("orionstech:ebf/start")
                     ||!o.getAsJsonObject("hooks").get("on_processing_tick").getAsString().equals("orionstech:ebf/tick"))throw new IllegalArgumentException("EBF power/pause hooks are required: "+entry.getKey());

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "orionstech:redstone_cable" },
+    { "item": "minecraft:repeater" }
+  ],
+  "result": {
+    "id": "orionstech:repeater_redstone_cable",
+    "count": 1
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:aluminum_bronze_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    },
+    {
+      "tag": "c:ingots/aluminum_bronze"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

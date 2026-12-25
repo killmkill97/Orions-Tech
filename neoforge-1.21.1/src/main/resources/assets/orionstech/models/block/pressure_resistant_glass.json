@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "render_type": "minecraft:translucent",
+  "connections": {
+    "type": "fusion:is_same_block"
+  },
+  "textures": {
+    "all": "orionstech:block/glass",
+    "particle": "orionstech:block/glass"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"texture": "#all", "tintindex": 0, "cullface": "down"},
+        "up": {"texture": "#all", "tintindex": 0, "cullface": "up"},
+        "north": {"texture": "#all", "tintindex": 0, "cullface": "north"},
+        "south": {"texture": "#all", "tintindex": 0, "cullface": "south"},
+        "west": {"texture": "#all", "tintindex": 0, "cullface": "west"},
+        "east": {"texture": "#all", "tintindex": 0, "cullface": "east"}
+      }
+    }
+  ]
+}

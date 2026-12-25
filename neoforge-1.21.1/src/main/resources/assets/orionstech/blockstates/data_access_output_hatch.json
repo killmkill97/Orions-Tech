@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/data_access_output_hatch"
+    },
+    "facing=east": {
+      "model": "orionstech:block/data_access_output_hatch",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/data_access_output_hatch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/data_access_output_hatch",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "orionstech:block/data_access_output_hatch",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "orionstech:block/data_access_output_hatch",
+      "x": 90
+    }
+  }
+}

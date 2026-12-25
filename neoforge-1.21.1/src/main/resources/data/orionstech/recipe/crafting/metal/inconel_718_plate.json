@@ -1,0 +1,24 @@
+{
+  "key": {
+    "H": {
+      "item": "orionstech:inconel_718_ingot"
+    },
+    "E": {
+      "item": "orionstech:inconel_718_ingot"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:inconel_718_plate"
+  }
+}

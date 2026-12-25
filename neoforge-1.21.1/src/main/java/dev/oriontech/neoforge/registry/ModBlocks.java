@@ -33,7 +33,13 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ControlHatch.Entity>> REDSTONE_ENTITY =
             BLOCK_ENTITIES.register("redstone_control_hatch", () -> BlockEntityType.Builder.of(ControlHatch.Entity::new,REDSTONE_CONTROL_HATCH.get()).build(null));
     public static final DeferredBlock<SignalCable> REDSTONE_CABLE = BLOCKS.register("redstone_cable", () -> new SignalCable());
-    public static final DeferredBlock<SignalCable> FIXED_REDSTONE_CABLE = BLOCKS.register("fixed_redstone_cable", () -> new SignalCable(true));
+    public static final DeferredBlock<SignalCable> FIXED_REDSTONE_CABLE = BLOCKS.register("constant_redstone_cable", () -> new SignalCable(SignalCable.Mode.FIXED));
+    public static final DeferredBlock<SignalCable> REPEATER_REDSTONE_CABLE = BLOCKS.register("repeater_redstone_cable", () -> new SignalCable(SignalCable.Mode.REPEATER));
+    static {
+        // Old chunk palettes describe boosting lines. Preserve every face and the saved power.
+        BLOCKS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(OrionTech.MOD_ID,"fixed_redstone_cable"),
+                REPEATER_REDSTONE_CABLE.getId());
+    }
     public static final DeferredBlock<LogicGate> NOT_GATE = BLOCKS.register("not_gate", () -> new LogicGate(LogicGate.Op.NOT));
     public static final DeferredBlock<LogicGate> AND_GATE = BLOCKS.register("and_gate", () -> new LogicGate(LogicGate.Op.AND));
     public static final DeferredBlock<LogicGate> OR_GATE = BLOCKS.register("or_gate", () -> new LogicGate(LogicGate.Op.OR));
@@ -135,6 +141,9 @@ public final class ModBlocks {
     public static final net.minecraft.resources.ResourceLocation EBF_ID=net.minecraft.resources.ResourceLocation.parse("orionstech:electric_blast_furnace");
     public static final DeferredBlock<MachineControllerBlock> ELECTRIC_BLAST_FURNACE_CONTROLLER=BLOCKS.register("electric_blast_furnace_controller",()->new MachineControllerBlock(BlockBehaviour.Properties.of().strength(3.5F,6F).sound(SoundType.METAL),EBF_ID,()->ModBlocks.EBF_ENTITY.get()));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ApiMachineControllerBlockEntity>> EBF_ENTITY=BLOCK_ENTITIES.register("electric_blast_furnace_controller",()->BlockEntityType.Builder.of((pos,state)->new ApiMachineControllerBlockEntity(ModBlocks.EBF_ENTITY.get(),pos,state),ELECTRIC_BLAST_FURNACE_CONTROLLER.get()).build(null));
+    public static final net.minecraft.resources.ResourceLocation TMC_ID=net.minecraft.resources.ResourceLocation.parse("orionstech:thermobaric_metallurgical_complex");
+    public static final DeferredBlock<MachineControllerBlock> TMC_CONTROLLER=BLOCKS.register("thermobaric_metallurgical_complex_controller",()->new MachineControllerBlock(BlockBehaviour.Properties.of().strength(3.5F,6F).sound(SoundType.METAL),TMC_ID,()->ModBlocks.TMC_ENTITY.get()));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ApiMachineControllerBlockEntity>> TMC_ENTITY=BLOCK_ENTITIES.register("thermobaric_metallurgical_complex_controller",()->BlockEntityType.Builder.of((pos,state)->new ApiMachineControllerBlockEntity(ModBlocks.TMC_ENTITY.get(),pos,state),TMC_CONTROLLER.get()).build(null));
     public static final DeferredBlock<MachineControllerBlock> LARGE_FURNACE_CONTROLLER=BLOCKS.register("large_furnace_controller",()->new MachineControllerBlock(BlockBehaviour.Properties.of().strength(3.5F,6F).sound(SoundType.METAL),dev.oriontech.neoforge.largefurnace.LargeFurnaceRuntime.ID,()->ModBlocks.LARGE_FURNACE_ENTITY.get()));
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ApiMachineControllerBlockEntity>> LARGE_FURNACE_ENTITY=BLOCK_ENTITIES.register("large_furnace_controller",()->BlockEntityType.Builder.of((pos,state)->new ApiMachineControllerBlockEntity(ModBlocks.LARGE_FURNACE_ENTITY.get(),pos,state),LARGE_FURNACE_CONTROLLER.get()).build(null));
     private ModBlocks() {

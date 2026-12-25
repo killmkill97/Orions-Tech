@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:naphtha",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:toluene",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:gasoline",
+      "amount": 1500
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 160
+}

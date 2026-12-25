@@ -1,6 +1,12 @@
 {
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": ["orionstech:astronomical_casing", "orionstech:optical_sensor", "orionstech:observatory", "orionstech:celestial_control_tower"]
+  },
     "parent": "minecraft:block/cube_all",
     "textures": {
-        "all": "spaced_core:block/casing/observation_casing"
+        "all": "orionstech:block/astronomical_casing"
     }
 }

@@ -1,0 +1,83 @@
+{
+  "display_name": "Large Gas Turbine",
+  "machine_nbt": "orionstech:large_gas_turbine",
+  "casing": "orionstech:turbine_casing",
+  "controller_offset": [
+    2,
+    1,
+    0
+  ],
+  "layers": [
+    [
+      "AAAA",
+      "AAAA",
+      "AAAA"
+    ],
+    [
+      "AA#A",
+      "DCCB",
+      "AAAA"
+    ],
+    [
+      "AAAA",
+      "AAAA",
+      "AAAA"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:turbine_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:ev_rotor_holder",
+        "orionstech:iv_rotor_holder",
+        "orionstech:luv_rotor_holder"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:turbine_gearbox_casing"
+      ]
+    },
+    "D": {
+      "blocks": []
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "A",
+      "D"
+    ],
+    "allowed": [
+      "energy_output",
+      "fluid_input"
+    ],
+    "key_allowed": {
+      "A": [
+        "fluid_input"
+      ],
+      "D": [
+        "energy_output"
+      ]
+    },
+    "key_voltage_ranges": {
+      "D": {
+        "min": "ev",
+        "max": "luv"
+      }
+    },
+    "minimum": {
+      "energy_output": 1
+    },
+    "maximum": {
+      "energy_output": 1,
+      "fluid_input": 1
+    }
+  }
+}

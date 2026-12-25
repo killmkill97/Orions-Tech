@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:naval_brass_plate"
+    },
+    "C": {
+      "item": "orionstech:naval_brass_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:naval_brass_plate"
+    },
+    "G": {
+      "item": "orionstech:naval_brass_plate"
+    },
+    "E": {
+      "item": "orionstech:naval_brass_ring"
+    },
+    "D": {
+      "item": "orionstech:naval_brass_rod"
+    },
+    "F": {
+      "item": "orionstech:naval_brass_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:naval_brass_rotor"
+  }
+}

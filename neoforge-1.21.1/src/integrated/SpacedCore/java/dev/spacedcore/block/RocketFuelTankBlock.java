@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -128,14 +130,14 @@ public final class RocketFuelTankBlock extends BaseEntityBlock {
      */
     public static void handleRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
-        if (!player.isShiftKeyDown()
+        if (player.isSpectator() || !player.isShiftKeyDown()
                 || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof RocketFuelTankBlock)) {
             return;
         }
 
         ItemStack stack = player.getItemInHand(event.getHand());
         if (!(stack.getItem() instanceof BlockItem blockItem)
-                || blockItem.getBlock() == NFContent.ROCKET_FUEL_TANK.get()
+                || blockItem.getBlock() instanceof RocketFuelTankBlock
                 || stack.is(WRENCHES)) {
             return;
         }
@@ -186,7 +188,7 @@ public final class RocketFuelTankBlock extends BaseEntityBlock {
 
     private static void updateSegment(LevelAccessor level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!state.is(NFContent.ROCKET_FUEL_TANK.get())) {
+        if (!NFContent.isRocketTank(state)) {
             return;
         }
         BlockState updated = stateFor(state, level, pos);
@@ -196,13 +198,13 @@ public final class RocketFuelTankBlock extends BaseEntityBlock {
     }
 
     private static BlockState stateFor(BlockState state, LevelReader level, BlockPos pos) {
-        if (!(state.getBlock() instanceof RocketFuelTankBlock tank)) {
+        if (!NFContent.isRocketTank(state)) {
             return state;
         }
 
-        boolean tankAbove = level.getBlockState(pos.above()).is(tank);
-        boolean tankBelow = level.getBlockState(pos.below()).is(tank);
-        boolean engineBelow = level.getBlockState(pos.below()).is(NFContent.ROCKET_ENGINE.get());
+        boolean tankAbove = NFContent.isRocketTank(level.getBlockState(pos.above()));
+        boolean tankBelow = NFContent.isRocketTank(level.getBlockState(pos.below()));
+        boolean engineBelow = NFContent.isRocketEngine(level.getBlockState(pos.below()));
         Segment segment;
         if (tankAbove && (tankBelow || engineBelow)) {
             segment = Segment.ALL;
@@ -226,7 +228,26 @@ public final class RocketFuelTankBlock extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return state.getValue(CAMO) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+        return RenderShape.MODEL;
+    }
+
+    public static BlockState appearance(BlockGetter level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof RocketFuelTankBlock && state.getValue(CAMO)
+                && level.getBlockEntity(pos) instanceof RocketFuelTankBlockEntity tank) {
+            return tank.displayedState();
+        }
+        return state;
+    }
+
+    @Override
+    public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+            BlockState queryState, BlockPos queryPos) {
+        return appearance(level, pos, state);
+    }
+
+    @Override
+    public boolean hidesNeighborFace(BlockGetter level, BlockPos pos, BlockState state, BlockState neighbor, Direction side) {
+        return state.getValue(CAMO) && neighbor.skipRendering(appearance(level, pos, state), side.getOpposite());
     }
 
     public enum Segment implements StringRepresentable {

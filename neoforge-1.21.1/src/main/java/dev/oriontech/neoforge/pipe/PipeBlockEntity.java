@@ -16,6 +16,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public final class PipeBlockEntity extends BlockEntity {
     public static final int CAPACITY = 1000;
     private FluidStack fluid = FluidStack.EMPTY;
+    // Recomputed on load and topology/mode changes, never persisted.
+    boolean extracting;
     public PipeBlockEntity(BlockPos pos, BlockState state) { super(ModPipes.PIPE_ENTITY.get(), pos, state); }
     private final RobotArmSettings[] pumps = new RobotArmSettings[6];
     public final long[] nextTransfer = new long[6];

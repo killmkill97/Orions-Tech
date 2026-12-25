@@ -35,7 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.InteractionResultHolder;
 import org.jetbrains.annotations.Nullable;
 
-public final class MachineControllerBlock extends BaseEntityBlock {
+public class MachineControllerBlock extends BaseEntityBlock implements MultiblockController {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BlockStateProperties.LIT;
     private final net.minecraft.resources.ResourceLocation machineId;
@@ -188,7 +188,7 @@ public final class MachineControllerBlock extends BaseEntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void openControllerMenu(Level level, BlockPos pos, Player player) {
+    protected void openControllerMenu(Level level, BlockPos pos, Player player) {
         if (level instanceof ServerLevel serverLevel
                 && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof ApiMachineControllerBlockEntity controller) {

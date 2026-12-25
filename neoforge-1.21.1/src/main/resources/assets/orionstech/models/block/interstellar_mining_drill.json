@@ -3,33 +3,79 @@
   "type": "fusion:connecting",
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
-  "connections": { "type": "fusion:is_same_block" },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:space_casing",
+      "orionstech:interstellar_mining_drill"
+    ]
+  },
   "textures": {
     "particle": "#casing",
     "casing": "spaced_core:block/casing/space_casing",
-    "drill": "orionstech:block/interstellar_mining_drill"
+    "drill": "orionstech:block/machine_front/interstellar_drill"
   },
   "elements": [
     {
-      "from": [0, 0, 0], "to": [16, 16, 16],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
       "faces": {
-        "down": { "texture": "#casing", "cullface": "down" },
-        "up": { "texture": "#casing", "cullface": "up" },
-        "north": { "texture": "#casing", "cullface": "north" },
-        "south": { "texture": "#casing", "cullface": "south" },
-        "east": { "texture": "#casing", "cullface": "east" },
-        "west": { "texture": "#casing", "cullface": "west" }
+        "down": {
+          "texture": "#casing",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#casing",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#casing",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#casing",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#casing",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#casing",
+          "cullface": "west"
+        }
       }
     },
     {
-      "from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01],
+      "from": [
+        0,
+        16.015,
+        0
+      ],
+      "to": [
+        16,
+        16.015,
+        16
+      ],
       "faces": {
-        "down": { "texture": "#drill", "cullface": "down", "uv": [0, 0, 16, 16] },
-        "up": { "texture": "#drill", "cullface": "up", "uv": [0, 0, 16, 16] },
-        "north": { "texture": "#drill", "cullface": "north", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#drill", "cullface": "south", "uv": [0, 0, 16, 16] },
-        "east": { "texture": "#drill", "cullface": "east", "uv": [0, 0, 16, 16] },
-        "west": { "texture": "#drill", "cullface": "west", "uv": [0, 0, 16, 16] }
+        "up": {
+          "texture": "#drill",
+          "cullface": "up",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
       }
     }
   ]

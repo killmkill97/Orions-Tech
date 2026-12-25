@@ -157,7 +157,8 @@ public final class ItemBusBlockEntity extends CasingCamouflagedHatchBlockEntity
         if (!this.isValidSlot(slot)) {
             return ItemStack.EMPTY;
         }
-        return this.items.remove(slot);
+        ItemStack removed = this.items.remove(slot);
+        return removed == null ? ItemStack.EMPTY : removed;
     }
 
     @Override

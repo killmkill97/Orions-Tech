@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:platinum_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:raw_platinum"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

@@ -5,7 +5,6 @@ import dev.spacedcore.registry.NFContent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -23,7 +22,7 @@ public final class CreativeFluidTankScreen extends AbstractContainerScreen<Creat
     private static final int VISIBLE_ROWS = 7;
     private static final int SCROLLBAR_WIDTH = 4;
     private static final int SCROLLBAR_GAP = 4;
-    private static final int SELECTED_COLOR = 0x6630A8FF;
+    private static final int SELECTED_COLOR = 0xFF32677C;
     private static final int HOVER_COLOR = 0x44FFFFFF;
     private static final int ROW_COLOR = 0xFF151B24;
     private final List<FluidEntry> fluids = availableFluids();
@@ -40,21 +39,7 @@ public final class CreativeFluidTankScreen extends AbstractContainerScreen<Creat
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xEE171A20);
-        guiGraphics.fill(
-                this.leftPos + 4,
-                this.topPos + 4,
-                this.leftPos + this.imageWidth - 4,
-                this.topPos + this.imageHeight - 4,
-                0xFF2B3038
-        );
-        guiGraphics.drawCenteredString(
-                this.font,
-                Component.translatable("screen.spaced_core.creative_fluid_tank.selected", fluidName(this.menu.selectedFluid())),
-                this.leftPos + this.imageWidth / 2,
-                this.topPos + 22,
-                0x80C8FF
-        );
+        SpaceGui.panel(guiGraphics, menu, leftPos, topPos, imageWidth, imageHeight);
 
         int startX = this.leftPos + LIST_X;
         int startY = this.topPos + LIST_Y;
@@ -71,7 +56,8 @@ public final class CreativeFluidTankScreen extends AbstractContainerScreen<Creat
             if (isMouseOverRow(mouseX, mouseY, row)) {
                 guiGraphics.fill(startX, y, startX + LIST_WIDTH, y + ROW_HEIGHT - 1, HOVER_COLOR);
             }
-            guiGraphics.drawString(this.font, fluidName(entry.fluid()), startX + 4, y + 3, 0xFFFFFF, false);
+            String name = fluidName(entry.fluid()).getString();
+            guiGraphics.drawString(font, font.plainSubstrByWidth(name, LIST_WIDTH - 8), startX + 4, y + 3, 0xFFFFFF, false);
         }
 
         if (this.fluids.size() > VISIBLE_ROWS) {
@@ -82,13 +68,15 @@ public final class CreativeFluidTankScreen extends AbstractContainerScreen<Creat
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFFFFFF, false);
+        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, SpaceGui.TEXT, false);
+        SpaceGui.centered(guiGraphics, font, Component.translatable("screen.spaced_core.creative_fluid_tank.selected",
+                fluidName(menu.selectedFluid())), 22);
         guiGraphics.drawString(
                 this.font,
-                Component.translatable("screen.spaced_core.creative_fluid_tank.hint").withStyle(ChatFormatting.GRAY),
+                Component.translatable("screen.spaced_core.creative_fluid_tank.hint"),
                 8,
                 136,
-                0xAAAAAA,
+                SpaceGui.TEXT,
                 false
         );
     }
@@ -96,6 +84,14 @@ public final class CreativeFluidTankScreen extends AbstractContainerScreen<Creat
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        int row = rowAt(mouseX, mouseY);
+        if (row >= 0 && scroll + row < fluids.size()) {
+            var name = fluidName(fluids.get(scroll + row).fluid());
+            if (font.width(name) > LIST_WIDTH - 8) {
+                guiGraphics.renderTooltip(font, name, mouseX, mouseY);
+                return;
+            }
+        }
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 

@@ -1,6 +1,8 @@
 package dev.kmutliblock.menu;
 
 import dev.kmutliblock.block.entity.EnergyInputHatchBlockEntity;
+import dev.kmutliblock.block.entity.EnergyOutputHatchBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import dev.kmutliblock.registry.ApiContent;
 import dev.kmutliblock.voltage.NFVoltageTier;
 import net.minecraft.core.BlockPos;
@@ -13,7 +15,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/** Read-only status menu for tiered energy input hatches and energy bridge hatches. */
+/** Shared read-only gauge for energy inputs, outputs and bridges. */
 public final class EnergyInputHatchMenu extends AbstractContainerMenu {
     public static final int DATA_STORED_LOW = 0;
     public static final int DATA_STORED_HIGH = 1;
@@ -21,11 +23,12 @@ public final class EnergyInputHatchMenu extends AbstractContainerMenu {
     public static final int DATA_CAPACITY_HIGH = 3;
     public static final int DATA_TIER = 4;
     public static final int DATA_BRIDGE = 5;
-    public static final int DATA_COUNT = 6;
+    public static final int DATA_OUTPUT_AMPS = 6;
+    public static final int DATA_COUNT = 7;
 
     private final ContainerData data;
     @Nullable
-    private final EnergyInputHatchBlockEntity hatch;
+    private final BlockEntity hatch;
 
     public EnergyInputHatchMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, clientData(NFVoltageTier.LV.ordinal(), false), null);
@@ -44,11 +47,31 @@ public final class EnergyInputHatchMenu extends AbstractContainerMenu {
         this(containerId, inventory, hatch.menuData(), hatch);
     }
 
+    public EnergyInputHatchMenu(int containerId, Inventory inventory, EnergyOutputHatchBlockEntity output) {
+        this(containerId, inventory, new ContainerData() {
+            public int get(int index) {
+                return switch (index) {
+                    case DATA_STORED_LOW -> (int)output.storedEnergy();
+                    case DATA_STORED_HIGH -> (int)(output.storedEnergy() >>> 32);
+                    case DATA_CAPACITY_LOW -> (int)output.capacity();
+                    case DATA_CAPACITY_HIGH -> (int)(output.capacity() >>> 32);
+                    case DATA_TIER -> output.tier().ordinal();
+                    case DATA_OUTPUT_AMPS -> (int)output.outputAmps();
+                    default -> 0;
+                };
+            }
+            public void set(int index, int value) {}
+            public int getCount() { return DATA_COUNT; }
+        }, output);
+    }
+
+    public int outputAmps() { return data.get(DATA_OUTPUT_AMPS); }
+
     private EnergyInputHatchMenu(
             int containerId,
             Inventory inventory,
             ContainerData data,
-            @Nullable EnergyInputHatchBlockEntity hatch
+            @Nullable BlockEntity hatch
     ) {
         super(ApiContent.ENERGY_INPUT_HATCH_MENU.get(), containerId);
         this.data = data;

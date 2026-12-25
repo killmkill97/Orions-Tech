@@ -38,8 +38,8 @@ public final class ParallelHatchBlock extends BaseEntityBlock {
 
     public ParallelHatchBlock(BlockBehaviour.Properties properties, NFVoltageTier tier) {
         super(properties);
-        if (tier.ordinal() < NFVoltageTier.IV.ordinal()) {
-            throw new IllegalArgumentException("Parallel hatches require IV or higher: " + tier);
+        if (maxCoresForTier(tier) == 0) {
+            throw new IllegalArgumentException("Unsupported parallel hatch tier: " + tier);
         }
         this.tier = tier;
         this.maxCores = maxCoresForTier(tier);
@@ -56,11 +56,12 @@ public final class ParallelHatchBlock extends BaseEntityBlock {
     }
 
     public static int maxCoresForTier(NFVoltageTier tier) {
-        int levels = tier.ordinal() - NFVoltageTier.IV.ordinal();
-        if (levels < 0) {
-            return 0;
-        }
-        return 1 << (2 * (levels + 1));
+        return switch (tier) {
+            case EV -> 4;
+            case IV -> 16;
+            case LUV -> 64;
+            default -> 0;
+        };
     }
 
     @Override

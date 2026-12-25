@@ -6,6 +6,8 @@
     "main": "multiblock_parts"
   },
   "spaced_core": {
+    "observation_casing": "astronomical_casing",
+    "astronomical_lens": "astronomical_glass",
     "diode": "space_diode",
     "titanium_ingot": "space_titanium_ingot",
     "smd_inductor": "space_smd_inductor",

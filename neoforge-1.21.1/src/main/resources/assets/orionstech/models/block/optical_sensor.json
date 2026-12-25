@@ -1,0 +1,20 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/chemical_reaction_pipe_casing",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "orionstech:block/astronomical_casing",
+    "particle": "#all",
+    "overlay": "orionstech:block/optical_sensor"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:astronomical_casing",
+      "orionstech:optical_sensor",
+      "orionstech:observatory",
+      "orionstech:celestial_control_tower"
+    ]
+  }
+}

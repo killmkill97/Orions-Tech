@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:aluminum_medium_fluid_pipe",
+      "count": 4
+    },
+    {
+      "item": "orionstech:gold_foil",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:heat_exchange_pipe",
+      "count": 4
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:molten_kanthal",
+      "amount": 144
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "display_name": "대형 금속변형 복합시설",
+  "machine_nbt": "orionstech:large_metal_forming_complex",
+  "casing": "orionstech:high_stress_casing",
+  "heat_capacity": 10000,
+  "pressure": {
+    "range": "1999..",
+    "consume": true,
+    "amount_per_second": 2
+  },
+  "controller_offset": [
+    5,
+    0,
+    0
+  ],
+  "layers": [
+    [
+      "AAAAA#A",
+      "AAAAAAA",
+      "AAAAAAA",
+      "AAAAAAA",
+      "AAAAAAA"
+    ],
+    [
+      "ABBBBBA",
+      "AC   CA",
+      "ADDDDDA",
+      "AC   CA",
+      "ABBBBBA"
+    ],
+    [
+      "ABBBBBA",
+      "AC   CA",
+      "ADDDDDA",
+      "AC   CA",
+      "ABBBBBA"
+    ],
+    [
+      " AAAAAA",
+      " AAAAAA",
+      " AAAAAA",
+      " AAAAAA",
+      " AAAAAA"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:high_stress_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:high_stress_glass"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:integrated_metal_manipulation_casing"
+      ]
+    },
+    "D": {
+      "blocks": [
+        "orionstech:metal_forming_gearbox_casing"
+      ]
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "A"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output",
+      "energy_input",
+      "heat_hatch",
+      "pressure_input",
+      "parallel_hatch"
+    ],
+    "key_allowed": {
+      "A": [
+        "item_input",
+        "item_output",
+        "energy_input",
+        "heat_hatch",
+        "pressure_input",
+        "parallel_hatch"
+      ]
+    },
+    "minimum_blocks": {
+      "A": 74
+    },
+    "minimum": {
+      "item_input": 1,
+      "item_output": 1,
+      "energy_input": 1,
+      "pressure_input": 1
+    },
+    "maximum": {
+      "parallel_hatch": 1
+    }
+  },
+  "variables": {
+    "forming_tier": {
+      "type": "int",
+      "default": -1
+    },
+    "forming_mode": {
+      "type": "int",
+      "default": 0
+    }
+  }
+}

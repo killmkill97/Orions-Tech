@@ -21,6 +21,12 @@ public final class ObservatoryConstruction {
 
     public static boolean plan(MachineDefinition definition, BlockPos controller, Direction facing,
                                BiConsumer<BlockPos, Block> place) {
+        return plan(definition, controller, facing, place, java.util.Set.of(), 0);
+    }
+
+    private static boolean plan(MachineDefinition definition, BlockPos controller, Direction facing,
+                                BiConsumer<BlockPos, Block> place, java.util.Set<BlockPos> existing, int inputs) {
+        int needed = definition.minimumParts().getOrDefault(PartRole.ENERGY_INPUT, 0) - inputs;
         boolean anchored = false;
         for (int y = 0; y < definition.height(); y++) {
             if (definition.layers().get(y).size() != definition.depth()) return false;
@@ -39,11 +45,17 @@ public final class ObservatoryConstruction {
                     }
                     Block block = rule.air() ? Blocks.AIR : firstBlock(rule);
                     if (block == null) return false;
-                    place.accept(MultiblockValidator.toWorldPos(controller, facing, definition.controllerOffset(), x, y, z), block);
+                    var target = MultiblockValidator.toWorldPos(controller, facing, definition.controllerOffset(), x, y, z);
+                    if (needed > 0 && !existing.contains(target) && definition.replaceableKeys().contains(key)
+                            && definition.keyAllowedParts().getOrDefault(key, definition.allowedParts()).contains(PartRole.ENERGY_INPUT)) {
+                        block = dev.kmutliblock.registry.ApiContent.energyInputHatch(dev.kmutliblock.voltage.NFVoltageTier.EV).get();
+                        needed--;
+                    }
+                    place.accept(target, block);
                 }
             }
         }
-        return anchored;
+        return anchored && needed <= 0;
     }
 
     private static Block firstBlock(KeyDefinition rule) {
@@ -69,7 +81,9 @@ public final class ObservatoryConstruction {
         }
         var facing = state.getValue(ObservatoryBlock.FACING);
         var blocks = new LinkedHashMap<BlockPos, Block>();
-        if (!plan(definition, pos, facing, blocks::put)) {
+        var scan = MultiblockValidator.scan(level, pos, facing, definition, true);
+        var parts = new HashSet<>(scan.partPositions());
+        if (!plan(definition, pos, facing, blocks::put, parts, scan.partCounts().getOrDefault(PartRole.ENERGY_INPUT, 0))) {
             player.sendSystemMessage(Component.translatable("message.orionstech.observatory.build_failed", state.getBlock().getName())
                     .withStyle(ChatFormatting.RED));
             return;
@@ -81,7 +95,6 @@ public final class ObservatoryConstruction {
             }
         }
         // Keep compatible hatches when rebuilding a partially completed structure.
-        var parts = new HashSet<>(MultiblockValidator.validate(level, pos, facing, definition).partPositions());
         int placed = 0;
         for (var entry : blocks.entrySet()) {
             var target = entry.getKey();

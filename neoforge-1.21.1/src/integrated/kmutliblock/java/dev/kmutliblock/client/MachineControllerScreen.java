@@ -1,14 +1,15 @@
 package dev.kmutliblock.client;
 
 import dev.oriontech.neoforge.client.MultiblockTerminal;
+import dev.oriontech.neoforge.turbine.LargeCombustionTurbine;
+import dev.oriontech.neoforge.pressure.AirCompressor;
+import dev.oriontech.neoforge.pressure.Pressure;
 import dev.oriontech.neoforge.registry.ModCnc;
 import dev.kmutliblock.menu.MachineControllerMenu;
-import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Displays controller formation and recipe progress. */
@@ -19,7 +20,7 @@ public final class MachineControllerScreen extends AbstractContainerScreen<Machi
     public MachineControllerScreen(MachineControllerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 300;
-        this.imageHeight = 154;
+        this.imageHeight = menu.isTurbine() ? 196 : menu.isAirCompressor() ? 112 : 154;
     }
 
     @Override
@@ -52,6 +53,10 @@ public final class MachineControllerScreen extends AbstractContainerScreen<Machi
         });
     }
 
+    private static String percent(double factor) {
+        return String.format(java.util.Locale.ROOT, "%.2f", factor * 100);
+    }
+
     private void updateScaleButtons() {
         if (normal != null) normal.visible = magnified.visible = menu.cncView() == ModCnc.View.LOCAL_GROUP;
     }
@@ -64,7 +69,12 @@ public final class MachineControllerScreen extends AbstractContainerScreen<Machi
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         MultiblockTerminal.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
-        if (menu.isS7Entities() || menu.isCnc()) return;
+        if (menu.isTurbine()) {
+            if (menu.isFormed()) MultiblockTerminal.progress(graphics, leftPos + 16, topPos + imageHeight - 28,
+                    imageWidth - 32, menu.turbine(1), menu.turbine(2));
+            return;
+        }
+        if (menu.isS7Entities() || menu.isCnc() || menu.isAirCompressor()) return;
         MultiblockTerminal.progress(graphics, leftPos + 16, topPos + imageHeight - 28, imageWidth - 32,
                 menu.progress(), menu.duration());
     }
@@ -82,12 +92,57 @@ public final class MachineControllerScreen extends AbstractContainerScreen<Machi
             }
             return;
         }
-        boolean formed = this.menu.isFormed();
-        graphics.drawString(this.font,
-                Component.translatable(formed ? "screen.kmutliblock.machine_controller.formed"
-                        : "screen.kmutliblock.machine_controller.unformed"),
-                16, 36, TEXT_COLOR, false);
+        MultiblockTerminal.formation(graphics, font, menu.isFormed());
+        if (!menu.isFormed()) return;
 
+        if (menu.isTurbine()) {
+            String prefix = "gui.orionstech.large_gas_turbine.";
+            var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.byId(menu.turbine(4));
+            Component name = fluid == null || fluid == net.minecraft.world.level.material.Fluids.EMPTY
+                    ? Component.literal("—") : fluid.getFluidType().getDescription();
+            if (menu.isCombustion()) {
+                graphics.drawString(font, Component.translatable(prefix + "status." + menu.turbine(0)), 16, 52, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable(prefix + "fuel", name,
+                        String.format(java.util.Locale.ROOT, "%.2f", menu.turbine(5) / 100.0)), 16, 68, TEXT_COLOR, false);
+                String key = "gui.orionstech.large_combustion_generator.";
+                int pressure = menu.turbine(6);
+                graphics.drawString(font, Component.translatable(key + "power", menu.turbine(3), menu.turbine(9)), 16, 84, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable(key + "pressure", pressure,
+                        percent(LargeCombustionTurbine.fuelEfficiency(pressure))), 16, 100, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable(key + "oxygen", menu.turbine(7), menu.turbine(8)), 16, 116, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable(key + "boost",
+                        percent(LargeCombustionTurbine.oxygenEfficiency(menu.turbine(7), menu.turbine(8)))), 16, 132, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable(key + "next",
+                        menu.turbine(10) == 0 ? 0 : LargeCombustionTurbine.OXYGEN_PERIOD - menu.turbine(10)), 16, 148, TEXT_COLOR, false);
+                return;
+            }
+            var rotor = dev.oriontech.neoforge.turbine.LargeRotorItem.Material.values()[menu.turbine(6)];
+            int time = menu.turbine(7);
+            graphics.drawString(font, Component.translatable(prefix + "status." + menu.turbine(0)), 16, 52, TEXT_COLOR, false);
+            graphics.drawString(font, Component.translatable(prefix + "rpm", menu.turbine(1), menu.turbine(2)), 16, 68, TEXT_COLOR, false);
+            graphics.drawString(font, Component.translatable(prefix + "power", menu.turbine(3), menu.turbine(2)), 16, 84, TEXT_COLOR, false);
+            graphics.drawString(font, Component.translatable(prefix + "fuel", name,
+                    String.format(java.util.Locale.ROOT, "%.2f", menu.turbine(5) / 100.0)), 16, 100, TEXT_COLOR, false);
+            if (rotor != dev.oriontech.neoforge.turbine.LargeRotorItem.Material.EMPTY) {
+                graphics.drawString(font, Component.translatable("tooltip.orionstech.large_rotor.material",
+                        Component.translatable("tooltip.orionstech.large_rotor.material." + rotor.getSerializedName())), 16, 116, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable(prefix + "efficiency", rotor.generationPercent, rotor.energyPercent), 16, 132, TEXT_COLOR, false);
+                graphics.drawString(font, Component.translatable("tooltip.orionstech.large_rotor.time", time / 3600,
+                        time / 60 % 60, time % 60), 16, 148, TEXT_COLOR, false);
+            }
+            return;
+        }
+        if (menu.isAirCompressor()) {
+            int status = menu.progress();
+            boolean running = status == AirCompressor.RUNNING;
+            graphics.drawString(font, Component.translatable("gui.orionstech.air_compressor.status." + status),
+                    16, 52, TEXT_COLOR, false);
+            graphics.drawString(font, Component.translatable("gui.orionstech.air_compressor.production",
+                    Pressure.format(running ? AirCompressor.RATE : 0)), 16, 68, TEXT_COLOR, false);
+            graphics.drawString(font, Component.translatable("screen.orionstech.recipe_multiblock.power",
+                    (running ? AirCompressor.POWER : 0) + " W"), 16, 84, TEXT_COLOR, false);
+            return;
+        }
         if (menu.isS7Entities()) {
             graphics.drawString(font, Component.translatable("gui.orionstech.s7_entities.source"), 16, 52, TEXT_COLOR, false);
             return;
@@ -110,15 +165,6 @@ public final class MachineControllerScreen extends AbstractContainerScreen<Machi
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        String status = this.menu.statusMessage();
-        if (!menu.isCnc() && !status.isEmpty()) {
-            List<FormattedCharSequence> lines = this.font.split(Component.literal(status), this.imageWidth - 32);
-            int y = this.topPos + 85;
-            for (FormattedCharSequence line : lines.stream().limit(3).toList()) {
-                graphics.drawString(this.font, line, this.leftPos + 16, y, TEXT_COLOR, false);
-                y += 11;
-            }
-        }
         this.renderTooltip(graphics, mouseX, mouseY);
     }
 }

@@ -1,5 +1,6 @@
 package dev.spacedcore.client;
 
+import dev.oriontech.neoforge.client.MultiblockTerminal;
 import dev.spacedcore.menu.EnergyInputHatchMenu;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,38 +21,14 @@ public final class EnergyInputHatchScreen extends AbstractContainerScreen<Energy
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.fill(
-                this.leftPos,
-                this.topPos,
-                this.leftPos + this.imageWidth,
-                this.topPos + this.imageHeight,
-                0xEE171A20
-        );
-        guiGraphics.fill(
-                this.leftPos + 4,
-                this.topPos + 4,
-                this.leftPos + this.imageWidth - 4,
-                this.topPos + this.imageHeight - 4,
-                0xFF2B3038
-        );
-
-        int barX = this.leftPos + 22;
-        int barY = this.topPos + 48;
-        int barWidth = 132;
-        int barHeight = 14;
-        guiGraphics.fill(barX - 2, barY - 2, barX + barWidth + 2, barY + barHeight + 2, 0xFF090B10);
-        guiGraphics.fill(barX, barY, barX + barWidth, barY + barHeight, 0xFF111720);
-
-        int filled = Math.round(barWidth * this.menu.fillRatio());
-        if (filled > 0) {
-            guiGraphics.fill(barX, barY, barX + filled, barY + barHeight, 0xFF70C8FF);
-            guiGraphics.fill(barX, barY, barX + filled, barY + 3, 0xFFB8F2FF);
-        }
+        MultiblockTerminal.panel(guiGraphics, leftPos, topPos, imageWidth, imageHeight);
+        MultiblockTerminal.progress(guiGraphics, leftPos + 16, topPos + 39, imageWidth - 32,
+                Math.round(menu.fillRatio() * 10000), 10000);
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFFFFFF, false);
+        MultiblockTerminal.title(guiGraphics, font, title);
         guiGraphics.drawCenteredString(
                 this.font,
                 Component.translatable(
@@ -61,7 +38,7 @@ public final class EnergyInputHatchScreen extends AbstractContainerScreen<Energy
                 ),
                 this.imageWidth / 2,
                 68,
-                0x70C8FF
+                MultiblockTerminal.TEXT
         );
         guiGraphics.drawCenteredString(
                 this.font,
@@ -71,7 +48,7 @@ public final class EnergyInputHatchScreen extends AbstractContainerScreen<Energy
                 ),
                 this.imageWidth / 2,
                 84,
-                0xE8D36A
+                MultiblockTerminal.TEXT
         );
         guiGraphics.drawCenteredString(
                 this.font,
@@ -80,7 +57,7 @@ public final class EnergyInputHatchScreen extends AbstractContainerScreen<Energy
                         : "screen.spaced_core.energy_input_hatch.normal"),
                 this.imageWidth / 2,
                 98,
-                0xA8ADB8
+                MultiblockTerminal.TEXT
         );
     }
 

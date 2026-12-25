@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "circuit_assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:plastic_circuit_board",
+      "count": 1
+    },
+    {
+      "item": "orionstech:nand_chip",
+      "count": 16
+    },
+    {
+      "item": "orionstech:ram_chip",
+      "count": 32
+    },
+    {
+      "item": "orionstech:aluminum_wire_2mm",
+      "count": 4
+    },
+    {
+      "item": "gridengineering:gold_wire",
+      "count": 12
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:astronomical_data_stick",
+      "count": 1
+    }
+  ]
+}

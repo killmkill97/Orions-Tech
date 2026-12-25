@@ -80,6 +80,7 @@
       "fluid_input",
       "fluid_output",
       "energy_input",
+      "energy_output",
       "configuration"
     ],
     "minimum_blocks": {

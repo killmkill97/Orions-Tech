@@ -1,21 +1,27 @@
 {
-    "variants": {
-        "facing=north": {
-            "model": "kmutliblock:block/parallel_hatch_chv"
-        },
-        "facing=east": {
-            "model": "kmutliblock:block/parallel_hatch_chv",
-            "y": 90
-        },
-        "facing=south": {
-            "model": "kmutliblock:block/parallel_hatch_chv",
-            "y": 180
-        },
-        "facing=west": {
-            "model": "kmutliblock:block/parallel_hatch_chv",
-            "y": 270
-        },
-        "facing=up": { "model": "kmutliblock:block/parallel_hatch_chv", "x": 270 },
-        "facing=down": { "model": "kmutliblock:block/parallel_hatch_chv", "x": 90 }
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/parallel_hatch_iv"
+    },
+    "facing=east": {
+      "model": "orionstech:block/parallel_hatch_iv",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/parallel_hatch_iv",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/parallel_hatch_iv",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "orionstech:block/parallel_hatch_iv",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "orionstech:block/parallel_hatch_iv",
+      "x": 90
     }
+  }
 }

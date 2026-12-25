@@ -25,6 +25,12 @@ public final class MultiblockTerminal {
         graphics.drawString(font, title, 10, 10, TITLE, false);
     }
 
+    public static void formation(GuiGraphics graphics, Font font, boolean formed) {
+        var label = Component.translatable("screen.orionstech.ebf.formation")
+                .append(Component.translatable(formed ? "screen.orionstech.ebf.formed" : "screen.orionstech.ebf.unformed"));
+        graphics.drawString(font, label, 16, 36, TEXT, false);
+    }
+
     public static void progress(GuiGraphics graphics, int x, int y, int width, int progress, int duration) {
         graphics.fill(x, y, x + width, y + 14, 0xFF38434B);
         graphics.fill(x + 2, y + 2, x + width - 2, y + 12, 0xFF111820);

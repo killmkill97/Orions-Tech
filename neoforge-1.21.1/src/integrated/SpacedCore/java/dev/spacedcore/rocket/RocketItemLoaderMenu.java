@@ -20,8 +20,7 @@ public final class RocketItemLoaderMenu extends AbstractContainerMenu {
     public static final int DATA_TARGET = 1;
     public static final int DATA_COUNT = 2;
     private static final int CARGO_COLUMNS = 9;
-    private static final int CARGO_START_X = 8;
-    private static final int CARGO_START_Y = 44;
+    private static final int CARGO_START_Y = 28;
     private static final int SLOT_SIZE = 18;
 
     private final RocketItemLoaderBlockEntity loader;
@@ -64,7 +63,7 @@ public final class RocketItemLoaderMenu extends AbstractContainerMenu {
         this.loader = loader;
         this.cargoSlotCount = Math.max(0, cargoSlotCount);
         this.cargoRows = Math.max(1, (this.cargoSlotCount + CARGO_COLUMNS - 1) / CARGO_COLUMNS);
-        this.playerInventoryStartY = CARGO_START_Y + this.cargoRows * SLOT_SIZE + 24;
+        this.playerInventoryStartY = CARGO_START_Y + this.cargoRows * SLOT_SIZE + 60;
         this.cargo = loader != null && !inventory.player.level().isClientSide
                 ? loader
                 : new SimpleContainer(this.cargoSlotCount);
@@ -96,10 +95,11 @@ public final class RocketItemLoaderMenu extends AbstractContainerMenu {
         }
         addDataSlots(data);
 
+        int startX = (176 - Math.min(CARGO_COLUMNS, cargoSlotCount) * SLOT_SIZE) / 2 + 1;
         for (int slot = 0; slot < this.cargoSlotCount; slot++) {
             int row = slot / CARGO_COLUMNS;
             int column = slot % CARGO_COLUMNS;
-            addSlot(new Slot(cargo, slot, CARGO_START_X + column * SLOT_SIZE, CARGO_START_Y + row * SLOT_SIZE) {
+            addSlot(new Slot(cargo, slot, startX + column * SLOT_SIZE, CARGO_START_Y + row * SLOT_SIZE) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return loading() && hasTarget() && super.mayPlace(stack);
@@ -136,7 +136,7 @@ public final class RocketItemLoaderMenu extends AbstractContainerMenu {
     }
 
     public int imageHeight() {
-        return playerInventoryStartY + 104;
+        return playerInventoryStartY + 83;
     }
 
     @Override
@@ -171,7 +171,7 @@ public final class RocketItemLoaderMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id != 0 || loader == null || !stillValid(player)) return false;
+        if (id != 0 || player.isSpectator() || loader == null || !stillValid(player)) return false;
         return loader.toggleLoadingMode();
     }
 

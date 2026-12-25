@@ -95,7 +95,7 @@ public final class CreativeFluidTankBlockEntity extends BlockEntity implements M
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.spaced_core.creative_fluid_tank");
+        return getBlockState().getBlock().getName();
     }
 
     @Override

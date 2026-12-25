@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:pressure_resistant_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_piston",
+      "count": 2
+    },
+    {
+      "item": "orionstech:chromoly_steel_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:compression_chamber",
+      "count": 2
+    }
+  ]
+}

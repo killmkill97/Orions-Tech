@@ -1,31 +1,39 @@
 package dev.spacedcore.client;
 
+import dev.oriontech.neoforge.client.FluidTankScreen;
 import dev.oriontech.neoforge.client.ModGuiStyle;
-import dev.spacedcore.item.RocketLinkerItem;
+import dev.oriontech.neoforge.client.MultiblockTerminal;
+import dev.oriontech.neoforge.client.SlotFilterClient;
+import dev.spacedcore.network.RocketSpeedPayload;
+import dev.spacedcore.rocket.RocketSpeed;
+import net.minecraft.client.gui.components.EditBox;
+import net.neoforged.neoforge.network.PacketDistributor;
 import dev.spacedcore.rocket.RocketFlight;
 import dev.spacedcore.rocket.RocketMenu;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
-    private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
+    private static final int LEFT = RocketMenu.CARGO_START_X;
+    private static final int RIGHT = RocketMenu.FLUID_START_X;
+    private static final int TERMINAL_TOP = 30;
+    private EditBox cruise;
     private Button flight;
+    private Button returnHome;
     private Button disassemble;
-    private boolean asteroid;
+    private Button buildStation;
+    private RocketMenu.LaunchType launchType;
+    private boolean missingFuel;
     private static final int BAR_WIDTH = 10;
     private ScrollBar dragging;
     private double grabOffset;
@@ -45,91 +53,209 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
         imageHeight = menu.imageHeight();
         super.init();
         topPos = Math.max(0, Math.min(topPos, height - imageHeight - SEARCH_BAR_SPACE));
-        asteroid = RocketLinkerItem.asteroid(menu.linker()).isPresent();
+        if (menu.hasCreativeEngine()) {
+            cruise = addRenderableWidget(new EditBox(font, leftPos + 99, topPos + 6, 78, 17,
+                    Component.translatable("gui.orionstech.rocket.cruise")));
+            cruise.setMaxLength(RocketSpeed.MAX_LENGTH);
+            cruise.setValue(menu.cruiseSpeed());
+            cruise.setResponder(this::changeSpeed);
+        }
+        launchType = menu.launchType();
+        missingFuel = missingLaunchFuel();
         flight = addRenderableWidget(Button.builder(flightLabel(), b -> button(RocketMenu.BUTTON_FLIGHT))
-                .bounds(leftPos + 12, topPos + imageHeight - 32, (imageWidth - 36) / 2, 20).build());
+                .bounds(leftPos + LEFT, topPos + imageHeight - 30, RIGHT - LEFT - 8, 20).build());
+        returnHome = addRenderableWidget(Button.builder(Component.translatable("gui.orionstech.rocket.return_home"),
+                b -> button(RocketMenu.BUTTON_RETURN_HOME)).bounds(leftPos + LEFT, topPos + imageHeight - 30,
+                RIGHT - LEFT - 8, 20).build());
         disassemble = addRenderableWidget(Button.builder(Component.translatable("gui.spaced_core.rocket.disassemble"), b -> button(RocketMenu.BUTTON_DISASSEMBLE))
-                .bounds(leftPos + 24 + (imageWidth - 36) / 2, topPos + imageHeight - 32, (imageWidth - 36) / 2, 20).build());
+                .bounds(leftPos + RIGHT, topPos + imageHeight - 30, imageWidth - RIGHT - 8, 20).build());
+        buildStation = addRenderableWidget(Button.builder(Component.translatable("gui.orionstech.rocket.build_station"),
+                b -> button(RocketMenu.BUTTON_BUILD)).bounds(leftPos + 123, topPos + imageHeight - 30, 119, 20).build());
+        updateButtons();
     }
-    private void button(int id) { if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
+    private void changeSpeed(String text) {
+        boolean valid = RocketSpeed.parse(text) > 0;
+        cruise.setTextColor(valid ? 0xFFE0E0E0 : 0xFFFF7878);
+        if (valid && minecraft.player != null && !minecraft.player.isSpectator()) {
+            menu.setCruiseSpeed(text);
+            PacketDistributor.sendToServer(new RocketSpeedPayload(menu.containerId, text));
+        }
+    }
+
+    @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        if (cruise != null && cruise.isFocused() && key != 256) {
+            if (key == 257 || key == 335) setFocused(null);
+            else cruise.keyPressed(key, scan, modifiers);
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+
+    private void button(int id) {
+        if (minecraft != null && minecraft.gameMode != null && minecraft.player != null && !minecraft.player.isSpectator()) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+        }
+    }
+
     private Component flightLabel() {
-        return Component.translatable(asteroid ? "gui.orionstech.mining.launch" : "gui.spaced_core.rocket.test_flight");
+        if (missingFuel) return Component.translatable("message.orionstech.rocket.no_fuel");
+        return Component.translatable(switch (launchType) {
+            case PLANET -> "gui.orionstech.rocket.explore_planet";
+            case SATELLITE, ORBIT -> "gui.orionstech.rocket.deploy_satellite";
+            case DOCK -> "gui.orionstech.rocket.dock";
+            case MINING -> "gui.orionstech.mining.launch";
+            case TEST -> "gui.spaced_core.rocket.test_flight";
+        });
+    }
+
+    private boolean missingLaunchFuel() {
+        int phase = menu.value(4);
+        return !menu.hasInfiniteFuel() && menu.value(2) <= 0 && (phase == RocketFlight.Phase.READY.ordinal() || phase == RocketFlight.Phase.LANDED.ordinal());
     }
 
     @Override protected void containerTick() {
         super.containerTick();
-        flight.active = menu.value(7) == 1;
-        disassemble.active = menu.canDisassemble();
-        boolean linked = RocketLinkerItem.asteroid(menu.linker()).isPresent();
-        if (asteroid != linked) {
-            asteroid = linked;
+        updateButtons();
+        var type = menu.launchType();
+        boolean empty = missingLaunchFuel();
+        if (launchType != type || missingFuel != empty) {
+            launchType = type;
+            missingFuel = empty;
             flight.setMessage(flightLabel());
         }
     }
 
-    @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF25282D);
-        g.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF15171B);
-        g.fill(leftPos + 8, topPos + 29, leftPos + imageWidth - 8, topPos + 30, 0xFF545A64);
-        drawSlot(g, leftPos + menu.linkerSlotX(), topPos + menu.linkerSlotY());
-        int start = menu.firstCargoRow() * RocketMenu.CARGO_COLUMNS;
-        int end = Math.min(menu.cargoSlotCount(), start + menu.visibleCargoRows() * RocketMenu.CARGO_COLUMNS);
-        for (int i = start; i < end; i++) {
-            var slot = menu.getSlot(menu.cargoSlotOffset() + i);
-            drawSlot(g, leftPos + slot.x, topPos + slot.y);
+    private void updateButtons() {
+        boolean editable = minecraft.player != null && !minecraft.player.isSpectator();
+        if (cruise != null) {
+            cruise.setEditable(editable);
+            if (!cruise.isFocused() && !cruise.getValue().equals(menu.cruiseSpeed())) {
+                cruise.setResponder(null);
+                cruise.setValue(menu.cruiseSpeed());
+                cruise.setTextColor(0xFFE0E0E0);
+                cruise.setResponder(this::changeSpeed);
+            }
         }
+        returnHome.visible = returnHome.active = editable && menu.canReturnHome(minecraft.player);
+        flight.visible = !returnHome.visible;
+        boolean orbit = flight.visible && menu.launchType() == RocketMenu.LaunchType.ORBIT;
+        buildStation.visible = orbit;
+        buildStation.active = orbit && editable && menu.value(7) == 1;
+        flight.setWidth(orbit ? 109 : RIGHT - LEFT - 8);
+        disassemble.setX(leftPos + (orbit ? 246 : RIGHT));
+        disassemble.setWidth(imageWidth - (orbit ? 246 : RIGHT) - 8);
+        flight.active = editable && menu.value(7) == 1;
+        disassemble.active = editable && menu.canDisassemble();
+    }
+
+    private int terminalBottom() {
+        return menu.fluidTankGroupCount() > 0 ? menu.fluidStartY() - 19 : imageHeight - 40;
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        ModGuiStyle.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        g.fill(leftPos + RIGHT, topPos + TERMINAL_TOP, leftPos + imageWidth - 8, topPos + terminalBottom(), ModGuiStyle.BORDER);
+        ModGuiStyle.slot(g, leftPos + menu.linkerSlotX(), topPos + menu.linkerSlotY());
+        int first = menu.firstCargoRow() * RocketMenu.CARGO_COLUMNS;
+        int end = Math.min(menu.cargoSlotCount(), first + menu.visibleCargoRows() * RocketMenu.CARGO_COLUMNS);
+        drawSlots(g, menu.cargoSlotOffset() + first, menu.cargoSlotOffset() + end);
+        drawSlots(g, menu.cargoSlotOffset() + menu.cargoSlotCount(), menu.slots.size());
         cargoBar.draw(g, mouseX, mouseY);
         fluidBar.draw(g, mouseX, mouseY);
         for (int group = menu.firstFluidGroup(); group < menu.firstFluidGroup() + menu.visibleFluidRows(); group++) {
             FluidStack fluid = menu.fluidStack(group);
+            int capacity = menu.fluidCapacity(group);
             drawFluidSlot(g, leftPos + menu.fluidSlotX(group), topPos + menu.fluidSlotY(group), fluid,
-                    menu.fluidCapacity(group) <= 0 ? 0F : fluid.getAmount() / (float) menu.fluidCapacity(group), mouseX, mouseY);
-            drawFluidSlot(g, leftPos + menu.fluidFilterX(group), topPos + menu.fluidFilterY(group), menu.fluidFilter(group), 1F, mouseX, mouseY);
+                    capacity <= 0 ? 0F : fluid.getAmount() / (float) capacity, false, mouseX, mouseY);
+            drawFluidSlot(g, leftPos + menu.fluidFilterX(group), topPos + menu.fluidFilterY(group),
+                    menu.fluidFilter(group), 1F, true, mouseX, mouseY);
         }
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) drawSlot(g, leftPos + 8 + column * 18, topPos + menu.playerInventoryStartY() + row * 18);
-        for (int column = 0; column < 9; column++) drawSlot(g, leftPos + 8 + column * 18, topPos + menu.playerInventoryStartY() + 58);
     }
+
+    private void drawSlots(GuiGraphics g, int start, int end) {
+        for (int i = start; i < end; i++) {
+            var slot = menu.getSlot(i);
+            ModGuiStyle.slot(g, leftPos + slot.x, topPos + slot.y);
+        }
+    }
+
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, 12, 12, 0xFFFFFF, false);
-        g.drawString(font, Component.translatable("gui.spaced_core.rocket.linker"), 182, 14, 0xD5D8DF, false);
-        g.drawString(font, Component.translatable("gui.spaced_core.rocket.cargo"), 12, 32, 0xD5D8DF, false);
-        if (menu.cargoSlotCount() == 0) g.drawString(font, Component.translatable("gui.spaced_core.rocket.no_cargo"), 12, 50, 0x8D949E, false);
-        if (cargoBar.scrollable()) {
+        MultiblockTerminal.title(g, font, title);
+        int heading = MultiblockTerminal.TITLE;
+        if (cruise != null) {
+            fitted(g, Component.translatable("gui.orionstech.rocket.cruise").append(" m/s, c"), 48, 11, 47, heading);
+        }
+        g.drawString(font, Component.translatable("gui.spaced_core.rocket.linker"), menu.linkerSlotX() + 22, menu.linkerSlotY() + 4, heading, false);
+        g.drawString(font, Component.translatable("gui.spaced_core.rocket.cargo"), LEFT, 31, heading, false);
+        if (menu.cargoSlotCount() == 0) {
+            g.drawString(font, Component.translatable("gui.spaced_core.rocket.no_cargo"), LEFT, 48, heading, false);
+        } else if (cargoBar.scrollable()) {
             String range = (menu.firstCargoRow() + 1) + "–" + (menu.firstCargoRow() + menu.visibleCargoRows()) + " / " + menu.cargoRows();
-            g.drawString(font, range, 169 - font.width(range), 32, 0x95AEC5, false);
+            g.drawString(font, range, cargoBar.x - 3 - font.width(range), 31, heading, false);
         }
-        boolean tanks = menu.fluidTankGroupCount() > 0;
-        boolean compact = menu.compact();
-        int y = compact ? 34 : tanks ? 37 : 42;
-        int gap = compact ? 11 : tanks ? 13 : 18;
-        line(g,y,"weight",menu.value(0),menu.value(1) * RocketFlight.BLOCKS_PER_ENGINE);
-        line(g,y + gap,"fuel",String.format(Locale.ROOT,"%.1f",menu.value(2) / 2.0),menu.value(3));
-        line(g,y + 2 * gap,"consumption",asteroid ? 0 : menu.value(0) * 10);
-        line(g,y + 3 * gap,"altitude",String.format(Locale.ROOT,"%.2f",menu.value(5) / 100.0));
-        if (asteroid) {
-            g.drawString(font, Component.translatable("gui.orionstech.mining.drills", menu.miningDrills()), 190, y + 4 * gap,
-                    menu.miningDrills() == 0 ? 0xFF7878 : 0x8DE0AE, false);
-        } else line(g,y + 4 * gap,"max_flight",String.format(Locale.ROOT,"%.1f",menu.value(11) / 100.0));
-        line(g,y + 5 * gap,"speed",String.format(Locale.ROOT,"%.2f",menu.value(6) / 100.0));
-        String phase = RocketFlight.Phase.values()[Math.clamp(menu.value(4),0,RocketFlight.Phase.values().length - 1)].name().toLowerCase(Locale.ROOT);
-        line(g,y + 6 * gap,"phase",Component.translatable("gui.spaced_core.rocket.phase." + phase));
-        if (menu.value(0) > menu.value(1) * RocketFlight.BLOCKS_PER_ENGINE) {
-            g.drawWordWrap(font, Component.translatable("gui.spaced_core.rocket.overweight"),
-                    190, compact ? 122 : tanks ? 141 : 163, imageWidth - 202, 0xF0AF88);
+        g.drawString(font, playerInventoryTitle, LEFT, menu.playerInventoryStartY() - 13, heading, false);
+        drawTelemetry(g);
+        if (menu.fluidTankGroupCount() == 0) return;
+        g.drawString(font, Component.translatable("gui.spaced_core.rocket.fluid_tanks"), RIGHT, menu.fluidStartY() - 13, heading, false);
+        for (int group = menu.firstFluidGroup(); group < menu.firstFluidGroup() + menu.visibleFluidRows(); group++) {
+            var text = Component.translatable("gui.spaced_core.rocket.fluid_tank_group", group + 1,
+                    menu.fluidStack(group).getAmount(), menu.fluidCapacity(group));
+            int x = menu.fluidFilterX(group) + 21;
+            int end = fluidBar.scrollable() ? fluidBar.x - 3 : imageWidth - 8;
+            fitted(g, text, x, menu.fluidSlotY(group) + 4, end - x, heading);
         }
-        line(g,compact ? 111 : tanks ? 128 : 186,"oxygen",menu.value(8),menu.value(9));
-        if (menu.fluidTankGroupCount() > 0) {
-            g.drawString(font,Component.translatable("gui.spaced_core.rocket.fluid_tanks"),190,menu.fluidStartY() - 13,0xD5D8DF,false);
-            for (int group = menu.firstFluidGroup(); group < menu.firstFluidGroup() + menu.visibleFluidRows(); group++) {
-                var text = Component.translatable("gui.spaced_core.rocket.fluid_tank_group", group + 1,
-                        menu.fluidStack(group).getAmount(), menu.fluidCapacity(group));
-                int width = (fluidBar.scrollable() ? fluidBar.x : imageWidth - 6) - 232;
-                g.drawString(font, font.plainSubstrByWidth(text.getString(), width), 230, menu.fluidSlotY(group) + 3, 0xA5E2C3, false);
-            }
-        }
-        g.drawString(font,playerInventoryTitle,12,menu.playerInventoryStartY() - 12,0xBFC5CE,false);
     }
-    private void line(GuiGraphics g, int y, String key, Object... values) { g.drawString(font,Component.translatable("gui.spaced_core.rocket." + key,values),190,y,0xD5D8DF,false); }
+
+    private void drawTelemetry(GuiGraphics g) {
+        int weightLimit = menu.value(1) * RocketFlight.BLOCKS_PER_ENGINE;
+        List<FormattedCharSequence> warning = !menu.hasCreativeEngine() && menu.value(0) > weightLimit
+                ? font.split(Component.translatable("gui.spaced_core.rocket.overweight"), textWidth()) : List.of();
+        int lines = 8 + warning.size();
+        int height = terminalBottom() - TERMINAL_TOP;
+        int gap = Math.min(18, (height - 4) / lines);
+        int y = TERMINAL_TOP + (height - (lines - 1) * gap - font.lineHeight) / 2;
+        line(g, y, "weight", menu.value(0), menu.hasCreativeEngine() ? "∞" : weightLimit);
+        if (menu.hasInfiniteFuel()) {
+            fitted(g, Component.translatable("gui.orionstech.rocket.infinite_fuel"), RIGHT + 6, y + gap, textWidth(), MultiblockTerminal.TEXT);
+        } else line(g, y + gap, "fuel", String.format(Locale.ROOT, "%.1f", menu.value(2) / 2.0), menu.value(3));
+        boolean asteroid = launchType == RocketMenu.LaunchType.MINING;
+        line(g, y + 2 * gap, "consumption", asteroid || menu.hasInfiniteFuel() ? 0 : menu.value(0) * 10);
+        line(g, y + 3 * gap, "altitude", String.format(Locale.ROOT, "%.2f", menu.value(5) / 100.0));
+        if (asteroid) {
+            fitted(g, Component.translatable("gui.orionstech.mining.drills", menu.miningDrills()), RIGHT + 6, y + 4 * gap,
+                    textWidth(), menu.miningDrills() == 0 ? 0xFFFF7878 : 0xFF8DE0AE);
+        } else {
+            line(g, y + 4 * gap, "max_flight", menu.hasInfiniteFuel() ? "∞" : String.format(Locale.ROOT, "%.1f", menu.value(11) / 100.0));
+        }
+        line(g, y + 5 * gap, "speed", String.format(Locale.ROOT, "%.2f", menu.value(6) / 100.0));
+        var phases = RocketFlight.Phase.values();
+        String phase = phases[Math.clamp(menu.value(4), 0, phases.length - 1)].name().toLowerCase(Locale.ROOT);
+        line(g, y + 6 * gap, "phase", Component.translatable("gui.spaced_core.rocket.phase." + phase));
+        line(g, y + 7 * gap, "oxygen", menu.value(8), menu.value(9));
+        for (int i = 0; i < warning.size(); i++) {
+            g.drawString(font, warning.get(i), RIGHT + 6, y + (8 + i) * gap, 0xFFFFB481, false);
+        }
+    }
+
+    private int textWidth() { return imageWidth - RIGHT - 8 - 12; }
+
+    private void line(GuiGraphics g, int y, String key, Object... values) {
+        fitted(g, Component.translatable("gui.spaced_core.rocket." + key, values), RIGHT + 6, y, textWidth(), MultiblockTerminal.TEXT);
+    }
+
+    private void fitted(GuiGraphics g, Component text, int x, int y, int width, int color) {
+        int length = font.width(text);
+        if (length <= width) {
+            g.drawString(font, text, x, y, color, false);
+            return;
+        }
+        float scale = (float) width / length;
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1F - scale) * font.lineHeight / 2F, 0);
+        g.pose().scale(scale, scale, 1F);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
+    }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g,mouseX,mouseY,partialTick);
@@ -178,11 +304,11 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
             if (!scrollable()) return;
             int left = leftPos + x, top = thumbY(), bottom = top + thumbHeight();
             boolean active = dragging == this || contains(mouseX, mouseY, false);
-            g.fill(left, topPos + y, left + BAR_WIDTH, topPos + y + height(), 0xFF080B10);
-            g.fill(left + 1, top, left + BAR_WIDTH - 1, bottom, active ? 0xFF89C6E9 : 0xFF60778B);
-            g.fill(left + 1, top, left + BAR_WIDTH - 1, top + 1, 0xFFB3D4E5);
+            g.fill(left, topPos + y, left + BAR_WIDTH, topPos + y + height(), ModGuiStyle.SLOT_BORDER);
+            g.fill(left + 1, top, left + BAR_WIDTH - 1, bottom, active ? 0xFF55BCE8 : ModGuiStyle.SLOT_BACKGROUND);
+            g.fill(left + 1, top, left + BAR_WIDTH - 1, top + 1, 0xFFEEEEEE);
             int mid = (top + bottom) / 2;
-            for (int dy = -2; dy <= 2; dy += 2) g.fill(left + 3, mid + dy, left + 7, mid + dy + 1, 0xFF233441);
+            for (int dy = -2; dy <= 2; dy += 2) g.fill(left + 3, mid + dy, left + 7, mid + dy + 1, ModGuiStyle.SLOT_BORDER);
         }
 
         void scrollTo(int row) {
@@ -249,20 +375,16 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
     public int fluidFilterSlotTop(int group) { return topPos + menu.fluidFilterY(group); }
     public void setFluidFilterFromRecipeViewer(int group, Fluid fluid) { if (fluid != null && fluid != Fluids.EMPTY) button(RocketMenu.fluidFilterButtonId(group,fluid)); }
 
-    private static void drawSlot(GuiGraphics g,int x,int y) { g.fill(x,y,x+18,y+18,0xFF0B0D11); g.fill(x+1,y+1,x+17,y+17,0xFF505761); g.fill(x+2,y+2,x+16,y+16,0xFF1B1F26); }
-    private void drawFluidSlot(GuiGraphics g,int x,int y,FluidStack stack,float ratio,int mouseX,int mouseY) {
+    private void drawFluidSlot(GuiGraphics g, int x, int y, FluidStack stack, float ratio, boolean filter, int mouseX, int mouseY) {
         ModGuiStyle.fluidSlot(g, x, y);
-        if (!stack.isEmpty()) drawFluid(g, stack, x + 1, y + 1, 14, 14, ratio);
-        if (mouseX >= x && mouseX < x+16 && mouseY >= y && mouseY < y+16) g.fill(x,y,x+16,y+16,0x66FFFFFF);
+        if (!stack.isEmpty()) {
+            FluidTankScreen.drawFluid(g, stack, x, y, 16, 16, ratio, filter ? 0.48F : 1F);
+            if (filter) SlotFilterClient.outline(g, x, y, 2, false);
+        }
+        if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) g.fill(x, y, x + 16, y + 16, 0x66FFFFFF);
     }
+
     private boolean overFluidTank(int group,double x,double y) { return over(x,y,menu.fluidSlotX(group),menu.fluidSlotY(group)); }
     private boolean overFluidFilter(int group,double x,double y) { return over(x,y,menu.fluidFilterX(group),menu.fluidFilterY(group)); }
     private boolean over(double x,double y,int slotX,int slotY) { return x >= leftPos+slotX && x < leftPos+slotX+16 && y >= topPos+slotY && y < topPos+slotY+16; }
-    private static void drawFluid(GuiGraphics g,FluidStack stack,int x,int y,int width,int height,float ratio) {
-        IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(stack.getFluid()); ResourceLocation texture = ext.getStillTexture(stack);
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(texture == null ? WATER_STILL : texture);
-        int tint=ext.getTintColor(stack); float alpha=((tint>>>24)&255)/255F;
-        g.setColor(((tint>>16)&255)/255F,((tint>>8)&255)/255F,(tint&255)/255F,alpha<=0?1F:alpha);
-        int filled=Math.max(1,Math.round(height*Math.clamp(ratio,0F,1F))); g.blit(x,y+height-filled,0,width,filled,sprite); g.setColor(1F,1F,1F,1F);
-    }
 }

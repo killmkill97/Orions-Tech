@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:kanthal_wire_4mm"
+    },
+    {
+      "item": "orionstech:kanthal_wire_4mm"
+    },
+    {
+      "item": "orionstech:kanthal_wire_4mm"
+    },
+    {
+      "item": "orionstech:kanthal_wire_4mm"
+    }
+  ],
+  "result": {
+    "id": "orionstech:kanthal_wire_16mm",
+    "count": 1
+  }
+}

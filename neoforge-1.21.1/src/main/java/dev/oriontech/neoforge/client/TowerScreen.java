@@ -20,7 +20,7 @@ public final class TowerScreen extends VoltageMachineScreen<TowerMenu> {
         gasMode=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(modeLabel(),b->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,TowerMenu.MODE_BUTTON))
                 .bounds(leftPos+imageWidth-154,topPos+4,148,18).build());
     }
-    private Component modeLabel(){return Component.translatable(menu.value(7)==1?"screen.orionstech.tower.gas_hv":"screen.orionstech.tower.gas_basic");}
+    private Component modeLabel(){return Component.translatable(menu.value(7)==1?"screen.orionstech.tower.fractionation":"screen.orionstech.tower.gas_basic");}
     @Override protected void containerTick(){super.containerTick();gasMode.setMessage(modeLabel());gasMode.active=menu.value(2)==0;}
     private static final int TEXT=MultiblockTerminal.TEXT;
     public TowerScreen(TowerMenu menu,Inventory inventory,Component title){super(menu,inventory,title);imageWidth=380;imageHeight=230;}
@@ -55,7 +55,7 @@ public final class TowerScreen extends VoltageMachineScreen<TowerMenu> {
             }
             for(int column=0;column<previews.size();column++){
                 var preview=previews.get(column);
-                int x=16+column*180;
+                int x=16+column*(imageWidth-32)/previews.size();
                 var feed=BuiltInRegistries.FLUID.get(preview.fluidInputs().getFirst().fluidId());
                 g.drawString(font,Component.translatable("screen.orionstech.tower.preview",
                         Component.translatable(feed.getFluidType().getDescriptionId())),x,y+10,TEXT,false);

@@ -1,0 +1,33 @@
+{
+  "required_coil_grade": 1,
+  "energy_per_tick": 96,
+  "required_structure": "main",
+  "multiblock": "orionstech:thermobaric_metallurgical_complex",
+  "hooks": {
+    "on_processing_tick": "orionstech:ebf/tick",
+    "on_start": "orionstech:ebf/start"
+  },
+  "duration_ticks": 5760,
+  "item_inputs": [
+    {
+      "item": "orionstech:iron_dust",
+      "count": 12
+    },
+    {
+      "item": "orionstech:nickel_dust",
+      "count": 3
+    },
+    {
+      "item": "orionstech:aluminum_dust",
+      "count": 1
+    }
+  ],
+  "category": "blast_furnace",
+  "item_outputs": [
+    {
+      "item": "orionstech:kanthal_ingot",
+      "count": 16
+    }
+  ],
+  "restrict_input_smelting": false
+}

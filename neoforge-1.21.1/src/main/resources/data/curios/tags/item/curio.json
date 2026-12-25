@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "orionstech:hostile_entity_deprogrammer",
-    "orionstech:personal_suspensor"
+    "orionstech:personal_suspensor",
+    "orionstech:energy_battery",
+    "orionstech:large_energy_battery",
+    "orionstech:energy_orb"
   ]
 }

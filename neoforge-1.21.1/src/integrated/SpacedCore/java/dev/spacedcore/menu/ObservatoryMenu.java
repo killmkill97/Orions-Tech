@@ -5,7 +5,13 @@ import dev.spacedcore.item.RocketLinkerItem;
 import dev.spacedcore.registry.NFContent;
 import dev.spacedcore.space.PlanetEnvironment;
 import dev.spacedcore.network.ObservatoryScreenStatePayload;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import dev.spacedcore.network.AsteroidPayload;
+import dev.spacedcore.network.OrbitalStationPayload;
+import dev.spacedcore.rocket.OrbitalStations;
+import dev.spacedcore.rocket.RocketStructure;
+import dev.spacedcore.space.OrbitDimensions;
+import net.minecraft.network.chat.Component;
 import dev.spacedcore.rocket.AsteroidMission.Flight;
 import dev.spacedcore.rocket.RocketEntity;
 import dev.spacedcore.space.AsteroidBelt;
@@ -113,10 +119,19 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
     public static final int DATA_SELECTED_MOON = 40;
     public static final int DATA_SELECTED_ANALYZED = 41;
     public static final int DATA_ASTEROID_JOB = 42;
-    public static final int DATA_COUNT = 43;
+    public static final int DATA_POWER_BLOCKED = 43;
+    public static final int DATA_COUNT = 44;
 
     private ServerPlayer viewer;
     private AsteroidBelt belt;
+    @Nullable private OrbitalStationPayload stationPage;
+    private long stationRevision = -1;
+    private long nextStationAction;
+    private long filterRevision = -1;
+    private AsteroidPayload.Filters filters = new AsteroidPayload.Filters(0, java.util.List.of(), java.util.List.of());
+    public void updateFilters(AsteroidPayload.Filters filters) { this.filters = filters; }
+    public AsteroidPayload.Filters filters() { return filters; }
+
     private long asteroidRevision = -1;
     private long catalogRevision = -1;
     private int[] sentRemaining;
@@ -131,8 +146,24 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
     @Nullable
     private final ObservatoryBlockEntity observatory;
 
-    public ObservatoryMenu(int containerId, Inventory inventory) {
+    // Seed the view before the first screen init. Ordinary data slots arrive after the open packet.
+    private static final int[] VIEW_FIELDS = {DATA_CONTROLLER_KIND, DATA_VIEW, DATA_SYSTEM_INDEX,
+            DATA_SYSTEM_COUNT, DATA_PLANET_INDEX, DATA_STATUS, DATA_STRUCTURE_FORMED};
+    @Nullable private ObservatoryScreenStatePayload initialView;
+
+    public ObservatoryMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
         this(containerId, inventory, new SimpleContainerData(DATA_COUNT), null);
+        for (int field : VIEW_FIELDS) data.set(field, buffer.readVarInt());
+        initialView = ObservatoryScreenStatePayload.STREAM_CODEC.decode(buffer);
+    }
+
+    public void writeView(RegistryFriendlyByteBuf buffer) {
+        for (int field : VIEW_FIELDS) buffer.writeVarInt(data.get(field));
+        ObservatoryScreenStatePayload.STREAM_CODEC.encode(buffer, observatory.screenStatePayload(containerId));
+    }
+
+    @Nullable public ObservatoryScreenStatePayload initialView() {
+        return initialView;
     }
 
     public ObservatoryMenu(int containerId, Inventory inventory, ObservatoryBlockEntity observatory) {
@@ -158,15 +189,20 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.linkerContainer, 0, 390, 22) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() instanceof RocketLinkerItem;
+                return canOperatePanel() && stack.getItem() instanceof RocketLinkerItem;
+            }
+
+            @Override
+            public boolean mayPickup(Player player) {
+                return canOperatePanel() && super.mayPickup(player);
             }
 
             @Override
             public boolean isActive() {
-                return data.get(DATA_CONTROLLER_KIND)
+                return canOperatePanel() && (data.get(DATA_CONTROLLER_KIND)
                         == dev.spacedcore.block.ObservatoryBlock.Kind.OBSERVATORY.ordinal()
                         || data.get(DATA_CONTROLLER_KIND)
-                        == dev.spacedcore.block.ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER.ordinal();
+                        == dev.spacedcore.block.ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER.ordinal());
             }
 
         });
@@ -221,7 +257,7 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= this.slots.size()) return ItemStack.EMPTY;
+        if (!canOperatePanel() || index < 0 || index >= this.slots.size()) return ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack source = slot.getItem();
@@ -242,6 +278,7 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (!canOperatePanel() || player.isSpectator() || !stillValid(player)) return false;
         boolean ordinaryButton = id >= BUTTON_SOLAR && id <= BUTTON_CONNECT_SATELLITE;
         boolean planetButton = id >= BUTTON_SELECT_PLANET_BASE && id < BUTTON_SELECT_PLANET_BASE + 26;
         boolean moonButton = id >= BUTTON_SELECT_MOON_BASE && id < BUTTON_SELECT_MOON_BASE + 64;
@@ -264,9 +301,22 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (belt == null || --syncCooldown > 0) return;
+        if (belt == null || !canOperatePanel() || --syncCooldown > 0) return;
         syncCooldown = 10;
+        syncStations(0);
         syncFlights();
+        if (filterRevision != observatory.filterRevision() || catalogRevision != belt.catalogRevision()) {
+            filterRevision = observatory.filterRevision();
+            var pinned = observatory.discardedTypes();
+            var types = new java.util.LinkedHashSet<>(AsteroidConfig.typeIds());
+            types.addAll(pinned);
+            for (var body : belt.bodies()) if (body.scanned()) types.add(body.type().id());
+            var updated = new AsteroidPayload.Filters(containerId, java.util.List.copyOf(types), pinned);
+            if (!updated.equals(filters)) {
+                filters = updated;
+                PacketDistributor.sendToPlayer(viewer, filters);
+            }
+        }
         if (asteroidRevision == belt.revision()) return;
         asteroidRevision = belt.revision();
         if (catalogRevision != belt.catalogRevision()) {
@@ -315,6 +365,7 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
     public long flightSyncTick() { return flightSyncTick; }
 
     public void asteroidAction(ServerPlayer player, AsteroidPayload.Action action) {
+        if (!canOperatePanel() || player.isSpectator() || !stillValid(player)) return;
         if (action.operation() == AsteroidPayload.RECALL) {
             if (observatory == null || player != viewer || player.level() != observatory.getLevel()
                     || !stillValid(player) || !observatory.availableForMissions()) return;
@@ -323,11 +374,16 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
                     && rocket.recallMining(action.id())) syncCooldown = 0;
             return;
         }
-        if (observatory != null && player == viewer) observatory.asteroidAction(player, action);
+        if (observatory != null && player == viewer) {
+            observatory.asteroidAction(player, action);
+            syncCooldown = 0;
+        }
     }
 
     public void updateAsteroids(AsteroidPayload payload) { catalog = payload; }
+    public boolean hasAsteroidCatalog() { return catalog.containerId() == containerId; }
     public AsteroidPayload asteroids() { return catalog; }
+    public boolean powerBlocked() { return data.get(DATA_POWER_BLOCKED) != 0; }
     public int asteroidJob() { return data.get(DATA_ASTEROID_JOB); }
 
     public int observationProgress() {
@@ -448,6 +504,12 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
         return this.data.get(DATA_STRUCTURE_FORMED) != 0;
     }
 
+    public boolean canOperatePanel() {
+        int kind = controllerKind();
+        return structureFormed() || (kind != dev.spacedcore.block.ObservatoryBlock.Kind.OBSERVATORY.ordinal()
+                && kind != dev.spacedcore.block.ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER.ordinal());
+    }
+
     public int buildProgress() {
         return Math.max(0, this.data.get(DATA_BUILD_PROGRESS));
     }
@@ -472,12 +534,77 @@ public final class ObservatoryMenu extends AbstractContainerMenu {
         return this.data.get(DATA_DOWNLOAD_DATA_ENABLED) != 0;
     }
 
+    @Nullable public OrbitalStationPayload stations() { return stationPage; }
+    public void receiveStations(OrbitalStationPayload payload) { stationPage = payload; }
+
+    private void syncStations(int step) {
+        if (observatory == null || viewer == null) return;
+        var dimension = observatory.selectedOrbit();
+        if (dimension == null) return;
+        var data = OrbitalStations.get(viewer.serverLevel().getServer());
+        boolean sameBody = stationPage != null && stationPage.orbit().equals(dimension.location());
+        if (sameBody && step == 0 && stationRevision == data.revision()) return;
+        stationRevision = data.revision();
+        var entries = data.stations(dimension);
+        int size = OrbitalStationPayload.PAGE_SIZE;
+        int pages = Math.max(1, (entries.size() + size - 1) / size);
+        int page = sameBody ? Math.clamp(stationPage.page() + step, 0, pages - 1) : 0;
+        var rows = entries.subList(page * size, Math.min(entries.size(), (page + 1) * size)).stream()
+                .map(s -> new OrbitalStationPayload.Row(s.id(), s.location().pos(), s.name(), s.dock())).toList();
+        stationPage = new OrbitalStationPayload(containerId, dimension.location(), page, pages, rows);
+        PacketDistributor.sendToPlayer(viewer, stationPage);
+    }
+
+    public void stationAction(ServerPlayer player, OrbitalStationPayload.Action action) {
+        if (player != viewer || player.isSpectator() || observatory == null || stationPage == null
+                || player.level() != observatory.getLevel() || !stillValid(player) || !canOperatePanel()
+                || busy() || asteroidJob() != 0 || player.level().getGameTime() < nextStationAction) return;
+        var dimension = observatory.selectedOrbit();
+        if (dimension == null || !stationPage.orbit().equals(dimension.location())) return;
+        nextStationAction = player.level().getGameTime() + 2;
+        if (action.step() == 1 || action.step() == -1) {
+            syncStations(action.step());
+            return;
+        }
+        if (action.step() != 0 || !hasLinker() || stationPage.rows().stream()
+                .noneMatch(row -> row.id().equals(action.station()))) return;
+        var server = player.serverLevel().getServer();
+        var station = OrbitalStations.get(server).station(action.station());
+        if (station == null || !station.built() || !station.location().dimension().equals(dimension)) return;
+        var level = OrbitDimensions.ensure(server, dimension);
+        BlockPos pos = station.location().pos();
+        BlockPos center = null;
+        if (level != null) {
+            if (station.dock()) {
+                var pad = RocketStructure.findStationPad(level, pos).pad();
+                if (pad != null) center = pad.center();
+            } else if (OrbitalStations.validPlatform(level, pos)) {
+                center = pos;
+            }
+        }
+        if (center == null || level == null) {
+            player.displayClientMessage(Component.translatable(station.dock()
+                    ? "message.orionstech.rocket.invalid_pad" : "message.orionstech.orbit.missing"), true);
+            return;
+        }
+        if (OrbitalStations.occupied(level, center)) {
+            player.displayClientMessage(Component.translatable("message.orionstech.orbit.occupied"), true);
+            return;
+        }
+        var stack = linkerContainer.getItem(0);
+        boolean linked = station.dock()
+                ? RocketLinkerItem.setStationWithConfirmation(stack, dimension, pos, station.name(), player)
+                : RocketLinkerItem.setTargetWithConfirmation(stack, dimension, pos, player);
+        linkerContainer.setChanged();
+        if (linked) player.displayClientMessage(Component.translatable("message.orionstech.orbit.linked", center.toShortString()), true);
+    }
+
     public boolean hasLinker() {
         return this.getSlot(0).hasItem() && this.getSlot(0).getItem().getItem() instanceof RocketLinkerItem;
     }
 
     public void saveScreenState(ObservatoryScreenStatePayload payload) {
-        if (this.observatory != null) {
+        if (this.observatory != null && canOperatePanel()) {
             this.observatory.setScreenState(payload);
         }
     }

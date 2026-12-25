@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "C": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "G": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "E": {
+      "item": "orionstech:duralumin_ring"
+    },
+    "D": {
+      "item": "orionstech:duralumin_rod"
+    },
+    "F": {
+      "item": "orionstech:duralumin_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:duralumin_rotor"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "orionstech:block/precision_fluid_valve",
+    "particle": "#base",
+    "output": "kmutliblock:block/machine_front/output_hatch",
+    "input": "kmutliblock:block/machine_front/input_hatch",
+    "signal": "orionstech:block/machine_front/redstone_controller"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0], "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#base" },
+        "south": { "texture": "#base" },
+        "west": { "texture": "#base" },
+        "east": { "texture": "#base" },
+        "up": { "texture": "#base" },
+        "down": { "texture": "#base" }
+      }
+    },
+    {
+      "from": [-0.02, 0, -0.02], "to": [16, 16, 16.02],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#output" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#input" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#signal" }
+      }
+    }
+  ]
+}

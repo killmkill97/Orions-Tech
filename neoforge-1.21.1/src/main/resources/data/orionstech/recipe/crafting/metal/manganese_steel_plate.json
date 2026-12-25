@@ -1,0 +1,24 @@
+{
+  "key": {
+    "H": {
+      "item": "orionstech:manganese_steel_ingot"
+    },
+    "E": {
+      "item": "orionstech:manganese_steel_ingot"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:manganese_steel_plate"
+  }
+}

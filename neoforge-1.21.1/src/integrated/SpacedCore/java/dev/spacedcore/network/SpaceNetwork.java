@@ -4,7 +4,6 @@ import dev.spacedcore.client.ClientSpaceCatalog;
 import dev.spacedcore.client.ClientRocketPassengerSync;
 import dev.spacedcore.client.RocketFacilityScreen;
 import dev.spacedcore.client.SpaceSuitHud;
-import dev.spacedcore.block.entity.ObservatoryBlockEntity;
 import dev.spacedcore.menu.ObservatoryMenu;
 import dev.spacedcore.rocket.RocketEntity;
 import dev.spacedcore.rocket.RocketFacilityMenu;
@@ -14,7 +13,6 @@ import java.util.UUID;
 import dev.spacedcore.space.SpaceSuitSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -29,6 +27,18 @@ public final class SpaceNetwork {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         AsteroidPayload.register(registrar);
+        AsteroidTablePayload.register(registrar);
+        RocketTrafficPayload.register(registrar);
+        OrbitalStationPayload.register(registrar);
+        dev.spacedcore.rocket.OrbitScenes.register(registrar);
+        registrar.playToServer(RocketSpeedPayload.TYPE, RocketSpeedPayload.CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player && !player.isSpectator()
+                            && player.containerMenu instanceof dev.spacedcore.rocket.RocketMenu menu
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)) {
+                        menu.setCruiseSpeed(payload.speed());
+                    }
+                }));
         dev.spacedcore.snet.MissionMenu.register(registrar);
         registrar.playToClient(
                 SpaceCatalogPayload.TYPE,
@@ -59,20 +69,14 @@ public final class SpaceNetwork {
                 SpaceSuitStatusPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> SpaceSuitHud.setStatus(payload))
         );
-        registrar.playBidirectional(
+        registrar.playToServer(
                 ObservatoryScreenStatePayload.TYPE,
                 ObservatoryScreenStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
-                    if (context.flow() == PacketFlow.CLIENTBOUND) {
-                        if (Minecraft.getInstance().screen
-                                instanceof dev.spacedcore.client.ObservatoryScreen screen) {
-                            screen.receiveScreenState(payload);
-                        }
-                        return;
-                    }
                     if (context.player() instanceof ServerPlayer player
+                            && !player.isSpectator()
                             && player.containerMenu instanceof ObservatoryMenu menu
-                            && menu.containerId == payload.containerId()) {
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)) {
                         menu.saveScreenState(payload);
                     }
                 })
@@ -82,7 +86,8 @@ public final class SpaceNetwork {
                 RenameCelestialPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (!(context.player() instanceof ServerPlayer player)
-                            || !(player.containerMenu instanceof ObservatoryMenu)
+                            || player.isSpectator() || !(player.containerMenu instanceof ObservatoryMenu menu)
+                            || !menu.stillValid(player) || !menu.canOperatePanel()
                             || (payload.systemIndex() < 0 && payload.bodyType() != RenameCelestialPayload.SATELLITE)) {
                         return;
                     }
@@ -118,9 +123,9 @@ public final class SpaceNetwork {
                 RocketStationNamePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (!(context.player() instanceof ServerPlayer player)
-                            || !(player.containerMenu instanceof RocketFacilityMenu menu)
-                            || menu.containerId != payload.containerId()
-                            || menu.loader()) {
+                            || player.isSpectator() || !(player.containerMenu instanceof RocketFacilityMenu menu)
+                            || !menu.stillValid(player)
+                            || menu.containerId != payload.containerId()) {
                         return;
                     }
                     menu.setStationName(payload.name());
@@ -182,14 +187,6 @@ public final class SpaceNetwork {
 
     public static void sendObservatoryScreenState(ObservatoryScreenStatePayload payload) {
         PacketDistributor.sendToServer(payload);
-    }
-
-    public static void sendObservatoryScreenState(
-            ServerPlayer player,
-            int containerId,
-            ObservatoryBlockEntity observatory
-    ) {
-        PacketDistributor.sendToPlayer(player, observatory.screenStatePayload(containerId));
     }
 
     public static void sendRocketPassengerSync(ServerPlayer player, RocketEntity rocket, boolean serverMounted) {

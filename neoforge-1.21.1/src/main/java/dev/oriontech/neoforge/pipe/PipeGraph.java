@@ -23,7 +23,9 @@ public final class PipeGraph {
         }
     }
     public record Route(List<Integer> segments) {}
-    private record RouteKey(int from, int to, int temperature) {}
+    public record Filter(Object key, java.util.function.IntPredicate allows) {}
+    private record RouteKey(int from, int to, int temperature, Object filterKey) {}
+    public void clearRoutes() { routeCache.clear(); }
     public final List<Segment> segments = new ArrayList<>();
     public final Map<Long, Integer> membership = new HashMap<>();
     private final Map<RouteKey, Optional<Route>> routeCache = new LinkedHashMap<>(16, .75F, true) {
@@ -75,21 +77,29 @@ public final class PipeGraph {
         return route(from,to,temperature,tick,0);
     }
     public Route route(int from,int to,int temperature,long tick,int boost) {
-        RouteKey key = new RouteKey(from, to, temperature);
-        Optional<Route> cached = routeCache.computeIfAbsent(key,
-                ignored -> Optional.ofNullable(search(from, to, temperature, tick, false,0)));
+        return route(from,to,temperature,tick,boost,null);
+    }
+    private Optional<Route> cached(int from,int to,int temperature,long tick,Filter filter) {
+        RouteKey key = new RouteKey(from,to,temperature,filter==null?null:filter.key());
+        return routeCache.computeIfAbsent(key,
+                ignored -> Optional.ofNullable(search(from,to,temperature,tick,false,0,filter)));
+    }
+    public Route route(int from,int to,int temperature,long tick,int boost,Filter filter) {
+        Optional<Route> cached = cached(from,to,temperature,tick,filter);
         if (cached.isEmpty()) return null;
         Route route = cached.get();
-        return remaining(route,tick,boost) > 0 ? route : search(from,to,temperature,tick,true,boost);
+        return remaining(route,tick,boost) > 0 ? route : search(from,to,temperature,tick,true,boost,filter);
     }
 
     public boolean hasThermalRoute(int from, int to, int temperature, long tick) {
-        RouteKey key = new RouteKey(from, to, temperature);
-        return routeCache.computeIfAbsent(key,
-                ignored -> Optional.ofNullable(search(from, to, temperature, tick, false,0))).isPresent();
+        return hasThermalRoute(from,to,temperature,tick,null);
+    }
+    public boolean hasThermalRoute(int from,int to,int temperature,long tick,Filter filter) {
+        return cached(from,to,temperature,tick,filter).isPresent();
     }
 
-    private Route search(int from, int to, int temperature, long tick, boolean residual,int boost) {
+    private Route search(int from, int to, int temperature, long tick, boolean residual,int boost,Filter filter) {
+        if(filter!=null && !filter.allows.test(from))return null;
         int[] previous = new int[segments.size()]; Arrays.fill(previous, -2);
         ArrayDeque<Integer> queue = new ArrayDeque<>();
         if (segments.get(from).maxCelsius < temperature || residual && segments.get(from).remaining(tick)+boost <= 0) return null;
@@ -104,7 +114,7 @@ public final class PipeGraph {
             for (int next : segments.get(id).entries.keySet()) {
                 Segment segment = segments.get(next);
                 if (previous[next] != -2 || segment.maxCelsius < temperature
-                        || residual && segment.remaining(tick) <= 0) continue;
+                        || residual && segment.remaining(tick) <= 0 || filter!=null && !filter.allows.test(next)) continue;
                 previous[next] = id; queue.add(next);
             }
         }

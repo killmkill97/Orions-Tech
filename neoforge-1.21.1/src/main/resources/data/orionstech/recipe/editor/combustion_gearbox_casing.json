@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 1024,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:combustion_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:titanium_plate",
+      "count": 4
+    },
+    {
+      "item": "orionstech:titanium_ring",
+      "count": 1
+    },
+    {
+      "item": "orionstech:naval_brass_rod",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:combustion_gearbox_casing",
+      "count": 2
+    }
+  ]
+}

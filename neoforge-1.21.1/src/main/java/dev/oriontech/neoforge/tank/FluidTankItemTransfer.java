@@ -1,6 +1,7 @@
 package dev.oriontech.neoforge.tank;
 
 import dev.oriontech.neoforge.registry.ModTanks;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +15,47 @@ public final class FluidTankItemTransfer {
 
     public static boolean isTankItem(ItemStack stack) {
         return FluidTankBlock.itemCapacity(stack) > 0;
+    }
+
+    public static FluidStack contents(ItemStack stack) {
+        return isTankItem(stack) ? stack.getOrDefault(ModTanks.CONTENT.get(), SimpleFluidContent.EMPTY).copy() : FluidStack.EMPTY;
+    }
+
+    /** Supply a recipe from portable tanks only. Reserve space for a split tank before filling. */
+    public static void supply(Inventory inventory, IFluidHandler target, FluidStack fluid, int remaining) {
+        for (int i = 0; i < inventory.items.size() && remaining > 0; i++) {
+            var tanks = inventory.items.get(i);
+            var content = contents(tanks);
+            if (content.isEmpty() || !FluidStack.isSameFluidSameComponents(content, fluid)) continue;
+            while (!tanks.isEmpty() && remaining > 0) {
+                var offer = content.copyWithAmount(Math.min(remaining, content.getAmount()));
+                int accepted = target.fill(offer, IFluidHandler.FluidAction.SIMULATE);
+                if (accepted <= 0) return;
+                var result = tanks.copyWithCount(1);
+                setContents(result, content.copyWithAmount(content.getAmount() - accepted));
+                int destination = i;
+                if (tanks.getCount() > 1) {
+                    destination = inventory.getSlotWithRemainingSpace(result);
+                    if (destination < 0) destination = inventory.getFreeSlot();
+                    if (destination < 0) break;
+                }
+                int moved = target.fill(offer.copyWithAmount(accepted), IFluidHandler.FluidAction.EXECUTE);
+                if (moved <= 0) return;
+                if (moved != accepted) setContents(result, content.copyWithAmount(content.getAmount() - moved));
+                remaining -= moved;
+                if (destination == i) {
+                    inventory.setItem(i, result);
+                    break;
+                }
+                tanks.shrink(1);
+                inventory.placeItemBackInInventory(result);
+            }
+        }
+    }
+
+    private static void setContents(ItemStack tank, FluidStack content) {
+        if (content.isEmpty()) tank.remove(ModTanks.CONTENT.get());
+        else tank.set(ModTanks.CONTENT.get(), SimpleFluidContent.copyOf(content));
     }
 
     public static boolean transfer(ItemStack carried, IFluidHandler target) {
@@ -36,8 +78,7 @@ public final class FluidTankItemTransfer {
             int moved = action.simulate() ? offered : Math.min(content.getAmount(), target.fill(content.copyWithAmount(offered), action));
             if (moved <= 0) return false;
             content.shrink(moved);
-            if (content.isEmpty()) carried.remove(ModTanks.CONTENT.get());
-            else carried.set(ModTanks.CONTENT.get(), SimpleFluidContent.copyOf(content));
+            setContents(carried, content);
             return true;
         }
 

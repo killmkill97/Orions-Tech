@@ -1,5 +1,8 @@
 package dev.kmutliblock.recipe;
 
+import dev.oriontech.neoforge.machine.ParallelCosts;
+
+import dev.oriontech.neoforge.pressure.PressureRequirement;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -72,6 +75,15 @@ public final class MultiblockRecipeJsonReloadListener extends SimpleJsonResource
         }
         builder.duration(GsonHelper.getAsInt(json, "duration_ticks", 100));
         builder.energy_per_tick(GsonHelper.getAsLong(json, "energy_per_tick", 0L));
+        if (json.has("heat_per_fe")) builder.heat_per_fe(json.get("heat_per_fe").getAsDouble());
+        if (json.has("heat_per_tick")) builder.heat_per_tick(json.get("heat_per_tick").getAsDouble());
+        builder.pressure(PressureRequirement.read(json));
+        if (json.has("parallel_costs")) {
+            var defaults = dev.oriontech.neoforge.ebf.EbfRuntime.isFurnace(ResourceLocation.parse(multiblock))
+                    ? ParallelCosts.TMC : ParallelCosts.FIXED;
+            var costs = ParallelCosts.read(json, defaults);
+            builder.parallel_costs(costs.heat(), costs.pressure());
+        }
         builder.structure(GsonHelper.getAsString(json, "required_structure", ""));
         JsonObject hooks = GsonHelper.getAsJsonObject(json, "hooks", new JsonObject());
         builder.onStart(GsonHelper.getAsString(hooks, "on_start", ""));
@@ -105,6 +117,11 @@ public final class MultiblockRecipeJsonReloadListener extends SimpleJsonResource
         json.add("fluid_outputs", fluidOutputs);
         json.addProperty("duration_ticks", recipe.durationTicks());
         json.addProperty("energy_per_tick", recipe.energyPerTick());
+        if (recipe.microHuPerFe() >= 0) json.addProperty("heat_per_fe", java.math.BigDecimal.valueOf(recipe.microHuPerFe(), 6));
+        if (recipe.microHuPerTick() >= 0) json.addProperty("heat_per_tick", java.math.BigDecimal.valueOf(recipe.microHuPerTick(), 6));
+        if (recipe.pressure() != null) recipe.pressure().write(json);
+        // Inherited recipes must resolve missing settings against the destination machine.
+        if (recipe.parallelOverride() != null) recipe.parallelOverride().write(json);
         if (!recipe.requiredStructureId().isEmpty()) json.addProperty("required_structure", recipe.requiredStructureId());
         JsonObject hooks = new JsonObject();
         hooks.addProperty("on_start", recipe.onStart());

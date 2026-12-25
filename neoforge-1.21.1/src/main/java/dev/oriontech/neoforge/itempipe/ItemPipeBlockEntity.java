@@ -18,6 +18,8 @@ public final class ItemPipeBlockEntity extends BlockEntity {
     public final int[] cursors=new int[6];
     // 잘못된 외부 핸들러가 SIMULATE와 다른 결과를 돌려준 경우에만 미전달분을 보존한다.
     private final List<ItemStack> recovery=new ArrayList<>();
+    // Recomputed on load and topology/mode changes, never persisted.
+    boolean extracting;
     public ItemPipeBlockEntity(BlockPos pos,BlockState state){super(ModItemPipes.ENTITY.get(),pos,state);}
     public RobotArmSettings arm(Direction face){return arms[face.ordinal()];}
     public void attach(Direction face,ItemStack arm,int tier){if(arms[face.ordinal()]==null){arms[face.ordinal()]=new RobotArmSettings(arm,tier);changed();}}
@@ -26,7 +28,13 @@ public final class ItemPipeBlockEntity extends BlockEntity {
     public void recover(ItemStack stack){if(!stack.isEmpty()){recovery.add(stack.copy());setChanged();}}
     public List<ItemStack> recovery(){return recovery;}
     public void changed(){setChanged();if(level instanceof ServerLevel server){ItemPipeNetworks.changed(server,worldPosition);server.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),2);}}
-    public void cleanup(){if(level instanceof ServerLevel server&&Arrays.stream(arms).allMatch(Objects::isNull)&&!hasRecovery()){var state=getBlockState();if(state.getValue(ItemPipeBlock.CONTROL))server.setBlock(worldPosition,state.setValue(ItemPipeBlock.CONTROL,false),3);ItemPipeConnections.apply(server,worldPosition);}}
+    public boolean hasArms() {
+        for (var arm : arms) if (arm != null) return true;
+        return false;
+    }
+    public void cleanup(){
+        if(level instanceof ServerLevel server && !hasArms() && !hasRecovery()) ItemPipeConnections.apply(server,worldPosition);
+    }
     public void dropContents(){if(level==null||level.isClientSide)return;for(int i=0;i<6;i++){if(arms[i]!=null)Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+.5,worldPosition.getZ()+.5,arms[i].arm());arms[i]=null;}for(var stack:recovery)Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+.5,worldPosition.getZ()+.5,stack);recovery.clear();}
     @Override public void onLoad(){super.onLoad();if(level instanceof ServerLevel server)ItemPipeNetworks.activate(server,this);}
     @Override public void setRemoved(){if(level instanceof ServerLevel server)ItemPipeNetworks.deactivate(server,this);super.setRemoved();}

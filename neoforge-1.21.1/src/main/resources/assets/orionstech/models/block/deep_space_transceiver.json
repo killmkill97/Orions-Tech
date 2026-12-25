@@ -1,0 +1,18 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/chemical_reaction_pipe_casing",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "orionstech:block/radio_reflector",
+    "particle": "#all",
+    "overlay": "orionstech:block/deep_space_transceiver"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:radio_reflector",
+      "orionstech:deep_space_transceiver"
+    ]
+  }
+}

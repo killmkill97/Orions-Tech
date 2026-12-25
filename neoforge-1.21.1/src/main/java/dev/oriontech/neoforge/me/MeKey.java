@@ -15,6 +15,7 @@ public final class MeKey {
     public static MeKey of(FluidStack fluid){return fluid.isEmpty()?null:new MeKey(ItemStack.EMPTY,fluid);}
     public boolean matches(ItemStack stack){return !isFluid() && ItemStack.isSameItemSameComponents(item,stack);}
     public boolean matches(FluidStack stack){return isFluid() && FluidStack.isSameFluidSameComponents(fluid,stack);}
+    public boolean isItem(net.minecraft.world.item.Item type){return !isFluid() && item.is(type);}
     public boolean isFluid(){return !fluid.isEmpty();}
     public ItemStack item(){return item.copy();}
     public FluidStack fluid(){return fluid.copy();}

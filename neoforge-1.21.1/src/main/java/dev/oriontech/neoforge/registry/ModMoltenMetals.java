@@ -26,8 +26,19 @@ public final class ModMoltenMetals {
         register("niobium_titanium",MetalTints.NIOBIUM_TITANIUM,1700),
         register("rhodium",MetalTints.RHODIUM,1964),
         register("platinum",MetalTints.PLATINUM,1768),
+        register("palladium",MetalTints.PALLADIUM,1555),
         register("rhodium_platinum",MetalTints.RHODIUM_PLATINUM,1850),
         register("battery_alloy",MetalTints.BATTERY_ALLOY,300),
+        register("inconel_718",MetalTints.INCONEL_718,1350),
+        register("chromoly_steel",MetalTints.CHROMOLY_STEEL,1500),
+        register("magnalium",MetalTints.MAGNALIUM,600),
+        register("nickel_aluminide",MetalTints.NICKEL_ALUMINIDE,1640),
+        register("duralumin",MetalTints.DURALUMIN,640),
+        register("titanium_palladium",MetalTints.TITANIUM_PALLADIUM,1650),
+        register("aluminum_bronze",MetalTints.ALUMINUM_BRONZE,1040),
+        register("silumin",MetalTints.SILUMIN,580),
+        register("naval_brass",MetalTints.NAVAL_BRASS,900),
+        register("manganese_steel",MetalTints.MANGANESE_STEEL,1400),
         register("nichrome",MetalTints.NICHROME,1400),register("magnesium",MetalTints.MAGNESIUM,650));
     private static Metal register(String id,int tint,int celsius){
         String name="molten_"+id;

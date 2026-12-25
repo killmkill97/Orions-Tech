@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "result": {
+    "count": 9,
+    "id": "orionstech:inconel_718_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:inconel_718_block"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

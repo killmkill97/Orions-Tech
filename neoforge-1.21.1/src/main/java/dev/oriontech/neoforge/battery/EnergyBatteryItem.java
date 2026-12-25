@@ -34,7 +34,7 @@ import java.util.function.LongSupplier;
 
 public final class EnergyBatteryItem extends Item {
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(OrionTech.MOD_ID);
-    private static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> ENERGY =
+    static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> ENERGY =
             COMPONENTS.registerComponentType("battery_energy", builder -> builder
                     .persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
     static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> ID =
@@ -86,7 +86,7 @@ public final class EnergyBatteryItem extends Item {
 
     @Override public void inventoryTick(ItemStack stack, Level level, Entity owner, int slot, boolean selected) {
         if (owner instanceof ServerPlayer player && enabled(stack) && player.isAlive() && !player.isSpectator()) {
-            BatteryDischarge.tick(player.getInventory(), slot, stack);
+            BatteryDischarge.tick(player, stack);
         }
     }
 

@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:space_casing",
+      "count": 2
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_pump",
+      "count": 1
+    },
+    {
+      "item": "orionstech:titanium_fluid_tank",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:rocket_fluid_loader",
+      "count": 1
+    }
+  ]
+}

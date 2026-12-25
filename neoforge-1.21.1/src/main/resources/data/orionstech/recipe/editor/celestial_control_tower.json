@@ -1,0 +1,38 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 400,
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:radio_reflector",
+      "count": 4
+    },
+    {
+      "item": "orionstech:glass_lens",
+      "count": 2
+    },
+    {
+      "item": "orionstech:optical_data_cable",
+      "count": 4
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_emitter",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:celestial_control_tower",
+      "count": 1
+    }
+  ]
+}

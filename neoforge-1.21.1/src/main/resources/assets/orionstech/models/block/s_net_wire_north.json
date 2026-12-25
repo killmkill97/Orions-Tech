@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/optical_data_cable_north",
+  "textures": {
+    "wire": "orionstech:block/precision_motion_casing"
+  }
+}

@@ -4,6 +4,7 @@
     "#c:foils/niobium",
     "#c:foils/rhodium_platinum",
     "#c:foils/platinum",
+    "#c:foils/palladium",
     "#c:foils/rhodium",
     "#c:foils/niobium_titanium",
     "#c:foils/q_ball",
@@ -28,6 +29,17 @@
     "#c:foils/battery_alloy",
     "#c:foils/magnesium",
     "#c:foils/osmiridium",
-    "#c:foils/nichrome"
+    "#c:foils/magnalium",
+    "#c:foils/nickel_aluminide",
+    "#c:foils/duralumin",
+    "#c:foils/titanium_palladium",
+    "#c:foils/aluminum_bronze",
+    "#c:foils/silumin",
+    "#c:foils/naval_brass",
+    "#c:foils/manganese_steel",
+    "#c:foils/chromoly_steel",
+    "#c:foils/inconel_718",
+    "#c:foils/nichrome",
+    "#c:foils/polytetrafluoroethylene"
   ]
 }

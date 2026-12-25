@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "#south",
+    "north": "orionstech:block/large_motor_front",
+    "south": "orionstech:block/large_motor_side",
+    "east": "orionstech:block/large_motor_side",
+    "west": "orionstech:block/large_motor_side",
+    "down": "orionstech:block/large_motor_topbottom",
+    "up": "orionstech:block/large_motor_topbottom"
+  }
+}

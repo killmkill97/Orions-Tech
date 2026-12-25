@@ -9,8 +9,13 @@ public enum PartRole {
     FLUID_OUTPUT("fluid_output"),
     ENERGY_INPUT("energy_input"),
     ENERGY_OUTPUT("energy_output"),
+    HEAT("heat_hatch"),
+    PRESSURE_INPUT("pressure_input"),
+    PRESSURE_OUTPUT("pressure_output"),
     PARALLEL_HATCH("parallel_hatch"),
-    CONFIGURATION("configuration");
+    CONFIGURATION("configuration"),
+    DATA_ACCESS_INPUT("data_access_input"),
+    DATA_ACCESS_OUTPUT("data_access_output");
 
     private final String id;
 

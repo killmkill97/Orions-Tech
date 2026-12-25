@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/fixed_redstone_cable_markers",
+  "textures": {
+    "trim": "minecraft:block/iron_block"
+  }
+}

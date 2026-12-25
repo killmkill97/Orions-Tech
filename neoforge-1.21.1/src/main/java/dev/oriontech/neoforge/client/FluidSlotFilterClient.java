@@ -25,7 +25,9 @@ public final class FluidSlotFilterClient {
     private static Integer hit(AbstractContainerScreen<?> screen,double x,double y){
         for(String key:SlotFilterClient.filterData().getAllKeys())try{int id=Integer.parseInt(key);if(id>=0)continue;var t=entry(id);int sx=screen.getGuiLeft()+t.getInt("x"),sy=screen.getGuiTop()+t.getInt("y");if(x>=sx&&x<sx+16&&y>=sy&&y<sy+16)return id;}catch(NumberFormatException ignored){}return null;
     }
-    private static void send(AbstractContainerScreen<?> screen,int id,FluidSlotRule rule){PacketDistributor.sendToServer(new FilterPackets.Edit(screen.getMenu().containerId,id,rule.save(Minecraft.getInstance().level.registryAccess())));}
+    private static void send(AbstractContainerScreen<?> screen,int id,FluidSlotRule rule){
+        if (SlotFilterClient.editing(screen)) PacketDistributor.sendToServer(new FilterPackets.Edit(screen.getMenu().containerId,id,rule.save(Minecraft.getInstance().level.registryAccess())));
+    }
     public static boolean drop(AbstractContainerScreen<?> screen,FluidStack fluid,int x,int y){if(!SlotFilterClient.editing(screen)||fluid.isEmpty())return false;var id=hit(screen,x,y);if(id==null)return false;send(screen,id,new FluidSlotRule(2,fluid,true,false,""));return true;}
     @SubscribeEvent(priority=EventPriority.HIGHEST) public static void click(ScreenEvent.MouseButtonPressed.Pre event){
         if(!SlotFilterClient.editing(event.getScreen())||event.getButton()>1)return;
@@ -52,7 +54,7 @@ public final class FluidSlotFilterClient {
         var combined=new ArrayList<>(lines);
         if(filter.mode()==2)combined.add(text("fluid").copy().append(": ").append(filter.exemplar().getHoverName()));
         else combined.add(text(filter.mode()==1?"blocked":"none"));
-        combined.add(text("fluid_help"));
+        if (!SlotFilterClient.readOnly()) combined.add(text("fluid_help"));
         return combined;
     }
     static void draw(AbstractContainerScreen<?> screen, GuiGraphics g) {

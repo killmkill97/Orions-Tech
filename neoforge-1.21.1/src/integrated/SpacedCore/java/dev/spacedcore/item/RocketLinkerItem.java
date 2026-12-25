@@ -3,7 +3,8 @@ package dev.spacedcore.item;
 import dev.spacedcore.registry.NFContent;
 import dev.spacedcore.rocket.RocketFacilityBlockEntity;
 import dev.spacedcore.rocket.RocketStructure;
-import dev.spacedcore.space.DynamicPlanetDimensionManager;
+import dev.spacedcore.rocket.OrbitalStations;
+import dev.spacedcore.space.OrbitDimensions;
 import dev.spacedcore.space.PlanetaryTravelRoute;
 import java.util.List;
 import java.util.Optional;
@@ -19,8 +20,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -28,7 +27,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.server.level.ServerLevel;
 
 /** Stores either a direct destination or a live rocket-station reference. */
@@ -160,6 +158,13 @@ public final class RocketLinkerItem extends Item {
         });
     }
 
+    public static boolean setStationWithConfirmation(ItemStack stack, ResourceKey<Level> dimension,
+                                                     BlockPos assembler, String name, Player player) {
+        if (!confirmCoordinateAssignment(stack, dimension, assembler, true, player)) return false;
+        setStation(stack, dimension, assembler, name);
+        return true;
+    }
+
     public static String stationName(ItemStack stack) {
         return readData(stack).stationName();
     }
@@ -172,11 +177,19 @@ public final class RocketLinkerItem extends Item {
                 : Optional.of(new OrbitTarget(data.orbitSystem(), data.orbitPlanet()));
     }
 
-    /** Stores orbital engraving without changing the travel station/target fields. */
+    /** An orbit engraving supersedes stale station and satellite links. */
     public static void setOrbitTarget(ItemStack stack, String systemName, String planetName) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
             tag.remove(ASTEROID);
             tag.remove(PENDING_ASTEROID);
+            tag.remove(TARGET_DIMENSION);
+            tag.remove(TARGET_POS);
+            tag.remove(STATION_DIMENSION);
+            tag.remove(STATION_POS);
+            tag.remove(STATION_NAME);
+            tag.remove(SATELLITE_UUID);
+            tag.remove(SATELLITE_NAME);
+            clearPendingAssignment(tag);
             tag.putString(ORBIT_SYSTEM, systemName == null ? "" : systemName);
             tag.putString(ORBIT_PLANET, planetName == null ? "" : planetName);
         });
@@ -257,12 +270,36 @@ public final class RocketLinkerItem extends Item {
      * than copied into the item when it is linked.
      */
     public static Optional<GlobalPos> resolveTarget(ServerLevel source, ItemStack stack) {
+        return Optional.ofNullable(resolveFlightTarget(source, stack).position());
+    }
+
+    /** Only a linker without a destination may have neither a position nor a failure. */
+    public record FlightTarget(GlobalPos position, String failureKey) { }
+
+    public static FlightTarget resolveFlightTarget(ServerLevel source, ItemStack stack) {
         Optional<GlobalPos> station = station(stack);
         if (station.isEmpty()) {
-            return target(stack);
+            var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+            if (tag.contains(STATION_DIMENSION) || tag.contains(STATION_POS)) {
+                return new FlightTarget(null, "message.orionstech.rocket.invalid_destination");
+            }
+            var direct = target(stack).orElse(null);
+            if (direct == null && (tag.contains(TARGET_DIMENSION) || tag.contains(TARGET_POS))) {
+                return new FlightTarget(null, "message.orionstech.rocket.invalid_destination");
+            }
+            if (direct != null && OrbitDimensions.isOrbit(direct.dimension())) {
+                var level = OrbitDimensions.ensure(source.getServer(), direct.dimension());
+                if (level == null || !OrbitalStations.validPlatform(level, direct.pos())) {
+                    return new FlightTarget(null, "message.orionstech.orbit.missing");
+                }
+            }
+            return new FlightTarget(direct, null);
         }
         GlobalPos stationPos = station.get();
         ServerLevel stationLevel = source.getServer().getLevel(stationPos.dimension());
+        if (stationLevel == null && OrbitDimensions.isOrbit(stationPos.dimension())) {
+            stationLevel = OrbitDimensions.ensure(source.getServer(), stationPos.dimension());
+        }
         if (stationLevel == null) {
             // A station in another planet dimension may not currently have a
             // loaded level.  Use the same route bootstrap as guided travel so
@@ -272,47 +309,16 @@ public final class RocketLinkerItem extends Item {
                     .map(route -> route.ensureDestinationLevel(source.getServer()))
                     .orElse(null);
         }
-        if (stationLevel == null) {
-            return Optional.empty();
+        if (stationLevel == null) return new FlightTarget(null, "message.orionstech.rocket.no_route");
+        var result = RocketStructure.findStationPad(stationLevel, stationPos.pos());
+        if (result.pad() == null) {
+            return new FlightTarget(null, switch (result.status()) {
+                case NO_STATION -> "message.orionstech.rocket.station_missing";
+                case UNLOADED -> "message.orionstech.rocket.station_unavailable";
+                default -> "message.orionstech.rocket.invalid_pad";
+            });
         }
-        BlockPos assembler = stationPos.pos();
-        if (!stationLevel.getBlockState(assembler).is(NFContent.ROCKET_ASSEMBLER.get())) {
-            return Optional.empty();
-        }
-        RocketStructure.PadResult pad = RocketStructure.findPad(stationLevel, assembler, false);
-        return pad.pad() == null
-                ? Optional.empty()
-                : Optional.of(GlobalPos.of(stationPos.dimension(), pad.pad().center()));
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
-            ServerLevel moon = DynamicPlanetDimensionManager.ensureMoonLevel(serverLevel.getServer());
-            if (moon == null) {
-                return InteractionResultHolder.fail(stack);
-            }
-            int x = player.getBlockX();
-            int z = player.getBlockZ();
-            int y = Math.max(
-                    moon.getMinBuildHeight(),
-                    moon.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1
-            );
-            BlockPos target = new BlockPos(x, y, z);
-            if (!confirmCoordinateAssignment(stack, moon.dimension(), target, false, player)) {
-                return InteractionResultHolder.sidedSuccess(stack, false);
-            }
-            setTarget(stack, moon.dimension(), target);
-            player.displayClientMessage(Component.translatable(
-                    "message.spaced_core.rocket_linker.target_set",
-                    moon.dimension().location().toString(),
-                    target.getX(),
-                    target.getY(),
-                    target.getZ()
-            ), true);
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        return new FlightTarget(GlobalPos.of(stationPos.dimension(), result.pad().center()), null);
     }
 
     @Override
@@ -341,12 +347,15 @@ public final class RocketLinkerItem extends Item {
                             "message.spaced_core.rocket_linker.no_station"), true);
                     return InteractionResult.FAIL;
                 }
-                if (!confirmCoordinateAssignment(
-                        stack, context.getLevel().dimension(), target, true, player)) {
-                    return InteractionResult.sidedSuccess(false);
+                if (context.getLevel() instanceof ServerLevel level && OrbitDimensions.isOrbit(level.dimension())
+                        && OrbitalStations.occupied(level, padResult.pad().center())) {
+                    player.displayClientMessage(Component.translatable("message.orionstech.orbit.occupied"), true);
+                    return InteractionResult.FAIL;
                 }
                 String stationName = facility.stationName();
-                setStation(stack, context.getLevel().dimension(), target, stationName);
+                if (!setStationWithConfirmation(stack, context.getLevel().dimension(), target, stationName, player)) {
+                    return InteractionResult.sidedSuccess(false);
+                }
                 Component displayName = stationName.isBlank()
                         ? Component.translatable("tooltip.spaced_core.rocket_linker.unnamed_station")
                         : Component.literal(stationName);
@@ -359,6 +368,16 @@ public final class RocketLinkerItem extends Item {
                         padResult.pad().center().getZ()
                 ), true);
                 return InteractionResult.sidedSuccess(false);
+            }
+            if (context.getLevel() instanceof ServerLevel level && OrbitDimensions.isOrbit(level.dimension())) {
+                if (!OrbitalStations.validPlatform(level, target)) {
+                    player.displayClientMessage(Component.translatable("message.orionstech.orbit.missing"), true);
+                    return InteractionResult.FAIL;
+                }
+                if (OrbitalStations.occupied(level, target)) {
+                    player.displayClientMessage(Component.translatable("message.orionstech.orbit.occupied"), true);
+                    return InteractionResult.FAIL;
+                }
             }
             if (!confirmCoordinateAssignment(
                     stack, context.getLevel().dimension(), target, false, player)) {

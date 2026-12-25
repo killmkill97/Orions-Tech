@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:magnalium_plate"
+    },
+    "C": {
+      "item": "orionstech:magnalium_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:magnalium_plate"
+    },
+    "G": {
+      "item": "orionstech:magnalium_plate"
+    },
+    "E": {
+      "item": "orionstech:magnalium_ring"
+    },
+    "D": {
+      "item": "orionstech:magnalium_rod"
+    },
+    "F": {
+      "item": "orionstech:magnalium_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:magnalium_rotor"
+  }
+}

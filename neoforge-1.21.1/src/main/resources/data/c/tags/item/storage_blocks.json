@@ -4,6 +4,7 @@
     "#c:storage_blocks/niobium",
     "#c:storage_blocks/rhodium_platinum",
     "#c:storage_blocks/platinum",
+    "#c:storage_blocks/palladium",
     "#c:storage_blocks/rhodium",
     "#c:storage_blocks/niobium_titanium",
     "#c:storage_blocks/tin",
@@ -31,6 +32,16 @@
     "#c:storage_blocks/battery_alloy",
     "#c:storage_blocks/magnesium",
     "#c:storage_blocks/osmiridium",
+    "#c:storage_blocks/magnalium",
+    "#c:storage_blocks/nickel_aluminide",
+    "#c:storage_blocks/duralumin",
+    "#c:storage_blocks/titanium_palladium",
+    "#c:storage_blocks/aluminum_bronze",
+    "#c:storage_blocks/silumin",
+    "#c:storage_blocks/naval_brass",
+    "#c:storage_blocks/manganese_steel",
+    "#c:storage_blocks/chromoly_steel",
+    "#c:storage_blocks/inconel_718",
     "#c:storage_blocks/nichrome"
   ]
 }

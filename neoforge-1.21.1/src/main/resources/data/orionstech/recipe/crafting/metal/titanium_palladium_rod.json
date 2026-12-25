@@ -1,0 +1,24 @@
+{
+  "key": {
+    "E": {
+      "item": "orionstech:titanium_palladium_ingot"
+    },
+    "D": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "H": {
+      "item": "orionstech:titanium_palladium_ingot"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "   ",
+    "DE ",
+    " H "
+  ],
+  "result": {
+    "count": 2,
+    "id": "orionstech:titanium_palladium_rod"
+  }
+}

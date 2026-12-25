@@ -31,14 +31,27 @@ import net.minecraft.server.level.ServerPlayer;
 public final class RocketFacilityBlock extends RocketLoaderBlock {
     private static final MapCodec<RocketFacilityBlock> CODEC = simpleCodec(RocketFacilityBlock::new);
 
-    public RocketFacilityBlock(Properties properties) {
+    final dev.oriontech.neoforge.machine.PowerTier powerTier;
+    public RocketFacilityBlock(Properties properties) { this(properties, null); }
+    public RocketFacilityBlock(Properties properties, dev.oriontech.neoforge.machine.PowerTier tier) {
         super(properties);
+        powerTier = tier;
     }
 
     @Override
     protected MapCodec<? extends RocketFacilityBlock> codec() { return CODEC; }
+
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new RocketFacilityBlockEntity(pos, state); }
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+        if (!next.is(this) && state.is(NFContent.ROCKET_ASSEMBLER.get())
+                && level instanceof net.minecraft.server.level.ServerLevel server) {
+            OrbitalStations.removeDock(server, pos);
+        }
+        super.onRemove(state, level, pos, next, moving);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return RocketFacilityBlockEntity.create(pos, state); }
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, NFContent.ROCKET_FACILITY_BLOCK_ENTITY.get(), RocketFacilityBlockEntity::serverTick);
@@ -59,7 +72,7 @@ public final class RocketFacilityBlock extends RocketLoaderBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (player.isShiftKeyDown() && WrenchUtil.isWrench(stack)
                 && level.getBlockEntity(pos) instanceof RocketFacilityBlockEntity facility
-                && facility.loader()) {
+                && facility.loader() && powerTier == null) {
             Direction side = hit.getDirection();
             if (!level.isClientSide) {
                 FluidSideMode next = facility.toggleFluidOutput(side);

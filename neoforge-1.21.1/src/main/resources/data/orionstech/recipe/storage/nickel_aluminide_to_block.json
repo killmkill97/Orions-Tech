@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:nickel_aluminide_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    },
+    {
+      "tag": "c:ingots/nickel_aluminide"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

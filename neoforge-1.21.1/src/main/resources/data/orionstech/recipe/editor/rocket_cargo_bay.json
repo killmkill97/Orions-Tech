@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:space_casing",
+      "count": 1
+    },
+    {
+      "item": "orionstech:titanium_plate",
+      "count": 2
+    },
+    {
+      "item": "minecraft:chest",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:rocket_cargo_bay",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 400,
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_hull",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_emitter",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_robot_arm",
+      "count": 1
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 4
+    },
+    {
+      "item": "orionstech:titanium_frame",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:parallel_hatch_ev",
+      "count": 1
+    }
+  ]
+}

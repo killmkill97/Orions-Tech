@@ -96,6 +96,7 @@ public final class TurboChargerBlockEntity extends BlockEntity implements MenuPr
                 server.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, true), Block.UPDATE_CLIENTS);
                 server.scheduleTick(worldPosition, getBlockState().getBlock(), 2);
             }
+            dev.oriontech.neoforge.machine.MachineHazards.received(this, accepted, inputVoltage);
         }
         return accepted;
     }

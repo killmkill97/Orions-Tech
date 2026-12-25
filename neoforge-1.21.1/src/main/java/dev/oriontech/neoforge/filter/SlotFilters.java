@@ -26,6 +26,10 @@ public final class SlotFilters {
     static Set<String> configuredSlots(BlockEntity be) { return be.getPersistentData().getCompound(KEY).getAllKeys(); }
     private static final Map<BlockEntity,Map<Integer,SlotRule>> CACHE=new WeakHashMap<>();
     public static void invalidate(BlockEntity be){CACHE.remove(be);}
+    static void clear(BlockEntity owner) {
+        invalidate(owner);
+        owner.getPersistentData().remove(KEY);
+    }
     private SlotFilters(){}
     public static BlockEntity owner(Container container){
         if(container instanceof FilterInventory f)return f.filterOwner();

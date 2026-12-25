@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#casing",
+    "input": "orionstech:block/machine_front/machine_hull",
+    "output": "orionstech:block/machine_front/machine_hull2",
+    "mark": "orionstech:block/battery_buffer"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#casing", "uv": [0, 0, 16, 16], "cullface": "north" },
+        "east": { "texture": "#casing", "uv": [0, 0, 16, 16], "cullface": "east" },
+        "south": { "texture": "#casing", "uv": [0, 0, 16, 16], "cullface": "south" },
+        "west": { "texture": "#casing", "uv": [0, 0, 16, 16], "cullface": "west" },
+        "up": { "texture": "#casing", "uv": [0, 0, 16, 16], "cullface": "up" },
+        "down": { "texture": "#casing", "uv": [0, 0, 16, 16], "cullface": "down" }
+      }
+    },
+    {
+      "from": [-0.015, -0.015, -0.015],
+      "to": [16.015, 16.015, 16.015],
+      "faces": {
+        "north": { "texture": "#output", "uv": [0, 0, 16, 16], "cullface": "north" },
+        "south": { "texture": "#input", "uv": [0, 0, 16, 16], "cullface": "south" }
+      }
+    },
+    {
+      "from": [-0.04, -0.04, -0.04],
+      "to": [16.04, 16.04, 16.04],
+      "faces": {
+        "north": { "texture": "#mark", "uv": [0, 0, 16, 16], "cullface": "north" },
+        "east": { "texture": "#mark", "uv": [0, 0, 16, 16], "cullface": "east" },
+        "south": { "texture": "#mark", "uv": [0, 0, 16, 16], "cullface": "south" },
+        "west": { "texture": "#mark", "uv": [0, 0, 16, 16], "cullface": "west" },
+        "up": { "texture": "#mark", "uv": [0, 0, 16, 16], "cullface": "up" },
+        "down": { "texture": "#mark", "uv": [0, 0, 16, 16], "cullface": "down" }
+      }
+    }
+  ]
+}

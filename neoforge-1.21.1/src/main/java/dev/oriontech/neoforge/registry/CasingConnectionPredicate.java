@@ -87,7 +87,13 @@ public final class CasingConnectionPredicate implements ConnectionPredicate {
             ready &= collect(blocks, ApiContent.ALL_ENERGY_OUTPUT_HATCHES);
             ready &= collect(blocks, ApiContent.FLUID_INPUT_HATCHES.values());
             ready &= collect(blocks, ApiContent.FLUID_OUTPUT_HATCHES.values());
+            ready &= add(blocks,dev.oriontech.neoforge.heat.Heat.HATCH);
+            for (var port:dev.oriontech.neoforge.pressure.Pressure.PORTS) ready &= add(blocks,port.block());
             ready &= collect(blocks, ApiContent.PARALLEL_HATCHES.values());
+            ready &= add(blocks, ModAirCompressor.BLOCK);
+            ready &= add(blocks, ModLargeGasTurbine.BLOCK);
+            ready &= add(blocks, ModLargeCombustionTurbine.BLOCK);
+            ready &= collect(blocks, ModRotors.HOLDERS.values());
             ready &= add(blocks, ModBlocks.REDSTONE_CONTROL_HATCH);
             for (var hatch : ModBronzeHatches.HATCHES) {
                 if (hatch.block().isBound()) blocks.add(hatch.block().get()); else ready = false;
@@ -97,12 +103,14 @@ public final class CasingConnectionPredicate implements ConnectionPredicate {
             }
 
             ready &= add(blocks, ModBlocks.HEATPROOF_CASING);
+            ready &= add(blocks, ModBlocks.TMC_CONTROLLER);
             ready &= add(blocks, ModBlocks.LV_CASING);
             ready &= add(blocks, ModMvMachines.CASING);
             ready &= add(blocks, ModHvMachines.CASING);
             ready &= add(blocks, ModPrecisionLaserEngraver.BLOCK);
             ready &= add(blocks, ModVacuumCooler.BLOCK);
             ready &= add(blocks, ModLargeChemicalReactor.BLOCK);
+            ready &= add(blocks, ModMetalForming.BLOCK);
             ready &= add(blocks, ModLaserPrecisionBlocks.PRECISION_LASER_EMITTER);
             ready &= add(blocks, ModLaserPrecisionBlocks.PRECISION_PEDESTAL);
             // Drone and CNC blocks define their own connection groups in the Fusion models.

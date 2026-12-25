@@ -17,6 +17,8 @@
     "#c:ingots/cupronickel",
     "#c:ingots/invar",
     "#c:ingots/nickel",
+    "#c:ingots/palladium",
+    "#c:ingots/zirconium",
     "#c:ingots/silver",
     "#c:ingots/zinc",
     "#c:ingots/magmatter",
@@ -43,6 +45,17 @@
     "#c:ingots/battery_alloy",
     "#c:ingots/magnesium",
     "#c:ingots/osmiridium",
-    "#c:ingots/nichrome"
+    "#c:ingots/magnalium",
+    "#c:ingots/nickel_aluminide",
+    "#c:ingots/duralumin",
+    "#c:ingots/titanium_palladium",
+    "#c:ingots/aluminum_bronze",
+    "#c:ingots/silumin",
+    "#c:ingots/naval_brass",
+    "#c:ingots/manganese_steel",
+    "#c:ingots/chromoly_steel",
+    "#c:ingots/inconel_718",
+    "#c:ingots/nichrome",
+    "#c:ingots/polytetrafluoroethylene"
   ]
 }

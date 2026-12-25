@@ -18,8 +18,13 @@ public final class NFClientEvents {
     private static final int GLOW_ALPHA = 128;
     // These connected models must see a formed hatch as its displayed casing on both sides of a seam.
     private static final java.util.Set<String> CAMOUFLAGE_NEIGHBOR_MODELS = java.util.Set.of(
+            "observatory", "celestial_control_tower", "optical_sensor", "data_hatch",
+            "computing_heat_vent", "data_storage",
             "substation_casing", "substation_controller", "active_transformer", "high_current_safety_casing",
             "laser_distributor", "s7_entities_controller", "basement_universe_expandable_ontologically_oriented_casing",
+            "large_gas_turbine_controller", "turbine_casing", "turbine_gearbox_casing",
+            "large_combustion_generator_controller", "combustion_casing", "combustion_gearbox_casing", "titanium_air_intake",
+            "air_compressor_controller", "pressure_resistant_casing",
             "drone_port_controller", "drone_casing", "drone_beacon",
             "ontological_expander", "ontological_sustainer", "basement_universe_generator", "field_stabilizer",
             "basement_universal_near_absolute_zero_hyperoptical_cooling_unit");
@@ -68,15 +73,17 @@ public final class NFClientEvents {
         event.getModels().replaceAll((id, model) -> {
             String path = id.id().getPath();
             if (id.id().getNamespace().equals(Kmutliblock.MOD_ID) && !id.getVariant().equals("inventory")
-                    && CAMOUFLAGE_NEIGHBOR_MODELS.contains(path)) {
+                    && (path.endsWith("_casing") || path.endsWith("_controller") || CAMOUFLAGE_NEIGHBOR_MODELS.contains(path))) {
                 return CasingCamouflageModel.withCamouflagedNeighbors(model);
             }
-            boolean hatch = path.startsWith("item_input_bus_") || path.startsWith("item_output_bus_")
+            boolean hatch = path.endsWith("_rotor_holder") || path.startsWith("item_input_bus_") || path.startsWith("item_output_bus_")
                     || path.startsWith("super_item_input_hatch_") || path.startsWith("super_item_output_hatch_")
                     || path.startsWith("super_fluid_input_hatch_") || path.startsWith("super_fluid_output_hatch_")
                     || path.startsWith("fluid_input_hatch_") || path.startsWith("fluid_output_hatch_")
                     || path.startsWith("energy_input_hatch_") || path.startsWith("energy_output_hatch_")
                     || path.startsWith("laser_input_hatch_") || path.startsWith("laser_output_hatch_")
+                    || path.equals("data_access_input_hatch") || path.equals("data_access_output_hatch") || path.equals("snet_hatch")
+                    || path.equals("heat_hatch") || path.startsWith("pressure_input_hatch_") || path.startsWith("pressure_output_hatch_")
                     || path.startsWith("laser_collector_input_hatch_")
                     || path.startsWith("parallel_hatch_") || path.equals("redstone_control_hatch") || path.equals("configuration_hatch");
             return id.id().getNamespace().equals(Kmutliblock.MOD_ID)

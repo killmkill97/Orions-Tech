@@ -1,0 +1,22 @@
+{
+  "multiblock": "orionstech:distillation_tower",
+  "category": "distillation",
+  "hooks": {
+    "on_start": "orionstech:tower/start",
+    "on_processing_tick": "orionstech:tower/tick"
+  },
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:distilled_water",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 128,
+  "duration_ticks": 100
+}

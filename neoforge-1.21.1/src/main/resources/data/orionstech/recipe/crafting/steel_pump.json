@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": { "tag": "c:plates/steel" },
+    "C": { "item": "orionstech:steel_medium_fluid_pipe" }
+  },
+  "result": {
+    "id": "orionstech:steel_pump",
+    "count": 1
+  }
+}

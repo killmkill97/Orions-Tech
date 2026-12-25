@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:high_stress_casing",
+    "count": 2
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "D": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "E": {
+      "item": "orionstech:duralumin_frame"
+    },
+    "F": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "G": {
+      "item": "orionstech:duralumin_plate"
+    },
+    "H": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "I": {
+      "item": "orionstech:duralumin_plate"
+    }
+  }
+}

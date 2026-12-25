@@ -1,5 +1,7 @@
 package dev.spacedcore.client;
 
+import dev.spacedcore.client.OrbitalMap.BodyPosition;
+import dev.spacedcore.client.OrbitalMap.MapViewport;
 import dev.oriontech.neoforge.client.MultiblockTerminal;
 import dev.oriontech.neoforge.client.ModGuiStyle;
 
@@ -8,6 +10,10 @@ import dev.spacedcore.block.ObservatoryBlock;
 import dev.spacedcore.menu.ObservatoryMenu;
 import dev.spacedcore.network.RenameCelestialPayload;
 import dev.spacedcore.network.AsteroidPayload;
+import dev.spacedcore.network.OrbitalStationPayload;
+import dev.spacedcore.space.AsteroidOrbit;
+import dev.spacedcore.space.SpaceTravelTrajectory;
+import dev.spacedcore.space.OrbitDimensions;
 import dev.spacedcore.rocket.AsteroidMission.Flight;
 import dev.spacedcore.rocket.AsteroidMission.Stage;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -42,7 +48,6 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -52,13 +57,12 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     private static final int OVERVIEW_FOCUS = -2;
     private static final int SOLAR_FOCUS = -1;
     private static final double AU_KILOMETERS = 149_597_870.7D;
-    private static final double EARTH_RADIUS_KILOMETERS = 6_371.0D;
     private static final double EARTH_MOON_DISTANCE_KILOMETERS = 384_400.0D;
     private static final double EARTH_MOON_DISTANCE_AU = EARTH_MOON_DISTANCE_KILOMETERS / AU_KILOMETERS;
     private static final double EARTH_MOON_TRAVEL_SECONDS = 10.0D;
     private static final double KILOMETERS_PER_LIGHT_YEAR = 9_460_730_472_580.8D;
     private static final double LOGISTICS_ORBIT_AU = EARTH_MOON_DISTANCE_KILOMETERS / AU_KILOMETERS * 0.2D;
-    private static final double SIMULATED_SECONDS_PER_REAL_SECOND = 86_400.0D;
+    private static final double SIMULATED_SECONDS_PER_REAL_SECOND = AsteroidOrbit.SECONDS_PER_REAL_SECOND;
     private static final double MIN_LOCAL_ZOOM = 0.6D;
     private static final double MIN_SOLAR_LOCAL_ZOOM = 0.001D;
     private static final double MAX_LOCAL_ZOOM = 2_000_000.0D;
@@ -75,8 +79,13 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     private UUID selectedAsteroid;
     private UUID selectedFlight;
     private Button previousFlight, nextFlight, recallFlight;
-    private final Map<UUID, BodyPosition> flightMarkers = new java.util.LinkedHashMap<>();
+    private final OrbitalMap.Targets<MapHit> mapTargets = new OrbitalMap.Targets<>();
     private int previousAsteroidCount;
+    private Button asteroidManage, previousType, nextType, deleteScanned, pinType;
+    private boolean managingAsteroids;
+    private String managedType = "";
+    private int confirmCount = -1;
+    private long confirmUntil;
     private Button asteroidButton, asteroidSearch, asteroidPrevious, asteroidNext, asteroidAction;
     private boolean awaitingDiscovery;
     private int selectedSolarPlanet = 2;
@@ -88,7 +97,10 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     private double localCenterYAu;
     private int lockedPlanetSystem = Integer.MIN_VALUE;
     private int lockedPlanetIndex = -1;
+    private int trackingOffsetX;
+    private int trackingOffsetY;
     private boolean draggingMap;
+    private boolean panelEnabled;
     private double dragStartMouseX;
     private double dragStartMouseY;
     private double dragStartCenterX;
@@ -110,6 +122,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     private Button observeButton;
     private Button solarObserveButton;
     private Button orbitEngraveButton;
+    private Button previousStationPage, nextStationPage;
+    private final Button[] stationRows = new Button[OrbitalStationPayload.PAGE_SIZE];
     private Button exploreButton;
     private Button explorationEngraveButton;
     private Button mineButton;
@@ -148,11 +162,28 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             this.focusSystemIndex = menu.systemIndex();
             this.selectedBody = SelectedBody.STAR;
         }
+        if (menu.initialView() != null && menu.initialView().initialized()) {
+            this.restoreView(menu.initialView());
+            if (menu.status() == ObservatoryBlockEntity.STATUS_SOLAR_PLANET_REVEALED) {
+                this.lastSolarRevealPlanet = menu.planetIndex();
+            }
+        }
     }
 
     @Override
     protected void init() {
         super.init();
+        constructionOptionButtons.clear();
+        resourceOptionButtons.clear();
+        deliveryOptionButtons.clear();
+        this.panelEnabled = this.menu.canOperatePanel();
+        if (!this.panelEnabled) {
+            this.draggingMap = this.draggingCatalogScrollbar = false;
+            this.renameArmed = this.renaming = false;
+            this.constructionListOpen = this.resourceListOpen = this.deliveryListOpen = false;
+            this.setFocused(null);
+            return;
+        }
         this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.spaced_core.observatory.solar_system"),
                 button -> this.focusSolarSystem()
@@ -175,6 +206,30 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             }
             updateButtons();
         }).bounds(leftPos + 180, topPos + 22, 76, 18).build());
+        asteroidManage = addRenderableWidget(Button.builder(asteroidText("manage"), b -> {
+            managingAsteroids = !managingAsteroids;
+            managedType = "";
+            confirmCount = -1;
+            updateButtons();
+        }).bounds(leftPos + 367, topPos + 226, 142, 16).build());
+        previousType = addRenderableWidget(Button.builder(Component.literal("<"), b -> cycleType(-1))
+                .bounds(leftPos + 367, topPos + 69, 18, 18).build());
+        nextType = addRenderableWidget(Button.builder(Component.literal(">"), b -> cycleType(1))
+                .bounds(leftPos + 491, topPos + 69, 18, 18).build());
+        deleteScanned = addRenderableWidget(Button.builder(asteroidText("bulk"), b -> {
+            int count = managedCount();
+            if (count <= 0) return;
+            if (confirmCount == count && menuTime() < confirmUntil) {
+                sendManagement(AsteroidPayload.DELETE_SCANNED);
+            } else {
+                confirmCount = count;
+                confirmUntil = menuTime() + 80;
+            }
+            updateButtons();
+        }).bounds(leftPos + 367, topPos + 110, 142, 18).build());
+        pinType = addRenderableWidget(Button.builder(Component.empty(), b ->
+                sendManagement(menu.filters().pinned().contains(managedType) ? AsteroidPayload.UNPIN : AsteroidPayload.PIN))
+                .bounds(leftPos + 367, topPos + 164, 142, 18).build());
         asteroidPrevious = addRenderableWidget(Button.builder(Component.literal("<"), b -> selectAsteroid(-1))
                 .bounds(leftPos + 367, topPos + 248, 20, 18).build());
         asteroidNext = addRenderableWidget(Button.builder(Component.literal(">"), b -> selectAsteroid(1))
@@ -212,6 +267,15 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 Component.translatable("screen.spaced_core.observatory.engrave_orbit"),
                 button -> this.sendButton(ObservatoryMenu.BUTTON_ENGRAVE_ORBIT)
         ).bounds(this.leftPos + 366, this.topPos + 300, 146, 18).build());
+        previousStationPage = addRenderableWidget(Button.builder(Component.literal("<"), button -> stationAction(-1, -1))
+                .bounds(leftPos + 319, topPos + 246, 18, 16).build());
+        nextStationPage = addRenderableWidget(Button.builder(Component.literal(">"), button -> stationAction(1, -1))
+                .bounds(leftPos + 339, topPos + 246, 18, 16).build());
+        for (int i = 0; i < stationRows.length; i++) {
+            int row = i;
+            stationRows[i] = addRenderableWidget(Button.builder(Component.empty(), button -> stationAction(0, row))
+                    .bounds(leftPos + 182, topPos + 264 + 20 * i, 175, 18).build());
+        }
         this.exploreButton = this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.spaced_core.observatory.analyze"),
                 button -> this.sendButton(ObservatoryMenu.BUTTON_ANALYZE)
@@ -299,15 +363,9 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
         this.lastCatalogSize = this.catalog().systems().size();
         this.updateButtons();
-        if (this.focusSystemIndex == SOLAR_FOCUS) {
-            this.sendButton(ObservatoryMenu.BUTTON_SELECT_PLANET_BASE + this.selectedSolarPlanet);
-        }
     }
 
-    public void receiveScreenState(ObservatoryScreenStatePayload state) {
-        if (state.containerId() != this.menu.containerId || !state.initialized()) {
-            return;
-        }
+    private void restoreView(ObservatoryScreenStatePayload state) {
         this.focusSystemIndex = state.focusSystemIndex();
         this.selectedSolarPlanet = state.selectedSolarPlanet();
         this.localZoom = state.localZoom();
@@ -318,6 +376,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         this.localCenterYAu = state.localCenterYAu();
         this.lockedPlanetSystem = state.lockedPlanetSystem();
         this.lockedPlanetIndex = state.lockedPlanetIndex();
+        this.trackingOffsetX = state.trackingOffsetX();
+        this.trackingOffsetY = state.trackingOffsetY();
         this.locallySelectedSystem = state.locallySelectedSystem();
         this.locallySelectedPlanet = state.locallySelectedPlanet();
         this.selectedBody = switch (state.selectedBody()) {
@@ -330,9 +390,12 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         this.overviewReturnSystem = state.overviewReturnSystem();
         this.catalogScroll = state.catalogScroll();
         this.catalogCollapsed = state.catalogCollapsed();
-        this.draggingMap = false;
-        this.draggingCatalogScrollbar = false;
-        this.updateButtons();
+        this.asteroidMode = state.asteroidMode();
+        this.selectedAsteroid = state.selectedAsteroid();
+        this.selectedFlight = state.selectedFlight();
+        this.massUnit = state.massUnit();
+        this.selectedConstructionAction = state.constructionAction();
+        this.selectedDeliveryAction = state.deliveryAction();
     }
 
     @Nullable
@@ -349,7 +412,14 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
 
     @Override
     public void onClose() {
-        SpaceNetwork.sendObservatoryScreenState(new ObservatoryScreenStatePayload(
+        if (this.menu.canOperatePanel() && this.minecraft.player != null && !this.minecraft.player.isSpectator()) {
+            SpaceNetwork.sendObservatoryScreenState(this.snapshotView());
+        }
+        super.onClose();
+    }
+
+    private ObservatoryScreenStatePayload snapshotView() {
+        return new ObservatoryScreenStatePayload(
                 this.menu.containerId,
                 true,
                 this.focusSystemIndex,
@@ -362,6 +432,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 this.localCenterYAu,
                 this.lockedPlanetSystem,
                 this.lockedPlanetIndex,
+                this.trackingOffsetX,
+                this.trackingOffsetY,
                 this.locallySelectedSystem,
                 this.locallySelectedPlanet,
                 this.selectedBody.ordinal(),
@@ -369,14 +441,21 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 this.selectedSatelliteUuid == null ? "" : this.selectedSatelliteUuid.toString(),
                 this.overviewReturnSystem,
                 this.catalogScroll,
-                this.catalogCollapsed
-        ));
-        super.onClose();
+                this.catalogCollapsed,
+                this.asteroidMode,
+                this.selectedAsteroid,
+                this.selectedFlight,
+                this.massUnit,
+                this.selectedConstructionAction,
+                this.selectedDeliveryAction
+        );
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (this.panelEnabled != this.menu.canOperatePanel()) this.rebuildWidgets();
+        if (!this.panelEnabled) return;
         int currentSize = this.catalog().systems().size();
         if (currentSize > this.lastCatalogSize && this.menu.systemCount() > 0) {
             this.focusSystemIndex = this.menu.systemIndex();
@@ -443,7 +522,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         boolean canEngraveOrbit = !infrastructureController && !celestialControlTower
                 && this.menu.controllerKind() == ObservatoryBlock.Kind.OBSERVATORY.ordinal()
                 && this.menu.structureFormed()
-                && planetFocused
+                && bodyFocused
                 && this.menu.hasLinker();
         this.orbitEngraveButton.visible = !infrastructureController && !celestialControlTower;
         this.orbitEngraveButton.active = canEngraveOrbit && !this.menu.busy();
@@ -469,11 +548,55 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 && this.selectedSatelliteUuid != null;
         this.updateInfrastructureButtons();
         updateAsteroidButtons(observatory && solarFocused);
+        updateStationButtons(observatory && bodyFocused && !asteroidMode && !menu.busy() && menu.asteroidJob() == 0);
         this.updateRenameControls();
     }
 
     private static Component asteroidText(String key, Object... args) {
         return Component.translatable("screen.orionstech.asteroid." + key, args);
+    }
+
+    private void cycleType(int step) {
+        var types = menu.filters().available();
+        int index = Math.floorMod(types.indexOf(managedType) + 1 + step, types.size() + 1);
+        managedType = index == 0 ? "" : types.get(index - 1);
+        confirmCount = -1;
+        updateButtons();
+    }
+
+    private int managedCount() {
+        int count = 0;
+        for (var entry : menu.asteroids().entries()) {
+            if (entry.scanned() && (managedType.isEmpty() || managedType.equals(entry.type()))) count++;
+        }
+        return count;
+    }
+
+    private void sendManagement(int operation) {
+        confirmCount = -1;
+        PacketDistributor.sendToServer(new AsteroidPayload.Action(menu.containerId, operation, new UUID(0, 0), managedType));
+    }
+
+    private void updateManagement() {
+        if (!asteroidMode) {
+            managingAsteroids = false;
+            confirmCount = -1;
+        }
+        asteroidManage.visible = asteroidMode;
+        asteroidManage.setMessage(asteroidText(managingAsteroids ? "details" : "manage"));
+        previousType.visible = nextType.visible = deleteScanned.visible = pinType.visible = managingAsteroids;
+        if (!managingAsteroids) return;
+        if (!managedType.isEmpty() && !menu.filters().available().contains(managedType)) {
+            managedType = "";
+            confirmCount = -1;
+        }
+        previousType.active = nextType.active = !menu.filters().available().isEmpty();
+        int count = managedCount();
+        if (menuTime() >= confirmUntil || confirmCount != count) confirmCount = -1;
+        deleteScanned.active = count > 0;
+        deleteScanned.setMessage(asteroidText(confirmCount > 0 ? "confirm" : "bulk", count));
+        pinType.active = !managedType.isEmpty();
+        pinType.setMessage(asteroidText(menu.filters().pinned().contains(managedType) ? "pinned" : "pin"));
     }
 
     private void sendAsteroid(int operation) {
@@ -521,18 +644,51 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         updateButtons();
     }
 
+    private void stationAction(int step, int row) {
+        var page = menu.stations();
+        if (page == null || row >= page.rows().size()) return;
+        var id = row < 0 ? new UUID(0, 0) : page.rows().get(row).id();
+        PacketDistributor.sendToServer(new OrbitalStationPayload.Action(menu.containerId, step, id));
+    }
+
+    private void updateStationButtons(boolean show) {
+        var page = menu.stations();
+        var system = currentSystem();
+        var planet = selectedPlanet(system);
+        var moon = selectedBody == SelectedBody.MOON ? selectedMoon(planet) : null;
+        boolean visible = show && page != null && !page.rows().isEmpty() && system != null && planet != null
+                && page.orbit().equals(OrbitDimensions.key(system.solar() ? "sol" : system.name(),
+                moon == null ? planet.name() : moon.name()).location());
+        previousStationPage.visible = nextStationPage.visible = visible && page.pages() > 1;
+        previousStationPage.active = visible && page.page() > 0;
+        nextStationPage.active = visible && page.page() + 1 < page.pages();
+        for (int i = 0; i < stationRows.length; i++) {
+            var button = stationRows[i];
+            button.visible = visible && i < page.rows().size();
+            if (!button.visible) continue;
+            button.active = menu.hasLinker();
+            var entry = page.rows().get(i);
+            String label = Component.translatable("screen.orionstech.orbit." + (entry.dock() ? "dock" : "platform")).getString();
+            String position = "  " + entry.position().toShortString();
+            String name = entry.name().isBlank() ? label : label + " " + entry.name();
+            button.setMessage(Component.literal(font.plainSubstrByWidth(name, Math.max(0, 166 - font.width(position))) + position));
+        }
+    }
+
     private void updateAsteroidButtons(boolean solar) {
         if (!solar) asteroidMode = false;
         asteroidButton.visible = solar;
+        updateManagement();
         previousFlight.visible = nextFlight.visible = recallFlight.visible = asteroidMode && !menu.flights().isEmpty();
         asteroidButton.setMessage(asteroidText(asteroidMode ? "back" : "belt"));
-        asteroidSearch.visible = asteroidPrevious.visible = asteroidNext.visible = asteroidAction.visible = asteroidMode;
+        asteroidSearch.visible = asteroidPrevious.visible = asteroidNext.visible = asteroidAction.visible = asteroidMode && !managingAsteroids;
         if (!asteroidMode) return;
         renameArmed = renaming = false;
         solarObserveButton.visible = orbitEngraveButton.visible = false;
         exploreButton.visible = mineButton.visible = explorationEngraveButton.visible = false;
         var list = menu.asteroids().entries();
-        if ((awaitingDiscovery && list.size() > previousAsteroidCount) || currentAsteroid() == null) {
+        // The initial belt snapshot can arrive a few ticks after the menu opens.
+        if (menu.hasAsteroidCatalog() && ((awaitingDiscovery && list.size() > previousAsteroidCount) || currentAsteroid() == null)) {
             selectedAsteroid = list.isEmpty() ? null : list.getLast().id();
             if (selectedAsteroid != null) awaitingDiscovery = false;
         }
@@ -543,7 +699,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         var body = currentAsteroid();
         boolean scan = body == null || !body.scanned();
         boolean exhausted = !scan && body.remaining() == 0;
-        asteroidAction.visible = body != null;
+        asteroidAction.visible = body != null && !managingAsteroids;
         asteroidAction.active = ready && (scan || exhausted || menu.hasLinker());
         asteroidAction.setMessage(asteroidText(scan ? "scan" : exhausted ? "delete" : "link"));
         var flight = currentFlight();
@@ -996,16 +1152,21 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         MultiblockTerminal.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        if (!this.panelEnabled) {
+            this.drawPlayerInventory(graphics);
+            return;
+        }
 
         MapViewport fullViewport = this.mapViewport();
         MapViewport viewport = this.activeMapViewport();
+        this.mapTargets.begin(this.focusSystemIndex, viewport);
         graphics.fill(fullViewport.left(), fullViewport.top(), fullViewport.right(), fullViewport.bottom(), 0xFF010207);
         graphics.enableScissor(viewport.left(), viewport.top(), viewport.right(), viewport.bottom());
         this.renderBackgroundStars(graphics, viewport);
         if (this.focusSystemIndex == OVERVIEW_FOCUS) {
             this.renderSystemOverview(graphics, viewport, mouseX, mouseY);
         } else {
-            this.renderOrbitalSystem(graphics, viewport, mouseX, mouseY);
+            this.renderOrbitalSystem(graphics, viewport, mouseX, mouseY, partialTick);
         }
         graphics.disableScissor();
         if (this.focusSystemIndex == OVERVIEW_FOCUS) {
@@ -1015,31 +1176,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             graphics.fill(this.leftPos + 384, this.topPos + 17, this.leftPos + 512, this.topPos + 43, ModGuiStyle.BORDER);
             graphics.fill(this.leftPos + 385, this.topPos + 18, this.leftPos + 511, this.topPos + 42, 0xFF1A2330);
         }
-        if (!this.isInfrastructureController()) {
-            graphics.fill(
-                    this.leftPos + 4,
-                    this.topPos + 242,
-                    this.leftPos + 516,
-                    this.topPos + this.imageHeight - 4,
-                    ModGuiStyle.BORDER
-            );
-            for (int row = 0; row < 3; row++) {
-                for (int column = 0; column < 9; column++) {
-                    drawSlot(
-                            graphics,
-                            this.leftPos + ObservatoryMenu.PLAYER_INVENTORY_X + column * 18,
-                            this.topPos + ObservatoryMenu.PLAYER_INVENTORY_Y + row * 18
-                    );
-                }
-            }
-            for (int column = 0; column < 9; column++) {
-                drawSlot(
-                        graphics,
-                        this.leftPos + ObservatoryMenu.PLAYER_INVENTORY_X + column * 18,
-                        this.topPos + ObservatoryMenu.PLAYER_HOTBAR_Y
-                );
-            }
-        }
+        if (!this.isInfrastructureController()) this.drawPlayerInventory(graphics);
         graphics.fill(this.leftPos + 364, this.topPos + 46, this.leftPos + 512, this.topPos + 242, ModGuiStyle.BORDER);
 
         if (this.isInfrastructureController()) {
@@ -1056,6 +1193,32 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             this.drawProgress(graphics, this.menu.analysisProgress(), ObservatoryBlockEntity.ANALYSIS_TIME);
         } else if (this.menu.mining()) {
             this.drawProgress(graphics, this.menu.miningProgress(), ObservatoryBlockEntity.MINING_TIME);
+        }
+    }
+
+    private void drawPlayerInventory(GuiGraphics graphics) {
+        graphics.fill(
+                this.leftPos + 4,
+                this.topPos + 242,
+                this.leftPos + 516,
+                this.topPos + this.imageHeight - 4,
+                ModGuiStyle.BORDER
+        );
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 9; column++) {
+                drawSlot(
+                        graphics,
+                        this.leftPos + ObservatoryMenu.PLAYER_INVENTORY_X + column * 18,
+                        this.topPos + ObservatoryMenu.PLAYER_INVENTORY_Y + row * 18
+                );
+            }
+        }
+        for (int column = 0; column < 9; column++) {
+            drawSlot(
+                    graphics,
+                    this.leftPos + ObservatoryMenu.PLAYER_INVENTORY_X + column * 18,
+                    this.topPos + ObservatoryMenu.PLAYER_HOTBAR_Y
+            );
         }
     }
 
@@ -1238,15 +1401,14 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     }
 
     private void renderSystemOverview(GuiGraphics graphics, MapViewport viewport, int mouseX, int mouseY) {
-        int centerX = viewport.centerX();
-        int centerY = viewport.centerY();
         for (StarSystemSnapshot system : this.catalog().systems()) {
-            int x = centerX + (int) Math.round((system.mapXLightYears() - this.overviewCenterX) * this.overviewZoom);
-            int y = centerY + (int) Math.round((system.mapYLightYears() - this.overviewCenterY) * this.overviewZoom);
+            BodyPosition point = this.overviewPosition(system.mapXLightYears(), system.mapYLightYears(), viewport);
+            int x = point.x(), y = point.y();
             if (!viewport.contains(x, y)) {
                 continue;
             }
             int radius = system.solar() ? 4 : 3;
+            this.mapTargets.add(new SystemHit(system), point, radius, 8);
             boolean hovered = distanceSquared(mouseX, mouseY, x, y) <= 64.0D;
             if (system.starType() == StarType.NEBULA) {
                 this.drawNebula(graphics, x, y, 8, system.starColor(), hovered, system.name().hashCode());
@@ -1272,15 +1434,14 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         );
     }
 
-    private void renderOrbitalSystem(GuiGraphics graphics, MapViewport viewport, int mouseX, int mouseY) {
+    private void renderOrbitalSystem(GuiGraphics graphics, MapViewport viewport, int mouseX, int mouseY, float partialTick) {
         StarSystemSnapshot system = this.currentSystem();
         if (system == null) {
             return;
         }
-        long timeMillis = Util.getMillis();
+        long timeMillis = menuTime() * 50L + (long) (partialTick * 50);
         BodyPosition renderCenter = this.orbitalRenderCenter(system, viewport, timeMillis);
-        int centerX = renderCenter.x();
-        int centerY = renderCenter.y();
+        double centerX = renderCenter.px(), centerY = renderCenter.py();
         if (system.solar()) {
             this.renderSolarRegions(graphics, viewport, centerX, centerY);
         }
@@ -1289,91 +1450,46 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 continue;
             }
             PlanetSnapshot planet = system.planets().get(index);
-            int orbitRadius = (int) Math.round(planet.orbitalDistanceAu() * this.localZoom);
-            if (orbitRadius > 1 && orbitRadius < Math.max(viewport.width(), viewport.height()) * 3) {
+            double orbitRadius = planet.orbitalDistanceAu() * this.localZoom;
+            if (orbitRadius > 1) {
                 this.drawCircleOutline(graphics, centerX, centerY, orbitRadius, 0x443D526E);
             }
+            if (system.solar()) {
+                var binary = SolarSystemCatalog.binaryOrbit(planet.name());
+                if (binary != null) this.renderBinaryOrbit(graphics, binary, centerX, centerY, timeMillis);
+            }
         }
-        if (system.solar()) {
-            this.renderBinaryOrbit(graphics, system, centerX, centerY, timeMillis, viewport);
-        }
-
-        double starRadiusPx = system.starRadiusEarths() * EARTH_RADIUS_KILOMETERS / AU_KILOMETERS * this.localZoom;
-        int visibleStarRadius = system.starType() == StarType.NEBULA
-                ? Mth.clamp((int) Math.ceil(starRadiusPx), 18, 72)
-                : system.starType() == StarType.STAR_CLUSTER
-                        ? Mth.clamp((int) Math.ceil(starRadiusPx), 12, 48)
-                : Mth.clamp((int) Math.ceil(starRadiusPx), 2, 96);
-        boolean starHovered = distanceSquared(mouseX, mouseY, centerX, centerY)
-                <= Math.pow(Math.max(8, visibleStarRadius + 3), 2);
-        if (system.starType() == StarType.NEBULA) {
-            this.drawNebula(
-                    graphics,
-                    centerX,
-                    centerY,
-                    visibleStarRadius,
-                    system.starColor(),
-                    starHovered || this.selectedBody == SelectedBody.STAR,
-                    system.name().hashCode()
-            );
-        } else if (system.starType() == StarType.BLACK_HOLE) {
-            this.drawAccretionDisk(
-                    graphics,
-                    centerX,
-                    centerY,
-                    Math.max(9, visibleStarRadius + 6),
-                    starHovered || this.selectedBody == SelectedBody.STAR,
-                    system.name().hashCode()
-            );
-        } else if (system.starType() == StarType.STAR_CLUSTER) {
-            this.drawStarCluster(
-                    graphics,
-                    centerX,
-                    centerY,
-                    visibleStarRadius,
-                    system.starColor(),
-                    starHovered || this.selectedBody == SelectedBody.STAR,
-                    system.name().hashCode()
-            );
-        } else {
-            this.drawGlow(
-                    graphics,
-                    centerX,
-                    centerY,
-                    visibleStarRadius,
-                    system.starColor(),
-                    starHovered || this.selectedBody == SelectedBody.STAR
-            );
-        }
-
+        this.renderStar(graphics, viewport, system, renderCenter, mouseX, mouseY);
         for (int index = 0; index < system.planets().size(); index++) {
             if (!this.isPlanetVisible(system, index)) {
                 continue;
             }
             PlanetSnapshot planet = system.planets().get(index);
             BodyPosition position = this.bodyPosition(planet, centerX, centerY, timeMillis);
-            if (!viewport.contains(position.x(), position.y())) {
-                continue;
-            }
-            int visibleRadius = this.visiblePlanetRadius(planet);
+            int visibleRadius = OrbitalMap.bodyRadius(planet.radiusEarths(), this.localZoom, 1);
             this.renderPlanetInfrastructure(graphics, system, planet, position, visibleRadius, timeMillis);
-            this.drawFilledCircle(graphics, position.x(), position.y(), visibleRadius, 0xFF000000 | planet.mapColor());
-            boolean selected = this.selectedBody == SelectedBody.PLANET && this.selectedPlanetIndex(system) == index;
-            boolean hovered = distanceSquared(mouseX, mouseY, position.x(), position.y())
-                    <= Math.pow(Math.max(6, visibleRadius + 2), 2);
-            if (selected || hovered) {
-                this.drawCircleOutline(graphics, position.x(), position.y(), Math.max(4, visibleRadius + 3),
-                        selected ? 0xFF63F5A5 : 0xFFFFFFFF);
+            if (viewport.intersects(position.x(), position.y(), visibleRadius + 3)) {
+                int reach = Math.max(8, visibleRadius + 2);
+                this.mapTargets.add(new PlanetHit(index), position, visibleRadius, reach);
+                boolean hovered = distanceSquared(mouseX, mouseY, position.x(), position.y()) <= (double) reach * reach;
+                this.drawFilledCircle(graphics, position.x(), position.y(), visibleRadius, 0xFF000000 | planet.mapColor());
+                boolean selected = !asteroidMode && this.selectedBody == SelectedBody.PLANET && this.selectedPlanetIndex(system) == index;
+                if (selected || hovered) {
+                    this.drawCircleOutline(graphics, position.x(), position.y(), Math.max(4, visibleRadius + 3),
+                            selected ? 0xFF63F5A5 : 0xFFFFFFFF);
+                }
+                if (hovered || this.localZoom >= 18.0D) {
+                    graphics.drawString(this.font, this.planetName(system, planet), position.x() + 6, position.y() - 4, 0xDCE7F5, false);
+                }
             }
-            if (hovered || this.localZoom >= 18.0D) {
-                graphics.drawString(this.font, this.planetName(system, planet), position.x() + 6, position.y() - 4, 0xDCE7F5, false);
-            }
+            // Children and their arcs can be visible even if the parent is offscreen.
             this.renderMoons(graphics, system, planet, index, position, timeMillis, viewport, mouseX, mouseY);
-            this.renderArtificialSatellites(graphics, system, planet, position, timeMillis, viewport, mouseX, mouseY);
+            this.renderArtificialSatellites(graphics, system, planet, index, position, timeMillis, viewport, mouseX, mouseY);
         }
-        if (system.solar()) renderAsteroids(graphics, viewport, centerX, centerY);
+        long tick = menuTime();
+        if (system.solar()) renderAsteroids(graphics, viewport, centerX, centerY, tick);
         this.renderCargoTransport(graphics, system, viewport, centerX, centerY, timeMillis);
-        if (system.solar()) renderMiningFlights(graphics, system, viewport, centerX, centerY, timeMillis);
+        if (system.solar()) renderMiningFlights(graphics, viewport, centerX, centerY, timeMillis, tick);
         graphics.drawString(this.font, this.systemName(system), viewport.left() + 6, viewport.top() + 6, 0xFFE69A, false);
         if (this.isPlanetLocked(system)) {
             graphics.drawString(
@@ -1398,10 +1514,34 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         );
     }
 
+    private void renderStar(GuiGraphics graphics, MapViewport viewport, StarSystemSnapshot system,
+                            BodyPosition center, int mouseX, int mouseY) {
+        int minimum = switch (system.starType()) {
+            case NEBULA -> 18;
+            case STAR_CLUSTER -> 12;
+            default -> 2;
+        };
+        int visibleStarRadius = OrbitalMap.bodyRadius(system.starRadiusEarths(), this.localZoom, minimum);
+        int radius = system.starType() == StarType.BLACK_HOLE ? Math.max(9, visibleStarRadius + 6) : visibleStarRadius;
+        if (!viewport.intersects(center.px(), center.py(), radius * 1.3 + 5)) return;
+        int centerX = center.x(), centerY = center.y();
+        int reach = Math.max(8, radius + 3);
+        this.mapTargets.add(new StarHit(), center, radius, reach);
+        boolean highlighted = distanceSquared(mouseX, mouseY, centerX, centerY) <= (double) reach * reach
+                || (!asteroidMode && this.selectedBody == SelectedBody.STAR);
+        switch (system.starType()) {
+            case NEBULA -> this.drawNebula(graphics, centerX, centerY, radius, system.starColor(), highlighted, system.name().hashCode());
+            case BLACK_HOLE -> this.drawAccretionDisk(graphics, centerX, centerY, radius, highlighted, system.name().hashCode());
+            case STAR_CLUSTER -> this.drawStarCluster(graphics, centerX, centerY, radius, system.starColor(), highlighted, system.name().hashCode());
+            default -> this.drawGlow(graphics, centerX, centerY, radius, system.starColor(), highlighted);
+        }
+    }
+
     private void renderArtificialSatellites(
             GuiGraphics graphics,
             StarSystemSnapshot system,
             PlanetSnapshot planet,
+            int planetIndex,
             BodyPosition planetPosition,
             long timeMillis,
             MapViewport viewport,
@@ -1416,20 +1556,13 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             // Artificial satellites use their real catalog radius directly and
             // disappear at the same minimum screen-space orbit as natural moons.
             double radius = satellite.orbitRadiusAu() * this.localZoom;
-            if (radius < 8.0D || radius > Math.max(viewport.width(), viewport.height()) * 3.0D) {
-                continue;
-            }
-            this.drawCircleOutline(
-                    graphics,
-                    planetPosition.x(),
-                    planetPosition.y(),
-                    (int) Math.round(radius),
-                    0x6658D8FF
-            );
+            if (radius < 8) continue;
+            this.drawCircleOutline(graphics, planetPosition.px(), planetPosition.py(), radius, 0x6658D8FF);
             BodyPosition position = this.satellitePosition(satellite, planetPosition, timeMillis, radius);
             int x = position.x();
             int y = position.y();
-            if (!viewport.contains(x, y)) continue;
+            if (!viewport.intersects(x, y, 3)) continue;
+            this.mapTargets.add(new SatelliteHit(satellite.uuid(), planetIndex), position, 3, 6);
             boolean hovered = distanceSquared(mouseX, mouseY, x, y) <= 36.0D;
             boolean selected = satellite.uuid().equals(this.selectedSatelliteUuid);
             int iconRadius = hovered ? 3 : 2;
@@ -1458,10 +1591,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         double simulatedSeconds = timeMillis / 1_000.0D * SIMULATED_SECONDS_PER_REAL_SECOND;
         double angle = satellite.phaseRadians()
                 + simulatedSeconds * Math.PI * 2.0D / satellite.orbitalPeriodSeconds() * 0.5D;
-        return new BodyPosition(
-                planetPosition.x() + (int) Math.round(Math.cos(angle) * radius),
-                planetPosition.y() + (int) Math.round(Math.sin(angle) * radius)
-        );
+        return planetPosition.orbit(radius, angle);
     }
 
     private void renderPlanetInfrastructure(
@@ -1480,9 +1610,13 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 || (system.solar() && planet.name().equals("earth") && industry.solarLogisticsInstalled());
         if (hasLogistics) {
             BodyPosition logistics = this.logisticsOrbitPosition(planet, planetPosition, timeMillis);
-            int orbitRadius = this.logisticsOrbitRadius();
-            this.drawCircleOutline(graphics, planetPosition.x(), planetPosition.y(), orbitRadius, 0x3355C8FF);
-            this.drawLogisticsCenter(graphics, logistics.x(), logistics.y());
+            double orbitRadius = this.logisticsOrbitRadius();
+            if (orbitRadius >= 1) {
+                this.drawCircleOutline(graphics, planetPosition.px(), planetPosition.py(), orbitRadius, 0x3355C8FF);
+            }
+            if (this.activeMapViewport().intersects(logistics.x(), logistics.y(), 4)) {
+                this.drawLogisticsCenter(graphics, logistics.x(), logistics.y());
+            }
         }
     }
 
@@ -1492,11 +1626,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             long timeMillis
     ) {
         double angle = timeMillis / 1_000.0D * 1.25D + (planet.name().hashCode() & 0xFFFF) * 0.00037D;
-        int radius = this.logisticsOrbitRadius();
-        return new BodyPosition(
-                planetPosition.x() + (int) Math.round(Math.cos(angle) * radius),
-                planetPosition.y() + (int) Math.round(Math.sin(angle) * radius)
-        );
+        return planetPosition.orbit(this.logisticsOrbitRadius(), angle);
     }
 
     /**
@@ -1506,16 +1636,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
      * makes the logistics orbit stop shrinking while the rest of the system
      * continues to zoom out.</p>
      */
-    private int logisticsOrbitRadius() {
-        double scaledRadius = LOGISTICS_ORBIT_AU * this.localZoom;
-        return Mth.clamp((int) Math.round(scaledRadius), 0, 1_600_000);
-    }
-
-    private int visiblePlanetRadius(PlanetSnapshot planet) {
-        int physicalRadius = Math.max(1, (int) Math.ceil(
-                planet.radiusEarths() * EARTH_RADIUS_KILOMETERS / AU_KILOMETERS * this.localZoom
-        ));
-        return Math.min(30, physicalRadius);
+    private double logisticsOrbitRadius() {
+        return LOGISTICS_ORBIT_AU * this.localZoom;
     }
 
     private void drawMiningMegastructure(GuiGraphics graphics, int x, int y, int planetRadius) {
@@ -1535,8 +1657,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             GuiGraphics graphics,
             StarSystemSnapshot system,
             MapViewport viewport,
-            int centerX,
-            int centerY,
+            double centerX,
+            double centerY,
             long timeMillis
     ) {
         SpaceIndustrySnapshot.CargoTransportSnapshot transport = this.catalog().industry().transport();
@@ -1568,7 +1690,6 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         BodyPosition departurePlanet = this.bodyPosition(targetPlanet, centerX, centerY, departureMillis);
         BodyPosition departureDock = this.logisticsOrbitPosition(targetPlanet, departurePlanet, departureMillis);
         BodyPosition staging = this.interstellarStagingPoint(centerX, centerY, arrivalDock, viewport);
-        this.drawDottedLine(graphics, staging, arrivalDock, 0x6655C8FF);
 
         BodyPosition ship;
         double angle;
@@ -1595,6 +1716,10 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             BodyPosition returnStaging = this.interstellarStagingPoint(centerX, centerY, departureDock, viewport);
             ship = interpolate(departureDock, returnStaging, phase);
             angle = direction(departureDock, returnStaging);
+            this.drawDottedLine(graphics, departureDock, returnStaging, 0x6655C8FF);
+        }
+        if (transport.cancelled() || ticks < outboundTicks) {
+            this.drawDottedLine(graphics, staging, arrivalDock, 0x6655C8FF);
         }
         if (viewport.contains(ship.x(), ship.y())) {
             this.drawCargoRocket(graphics, ship.x(), ship.y(), angle);
@@ -1605,8 +1730,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             GuiGraphics graphics,
             StarSystemSnapshot system,
             MapViewport viewport,
-            int centerX,
-            int centerY,
+            double centerX,
+            double centerY,
             long timeMillis,
             SpaceIndustrySnapshot.CargoTransportSnapshot transport
     ) {
@@ -1711,13 +1836,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     private BodyPosition overviewPosition(double xLightYears, double yLightYears, MapViewport viewport) {
         double projectedX = viewport.centerX() + (xLightYears - this.overviewCenterX) * this.overviewZoom;
         double projectedY = viewport.centerY() + (yLightYears - this.overviewCenterY) * this.overviewZoom;
-        // Very distant real catalog objects can be millions of light years away. Keep the
-        // off-screen route endpoint bounded so line rasterization can never freeze the client.
-        int margin = 128;
-        return new BodyPosition(
-                (int) Math.round(Mth.clamp(projectedX, viewport.left() - margin, viewport.right() + margin)),
-                (int) Math.round(Mth.clamp(projectedY, viewport.top() - margin, viewport.bottom() + margin))
-        );
+        return new BodyPosition(projectedX, projectedY);
     }
 
     @Nullable
@@ -1748,22 +1867,21 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         this.drawCircleOutline(graphics, x, y, pulse, 0xAA72FF9D);
     }
 
-    private BodyPosition asteroidPosition(UUID id, int centerX, int centerY) {
-        double radius = 2.1D + unit(mix64(id.getMostSignificantBits())) * 1.2D;
-        double phase = unit(mix64(id.getLeastSignificantBits())) * Math.PI * 2;
-        double days = menuTime() / 20.0D;
-        double angle = phase + days * Math.PI * 2 / (365.25D * Math.pow(radius, 1.5D));
-        return new BodyPosition(centerX + (int) Math.round(Math.cos(angle) * radius * localZoom),
-                centerY + (int) Math.round(Math.sin(angle) * radius * localZoom));
+    private BodyPosition asteroidPosition(UUID id, double centerX, double centerY, long tick) {
+        var orbit = AsteroidOrbit.at(id, tick);
+        return new BodyPosition(centerX, centerY).orbit(orbit.radiusAu() * localZoom, orbit.angle());
     }
 
     private long menuTime() { return minecraft.level == null ? 0 : minecraft.level.getGameTime(); }
 
-    private void renderAsteroids(GuiGraphics graphics, MapViewport viewport, int cx, int cy) {
+    private void renderAsteroids(GuiGraphics graphics, MapViewport viewport, double cx, double cy, long tick) {
         for (var body : menu.asteroids().entries()) {
-            var pos = asteroidPosition(body.id(), cx, cy);
+            var pos = asteroidPosition(body.id(), cx, cy, tick);
             int x = pos.x(), y = pos.y();
             if (!viewport.contains(x, y)) continue;
+            if (asteroidButton.visible) {
+                mapTargets.add(new AsteroidHit(body.id()), pos, asteroidMode ? 2 : 1, asteroidMode ? 6 : 2);
+            }
             boolean selected = asteroidMode && body.id().equals(selectedAsteroid);
             int color = !body.scanned() ? 0xFFFFD486 : body.remaining() == 0 ? 0xFFFF5555 : 0xFF8DF5CD;
             if (asteroidMode) {
@@ -1777,41 +1895,46 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
     }
 
-    private void renderMiningFlights(GuiGraphics graphics, StarSystemSnapshot system, MapViewport viewport,
-                                     int cx, int cy, long timeMillis) {
-        flightMarkers.clear();
+    private void renderMiningFlights(GuiGraphics graphics, MapViewport viewport,
+                                     double cx, double cy, long timeMillis, long tick) {
         if (menu.flights().isEmpty()) return;
-        var earth = bodyPosition(system.planets().get(SolarSystemCatalog.EARTH_INDEX), cx, cy, timeMillis);
         var berths = new java.util.HashMap<UUID, Integer>();
-        long elapsed = Math.clamp(menuTime() - menu.flightSyncTick(), 0L, 10L);
+        long elapsed = Math.clamp(tick - menu.flightSyncTick(), 0L, 10L);
         for (var flight : menu.flights()) {
-            var asteroid = asteroidPosition(flight.target(), cx, cy);
-            int berth = berths.merge(flight.target(), 1, Integer::sum) - 1;
-            // Keep the right side clear for the asteroid code. Spread ships over successive arcs.
-            double angle = Math.PI + switch (berth % 5) {
-                case 1 -> -0.93;
-                case 2 -> 0.93;
-                case 3 -> -1.86;
-                case 4 -> 1.86;
-                default -> 0.0;
-            };
-            int radius = 16 + (berth / 5) * 16;
-            var dock = new BodyPosition(asteroid.x() + (int) Math.round(Math.cos(angle) * radius),
-                    asteroid.y() + (int) Math.round(Math.sin(angle) * radius));
-            var ship = interpolate(earth, dock, flight.progress(elapsed));
-            boolean selected = asteroidMode && flight.id().equals(selectedFlight);
-            if (selected && (flight.stage() == Stage.OUTBOUND || flight.stage() == Stage.RETURN)) {
-                drawDottedLine(graphics, earth, dock, 0x996ACCE6);
-            }
-            if (!viewport.contains(ship.x(), ship.y())) continue;
-            flightMarkers.put(flight.id(), ship);
+            var start = AsteroidOrbit.originMetres(flight.origin(), timeMillis / 50.0);
+            double scale = localZoom / SpaceTravelTrajectory.AU_METRES;
+            var origin = new BodyPosition(cx + start.x * scale, cy + start.z * scale);
+            var asteroid = asteroidPosition(flight.target(), cx, cy, tick);
             boolean mining = flight.stage() == Stage.MINING;
+            boolean selected = asteroidMode && flight.id().equals(selectedFlight);
+            // Berths are a display offset for stationary ships only. Both legs use the same centerline.
+            BodyPosition ship;
+            if (mining) {
+                int berth = berths.merge(flight.target(), 1, Integer::sum) - 1;
+                // Keep the right side clear for the asteroid code. Spread ships over successive arcs.
+                double angle = Math.PI + switch (berth % 5) {
+                    case 1 -> -0.93;
+                    case 2 -> 0.93;
+                    case 3 -> -1.86;
+                    case 4 -> 1.86;
+                    default -> 0.0;
+                };
+                int radius = 16 + (berth / 5) * 16;
+                ship = asteroid.orbit(radius, angle);
+            } else {
+                ship = origin.towards(asteroid, flight.progress(elapsed));
+                if (selected && (flight.stage() == Stage.OUTBOUND || flight.stage() == Stage.RETURN)) {
+                    viewport.route(graphics, origin, asteroid, 0x996ACCE6);
+                }
+            }
+            if (!viewport.intersects(ship.x(), ship.y(), 9)) continue;
+            if (asteroidButton.visible) mapTargets.add(new FlightHit(flight.id()), ship, 5, 7);
             double heading = switch (flight.stage()) {
-                case MINING -> direction(ship, asteroid);
-                case RETURN -> direction(dock, earth);
+                case MINING -> ship.heading(asteroid);
+                case RETURN -> asteroid.heading(origin);
                 case ASCENT -> -Math.PI / 2;
                 case LANDING -> Math.PI / 2;
-                case OUTBOUND -> direction(earth, dock);
+                case OUTBOUND -> origin.heading(asteroid);
             };
             if (selected) drawCircleOutline(graphics, ship.x(), ship.y(), 9, 0xFF63F5D6);
             drawMiningRocket(graphics, ship, heading, mining);
@@ -1839,43 +1962,11 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         pose.popPose();
     }
 
-    private boolean pickAsteroid(double mouseX, double mouseY, MapViewport viewport) {
-        if (focusSystemIndex != SOLAR_FOCUS || !asteroidButton.visible || currentSystem() == null) return false;
-        for (var flight : menu.flights()) {
-            var pos = flightMarkers.get(flight.id());
-            if (pos != null && distanceSquared(mouseX, mouseY, pos.x(), pos.y()) <= 49) {
-                asteroidMode = true;
-                focusFlight(flight);
-                updateButtons();
-                return true;
-            }
-        }
-        var center = orbitalRenderCenter(currentSystem(), viewport, Util.getMillis());
-        double nearest = asteroidMode ? 36 : 6;
-        UUID hit = null;
-        for (var body : menu.asteroids().entries()) {
-            var pos = asteroidPosition(body.id(), center.x(), center.y());
-            double dx = mouseX - pos.x(), dy = mouseY - pos.y();
-            double distance = dx * dx + dy * dy;
-            if (distance < nearest) {
-                nearest = distance;
-                hit = body.id();
-            }
-        }
-        if (hit == null) return false;
-        asteroidMode = true;
-        previousAsteroidCount = menu.asteroids().entries().size();
-        selectedAsteroid = hit;
-        selectedFlight = null;
-        updateButtons();
-        return true;
-    }
-
     private void renderSolarRegions(
             GuiGraphics graphics,
             MapViewport viewport,
-            int centerX,
-            int centerY
+            double centerX,
+            double centerY
     ) {
         this.drawSolarRegion(
                 graphics,
@@ -1918,8 +2009,8 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     private void drawSolarRegion(
             GuiGraphics graphics,
             MapViewport viewport,
-            int centerX,
-            int centerY,
+            double centerX,
+            double centerY,
             double innerAu,
             double outerAu,
             int particleCount,
@@ -1929,8 +2020,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     ) {
         double innerPixels = innerAu * this.localZoom;
         double outerPixels = outerAu * this.localZoom;
-        double visibleRadius = Math.hypot(viewport.width(), viewport.height()) * 1.5D;
-        if (outerPixels < 1.0D || innerPixels > visibleRadius) {
+        if (outerPixels < 1 || !viewport.intersectsBand(centerX, centerY, innerPixels, outerPixels)) {
             return;
         }
         long state = mix64(seed);
@@ -1941,16 +2031,16 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             double angle = unit(state) * Math.PI * 2.0D;
             state = mix64(state);
             double radiusAu = Math.sqrt(innerSquared + unit(state) * (outerSquared - innerSquared));
-            int x = centerX + (int) Math.round(Math.cos(angle) * radiusAu * this.localZoom);
-            int y = centerY + (int) Math.round(Math.sin(angle) * radiusAu * this.localZoom);
+            int x = OrbitalMap.pixel(centerX + Math.cos(angle) * radiusAu * this.localZoom);
+            int y = OrbitalMap.pixel(centerY + Math.sin(angle) * radiusAu * this.localZoom);
             if (viewport.contains(x, y)) {
                 int alpha = 80 + (int) Math.round(unit(mix64(state + 17L)) * 100.0D);
                 graphics.fill(x, y, x + 1, y + 1, alpha << 24 | rgb);
             }
         }
         double labelRadius = Math.sqrt((innerSquared + outerSquared) * 0.5D) * this.localZoom;
-        int labelX = centerX + (int) Math.round(labelRadius);
-        int labelY = centerY - 5;
+        int labelX = OrbitalMap.pixel(centerX + labelRadius);
+        int labelY = OrbitalMap.pixel(centerY) - 5;
         if (viewport.contains(labelX, labelY)) {
             graphics.drawString(this.font, Component.translatable(labelKey), labelX + 3, labelY, rgb, false);
         }
@@ -1969,41 +2059,21 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     ) {
         for (int moonIndex = 0; moonIndex < planet.moons().size(); moonIndex++) {
             MoonSnapshot moon = planet.moons().get(moonIndex);
-            double moonZoom = this.moonDisplayZoom(system, planetIndex, planet, moon);
-            double orbitRadius = moon.orbitalDistanceAu() * moonZoom;
-            // Keep the Solar System physically scaled. Moons become selectable
-            // once the player has zoomed close enough to resolve their orbit.
-            if (orbitRadius < 8.0D || orbitRadius > Math.max(viewport.width(), viewport.height()) * 3.0D) {
-                continue;
-            }
-            BodyPosition moonParent = this.moonParentPosition(
-                    system,
-                    planetIndex,
-                    planet,
-                    moon,
-                    planetPosition,
-                    timeMillis
-            );
-            this.drawCircleOutline(
-                    graphics,
-                    moonParent.x(),
-                    moonParent.y(),
-                    Math.max(1, (int) Math.round(orbitRadius)),
-                    0x334D6078
-            );
-            BodyPosition moonPosition = this.moonBodyPosition(moon, moonParent, timeMillis, moonZoom);
-            if (!viewport.contains(moonPosition.x(), moonPosition.y())) {
-                continue;
-            }
-            int radius = Math.max(1, Math.min(12, (int) Math.ceil(
-                    moon.radiusEarths() * EARTH_RADIUS_KILOMETERS / AU_KILOMETERS * moonZoom
-            )));
+            double orbitRadius = moon.orbitalDistanceAu() * this.localZoom;
+            if (orbitRadius < 8) continue;
+            BodyPosition moonParent = this.moonParentPosition(planet, moon, planetPosition, timeMillis);
+            this.drawCircleOutline(graphics, moonParent.px(), moonParent.py(), orbitRadius, 0x334D6078);
+            BodyPosition moonPosition = this.moonBodyPosition(moon, moonParent, timeMillis);
+            int radius = OrbitalMap.bodyRadius(moon.radiusEarths(), this.localZoom, 1);
+            if (!viewport.intersects(moonPosition.x(), moonPosition.y(), radius + 2)) continue;
+            int reach = Math.max(6, radius + 2);
+            this.mapTargets.add(new MoonHit(planetIndex, moonIndex), moonPosition, radius, reach);
             this.drawFilledCircle(graphics, moonPosition.x(), moonPosition.y(), radius, 0xFF000000 | moon.mapColor());
-            boolean selected = this.selectedBody == SelectedBody.MOON
+            boolean selected = !asteroidMode && this.selectedBody == SelectedBody.MOON
                     && this.selectedPlanetIndex(system) == planetIndex
                     && this.selectedMoonIndex == moonIndex;
             boolean hovered = distanceSquared(mouseX, mouseY, moonPosition.x(), moonPosition.y())
-                    <= Math.pow(Math.max(5, radius + 2), 2);
+                    <= (double) reach * reach;
             if (selected || hovered) {
                 this.drawCircleOutline(
                         graphics,
@@ -2013,7 +2083,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                         selected ? 0xFFB8D8FF : 0xFFFFFFFF
                 );
             }
-            if (selected || hovered || this.localZoom >= 8_000.0D || moonZoom > this.localZoom) {
+            if (selected || hovered || this.localZoom >= 8_000.0D) {
                 graphics.drawString(
                         this.font,
                         this.moonName(system, moon),
@@ -2026,9 +2096,9 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
     }
 
-    private BodyPosition bodyPosition(PlanetSnapshot planet, int centerX, int centerY, long timeMillis) {
+    private BodyPosition bodyPosition(PlanetSnapshot planet, double centerX, double centerY, long timeMillis) {
         BodyPosition offset = this.orbitalOffset(planet, timeMillis);
-        return new BodyPosition(centerX + offset.x(), centerY + offset.y());
+        return new BodyPosition(centerX + offset.px(), centerY + offset.py());
     }
 
     private BodyPosition orbitalOffset(PlanetSnapshot planet, long timeMillis) {
@@ -2046,11 +2116,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             double simulatedSeconds = timeMillis / 1_000.0D * SIMULATED_SECONDS_PER_REAL_SECOND;
             double angle = binary.relativePhaseRadians()
                     + simulatedSeconds * binary.relativeAngularVelocityRadiansPerSecond();
-            double radius = binary.bodySemimajorAxisAu() * this.binaryDisplayZoom();
-            return new BodyPosition(
-                    pairCenter.x() + (int) Math.round(Math.cos(angle) * radius),
-                    pairCenter.y() + (int) Math.round(Math.sin(angle) * radius)
-            );
+            return pairCenter.orbit(binary.bodySemimajorAxisAu() * this.localZoom, angle);
         }
         return this.solarOrbitalOffset(
                 planet.orbitalDistanceAu(),
@@ -2070,60 +2136,28 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         double angularVelocity = speedKmPerSecond / Math.max(1.0D, distanceAu * AU_KILOMETERS);
         double angle = phaseRadians + simulatedSeconds * angularVelocity;
         double radius = distanceAu * this.localZoom;
-        return new BodyPosition(
-                (int) Math.round(Math.cos(angle) * radius),
-                (int) Math.round(Math.sin(angle) * radius)
-        );
+        return new BodyPosition(0, 0).orbit(radius, angle);
     }
 
-    private void renderBinaryOrbit(
-            GuiGraphics graphics,
-            StarSystemSnapshot system,
-            int centerX,
-            int centerY,
-            long timeMillis,
-            MapViewport viewport
-    ) {
-        boolean pairRevealed = false;
-        for (int index = 0; index < system.planets().size(); index++) {
-            PlanetSnapshot planet = system.planets().get(index);
-            if (("nox".equals(planet.name()) || "mox".equals(planet.name()))
-                    && this.isPlanetVisible(system, index)) {
-                pairRevealed = true;
-                break;
-            }
-        }
-        if (!pairRevealed) {
-            return;
-        }
-        SolarSystemCatalog.BinaryOrbit binary = SolarSystemCatalog.binaryOrbit("nox");
-        if (binary == null) {
-            return;
-        }
-        BodyPosition offset = this.solarOrbitalOffset(
-                binary.centerDistanceAu(),
-                binary.centerOrbitalSpeedKmPerSecond(),
-                binary.centerOrbitalPhaseRadians(),
-                timeMillis
-        );
-        BodyPosition pairCenter = new BodyPosition(centerX + offset.x(), centerY + offset.y());
-        int radius = (int) Math.round(binary.separationAu() * this.binaryDisplayZoom());
-        if (radius > 1 && radius < Math.max(viewport.width(), viewport.height()) * 3
-                && viewport.contains(pairCenter.x(), pairCenter.y())) {
-            this.drawCircleOutline(graphics, pairCenter.x(), pairCenter.y(), radius, 0x554F6480);
-            this.drawFilledCircle(graphics, pairCenter.x(), pairCenter.y(), 2, 0xFFB8C7D9);
-        }
+    private void renderBinaryOrbit(GuiGraphics graphics, SolarSystemCatalog.BinaryOrbit binary,
+                                   double centerX, double centerY, long timeMillis) {
+        double radius = binary.bodySemimajorAxisAu() * this.localZoom;
+        if (radius <= 1) return;
+        BodyPosition offset = this.solarOrbitalOffset(binary.centerDistanceAu(),
+                binary.centerOrbitalSpeedKmPerSecond(), binary.centerOrbitalPhaseRadians(), timeMillis);
+        this.drawCircleOutline(graphics, centerX + offset.px(), centerY + offset.py(), radius, 0x554F6480);
     }
 
-    /** Keeps a right-clicked planet at the map center while its orbital phase continues to advance. */
+    /** Follow the moving planet at a fixed screen offset, independent of orbital phase and zoom. */
     private BodyPosition orbitalRenderCenter(StarSystemSnapshot system, MapViewport viewport, long timeMillis) {
         if (this.isPlanetLocked(system)) {
             BodyPosition targetOffset = this.orbitalOffset(system.planets().get(this.lockedPlanetIndex), timeMillis);
-            return new BodyPosition(viewport.centerX() - targetOffset.x(), viewport.centerY() - targetOffset.y());
+            return new BodyPosition(viewport.centerX() + this.trackingOffsetX - targetOffset.px(),
+                    viewport.centerY() + this.trackingOffsetY - targetOffset.py());
         }
         return new BodyPosition(
-                viewport.centerX() - (int) Math.round(this.localCenterXAu * this.localZoom),
-                viewport.centerY() - (int) Math.round(this.localCenterYAu * this.localZoom)
+                viewport.centerX() - (this.localCenterXAu * this.localZoom),
+                viewport.centerY() - (this.localCenterYAu * this.localZoom)
         );
     }
 
@@ -2143,11 +2177,15 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
         this.lockedPlanetSystem = system.serverIndex();
         this.lockedPlanetIndex = planetIndex;
+        this.draggingMap = false;
+        this.trackingOffsetX = this.trackingOffsetY = 0;
     }
 
     private void clearPlanetLock() {
         this.lockedPlanetSystem = Integer.MIN_VALUE;
         this.lockedPlanetIndex = -1;
+        this.draggingMap = false;
+        this.trackingOffsetX = this.trackingOffsetY = 0;
     }
 
     private void clearSatelliteSelection() {
@@ -2155,30 +2193,15 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     }
 
     private BodyPosition moonBodyPosition(MoonSnapshot moon, BodyPosition parent, long timeMillis) {
-        return this.moonBodyPosition(moon, parent, timeMillis, this.localZoom);
-    }
-
-    private BodyPosition moonBodyPosition(
-            MoonSnapshot moon,
-            BodyPosition parent,
-            long timeMillis,
-            double zoom
-    ) {
         double simulatedSeconds = timeMillis / 1_000.0D * SIMULATED_SECONDS_PER_REAL_SECOND;
         double angularVelocity = moon.orbitalSpeedKmPerSecond()
                 / Math.max(1.0D, moon.orbitalDistanceAu() * AU_KILOMETERS);
         double angle = moon.orbitalPhaseRadians() + simulatedSeconds * angularVelocity;
-        double radius = moon.orbitalDistanceAu() * zoom;
-        return new BodyPosition(
-                parent.x() + (int) Math.round(Math.cos(angle) * radius),
-                parent.y() + (int) Math.round(Math.sin(angle) * radius)
-        );
+        return parent.orbit(moon.orbitalDistanceAu() * this.localZoom, angle);
     }
 
     /** Resolves a moon's direct parent, allowing a moon to orbit another moon. */
     private BodyPosition moonParentPosition(
-            StarSystemSnapshot system,
-            int planetIndex,
             PlanetSnapshot planet,
             MoonSnapshot moon,
             BodyPosition planetPosition,
@@ -2189,57 +2212,10 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
         for (MoonSnapshot candidate : planet.moons()) {
             if (candidate.name().equals(moon.parentPlanet())) {
-                double candidateZoom = this.moonDisplayZoom(system, planetIndex, planet, candidate);
-                return this.moonBodyPosition(candidate, planetPosition, timeMillis, candidateZoom);
+                return this.moonBodyPosition(candidate, planetPosition, timeMillis);
             }
         }
         return planetPosition;
-    }
-
-    private double binaryDisplayZoom() {
-        StarSystemSnapshot system = this.currentSystem();
-        if (system == null || !system.solar()) {
-            return this.localZoom;
-        }
-        boolean focused = this.isPlanetLocked(system);
-        if (!focused && (this.selectedBody == SelectedBody.PLANET || this.selectedBody == SelectedBody.MOON)) {
-            int selectedIndex = this.selectedPlanetIndex(system);
-            focused = selectedIndex >= 0
-                    && selectedIndex < system.planets().size()
-                    && SolarSystemCatalog.binaryOrbit(system.planets().get(selectedIndex).name()) != null;
-        }
-        if (!focused) {
-            return this.localZoom;
-        }
-        PlanetSnapshot focusedPlanet = this.isPlanetLocked(system)
-                ? system.planets().get(this.lockedPlanetIndex)
-                : system.planets().get(this.selectedPlanetIndex(system));
-        return SolarSystemCatalog.binaryOrbit(focusedPlanet.name()) == null
-                ? this.localZoom
-                : Math.max(this.localZoom, 3_000.0D);
-    }
-
-    private boolean isHierarchyFocused(StarSystemSnapshot system, int planetIndex, PlanetSnapshot planet) {
-        boolean selected = (this.selectedBody == SelectedBody.PLANET || this.selectedBody == SelectedBody.MOON)
-                && this.selectedPlanetIndex(system) == planetIndex;
-        return (this.isPlanetLocked(system) && this.lockedPlanetIndex == planetIndex || selected)
-                && planet.moons().stream().anyMatch(moon -> !moon.parentPlanet().equals(planet.name()));
-    }
-
-    private double moonDisplayZoom(
-            StarSystemSnapshot system,
-            int planetIndex,
-            PlanetSnapshot planet,
-            MoonSnapshot moon
-    ) {
-        if (!this.isHierarchyFocused(system, planetIndex, planet)) {
-            return this.localZoom;
-        }
-        // The outer orbit is an inset around the focused planet; the descendant
-        // orbit gets its own magnification so both hierarchy levels remain visible.
-        return moon.parentPlanet().equals(planet.name())
-                ? Math.max(this.localZoom, 256.0D)
-                : Math.max(this.localZoom, 3_200.0D);
     }
 
     private void drawGlow(GuiGraphics graphics, int x, int y, int radius, int rgb, boolean highlighted) {
@@ -2262,7 +2238,10 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     ) {
         int safeRadius = Math.max(6, radius);
         int diskHeight = Math.max(2, safeRadius / 3);
-        for (int y = -diskHeight; y <= diskHeight; y++) {
+        MapViewport view = this.activeMapViewport();
+        int first = Math.max(-diskHeight, view.top() - centerY);
+        int last = Math.min(diskHeight, view.bottom() - 1 - centerY);
+        for (int y = first; y <= last; y++) {
             double normalized = y / (double) diskHeight;
             int halfWidth = Math.max(1, (int) Math.round(safeRadius * Math.sqrt(Math.max(0.0D, 1.0D - normalized * normalized))));
             int color = y == 0
@@ -2290,7 +2269,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             boolean highlighted,
             int seed
     ) {
-        int safeRadius = Mth.clamp(radius, 5, 72);
+        int safeRadius = Math.max(radius, 5);
         long state = mix64(seed ^ 0x5A17D3C9B8426E0FL);
         for (int index = 0; index < 14; index++) {
             state = mix64(state + index * 0x9E3779B97F4A7C15L);
@@ -2319,7 +2298,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             boolean highlighted,
             int seed
     ) {
-        int safeRadius = Mth.clamp(radius, 4, 48);
+        int safeRadius = Math.max(radius, 4);
         long state = mix64(seed ^ 0x6C8E9CF570932BD5L);
         for (int index = 0; index < 26; index++) {
             state = mix64(state + index * 0x9E3779B97F4A7C15L);
@@ -2336,37 +2315,16 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
     }
 
-    private void drawFilledCircle(GuiGraphics graphics, int centerX, int centerY, int radius, int color) {
-        int safeRadius = Math.max(1, radius);
-        for (int y = -safeRadius; y <= safeRadius; y++) {
-            int halfWidth = (int) Math.sqrt((long) safeRadius * safeRadius - (long) y * y);
-            graphics.fill(centerX - halfWidth, centerY + y, centerX + halfWidth + 1, centerY + y + 1, color);
-        }
+    private void drawFilledCircle(GuiGraphics graphics, int x, int y, int radius, int color) {
+        this.activeMapViewport().circle(graphics, x, y, radius, color, true);
     }
 
-    private void drawCircleOutline(GuiGraphics graphics, int centerX, int centerY, int radius, int color) {
-        if (radius <= 0) {
-            return;
-        }
-        int segments = Mth.clamp(radius * 2, 32, 180);
-        for (int index = 0; index < segments; index++) {
-            double angle = index * Math.PI * 2.0D / segments;
-            int x = centerX + (int) Math.round(Math.cos(angle) * radius);
-            int y = centerY + (int) Math.round(Math.sin(angle) * radius);
-            graphics.fill(x, y, x + 1, y + 1, color);
-        }
+    private void drawCircleOutline(GuiGraphics graphics, double x, double y, double radius, int color) {
+        this.activeMapViewport().circle(graphics, x, y, radius, color, false);
     }
 
     private void drawDottedLine(GuiGraphics graphics, BodyPosition start, BodyPosition end, int color) {
-        double dx = (double) end.x() - start.x();
-        double dy = (double) end.y() - start.y();
-        int steps = Mth.clamp((int) Math.ceil(Math.hypot(dx, dy) / 8.0D), 1, 512);
-        for (int index = 0; index <= steps; index += 2) {
-            double t = index / (double) steps;
-            int x = start.x() + (int) Math.round(dx * t);
-            int y = start.y() + (int) Math.round(dy * t);
-            graphics.fill(x - 1, y - 1, x + 2, y + 2, color);
-        }
+        this.activeMapViewport().route(graphics, start, end, color);
     }
 
     private void drawCargoRocket(GuiGraphics graphics, int x, int y, double angle) {
@@ -2445,6 +2403,14 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         MultiblockTerminal.title(graphics, font, title);
+        if (panelEnabled && menu.powerBlocked()) {
+            var warning = asteroidText("power", ObservatoryBlockEntity.OPERATING_FE);
+            graphics.drawString(font, warning, imageWidth - 8 - font.width(warning), 6, 0xA51C15, false);
+        }
+        if (!this.panelEnabled) {
+            MultiblockTerminal.formation(graphics, font, false);
+            return;
+        }
         if (!this.isInfrastructureController()) {
             graphics.drawString(
                     this.font,
@@ -2473,6 +2439,11 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             return;
         }
         this.renderDetails(graphics);
+        if (stationRows[0].visible && menu.stations() != null) {
+            var page = menu.stations();
+            graphics.drawString(font, Component.translatable("screen.orionstech.orbit.stations", page.page() + 1,
+                    page.pages()), 184, 250, MultiblockTerminal.TEXT, false);
+        }
         if (menu.asteroidJob() != 0) {
             graphics.drawString(font, asteroidText(menu.asteroidJob() == 1 ? "searching" : "scanning"), 184, 262, 0x86DFFF, false);
             return;
@@ -2501,6 +2472,19 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         var body = currentAsteroid();
         var list = menu.asteroids().entries();
         int x = 371, y = 53;
+        if (managingAsteroids) {
+            var types = menu.filters().available();
+            graphics.drawString(font, asteroidText("manage_title", types.indexOf(managedType) + 2, types.size() + 1),
+                    x, y, 0x83DAFF, false);
+            String label = managedType.isEmpty() ? asteroidText("all_types").getString()
+                    : Component.translatableWithFallback("screen.orionstech.asteroid.type." + managedType, managedType).getString();
+            graphics.drawCenteredString(font, font.plainSubstrByWidth(label, 103), 438, 74, 0xFFDA91);
+            graphics.drawString(font, asteroidText("scanned_count", managedCount()), x, 95, 0xFFFFFF, false);
+            graphics.drawWordWrap(font, asteroidText("bulk_hint"), x, 132, 136, 0xFFB590);
+            graphics.drawWordWrap(font, asteroidText(managedType.isEmpty() ? "select_type" : "pin_hint"),
+                    x, 187, 136, 0xCAD9E4);
+            return;
+        }
         graphics.drawString(font, asteroidText("catalog", list.size(), menu.asteroids().limit()), x, y, 0x83DAFF, false);
         if (body == null) {
             graphics.drawWordWrap(font, asteroidText("empty"), x, y + 22, 134, 0xCEDAE6);
@@ -2605,7 +2589,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                     x,
                     y,
                     "screen.spaced_core.observatory.selected_satellite_data",
-                    selectedSatellite.dataBytes()
+                    selectedSatellite.astronomicalRdu()
             );
             y += 14;
         }
@@ -2646,7 +2630,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                     x,
                     y,
                     "screen.spaced_core.space.satellite_data",
-                    this.satelliteDataBytesForSelection()
+                    this.satelliteRduForSelection()
             );
         }
         if (this.hasVisibleOreProfile(system, planet)) {
@@ -3071,7 +3055,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         if (text != null) {
             graphics.drawCenteredString(
                     this.font, text, this.imageWidth / 2,
-                    this.isInfrastructureController() ? 260 : 282,
+                    this.isInfrastructureController() ? 260 : stationRows[0].visible ? 325 : 282,
                     color
             );
         }
@@ -3079,14 +3063,15 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!this.panelEnabled) return super.mouseClicked(mouseX, mouseY, button);
         if (this.handleOpenDropdownClick(mouseX, mouseY, button)) {
             return true;
         }
-        if (button == 0 && this.massLineContains(mouseX, mouseY)) {
+        if (!asteroidMode && button == 0 && this.massLineContains(mouseX, mouseY)) {
             this.massUnit = this.massUnit.next();
             return true;
         }
-        if (button == 0 && this.oreProfileLineContains(mouseX, mouseY)) {
+        if (!asteroidMode && button == 0 && this.oreProfileLineContains(mouseX, mouseY)) {
             StarSystemSnapshot system = this.currentSystem();
             PlanetSnapshot planet = this.selectedPlanet(system);
             if (this.minecraft != null && system != null && planet != null) {
@@ -3106,104 +3091,101 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             return true;
         }
         MapViewport inputViewport = this.activeMapViewport();
-        if (inputViewport.contains(mouseX, mouseY)) {
-            if (button == 0 && pickAsteroid(mouseX, mouseY, inputViewport)) return true;
-            if (asteroidMode && button == 1) return true;
-        }
-        // The map must receive input before AbstractContainerScreen. The vanilla
-        // container handler may otherwise consume clicks even though this menu has no slots.
-        if (button == 1 && inputViewport.contains(mouseX, mouseY)) {
-            if (this.renaming) {
-                this.cancelRename();
-            }
-            boolean selected;
-            if (this.focusSystemIndex == OVERVIEW_FOCUS) {
-                StarSystemSnapshot clicked = this.systemAt(mouseX, mouseY);
-                selected = clicked != null;
-                if (clicked != null) {
-                    this.focusSystem(clicked);
-                }
-            } else {
-                selected = this.selectAndLockLocalBodyAt(mouseX, mouseY);
-            }
-            if (selected) {
-                this.armRenameForSelection();
-            } else {
-                this.renameArmed = false;
-                this.updateRenameControls();
-            }
-            return true;
-        }
-        if (button != 0 || !inputViewport.contains(mouseX, mouseY)) {
+        if ((button != 0 && button != 1) || !inputViewport.contains(mouseX, mouseY)) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
-        if (this.renaming) {
-            this.cancelRename();
-        }
+        if (this.renaming) this.cancelRename();
         this.renameArmed = false;
         this.updateRenameControls();
-        if (this.focusSystemIndex == OVERVIEW_FOCUS) {
-            StarSystemSnapshot clicked = this.systemAt(mouseX, mouseY);
-            if (clicked != null) {
-                this.focusSystem(clicked);
-                this.armRenameForSelection();
-                return true;
+
+        // Right click can track a planet even behind a rocket or an asteroid.
+        MapHit hit = this.mapTargets.pick(this.focusSystemIndex, inputViewport, mouseX, mouseY,
+                target -> button == 0 || !(target instanceof AsteroidHit || target instanceof FlightHit));
+        boolean tracking = this.isPlanetLocked(this.currentSystem());
+        // At close range a single body can cover the entire map. Allow panning across it.
+        if (button == 0 && (hit == null || this.focusSystemIndex != OVERVIEW_FOCUS)) {
+            if (this.focusSystemIndex == OVERVIEW_FOCUS) {
+                this.beginMapDrag(mouseX, mouseY, this.overviewCenterX, this.overviewCenterY);
+            } else {
+                this.beginMapDrag(mouseX, mouseY, tracking ? this.trackingOffsetX : this.localCenterXAu,
+                        tracking ? this.trackingOffsetY : this.localCenterYAu);
             }
-            this.draggingMap = true;
-            this.dragStartMouseX = mouseX;
-            this.dragStartMouseY = mouseY;
-            this.dragStartCenterX = this.overviewCenterX;
-            this.dragStartCenterY = this.overviewCenterY;
-            return true;
         }
+        if (hit != null) this.selectMapTarget(hit, button == 1);
+        return true;
+    }
+
+    private void selectMapTarget(MapHit hit, boolean toggleLock) {
         StarSystemSnapshot system = this.currentSystem();
-        if (asteroidMode) {
-            this.draggingMap = true;
-            this.dragStartMouseX = mouseX;
-            this.dragStartMouseY = mouseY;
-            this.dragStartCenterX = this.localCenterXAu;
-            this.dragStartCenterY = this.localCenterYAu;
-            return true;
+        switch (hit) {
+            case AsteroidHit asteroid -> {
+                if (menu.asteroids().entries().stream().noneMatch(body -> body.id().equals(asteroid.id()))) return;
+                asteroidMode = true;
+                previousAsteroidCount = menu.asteroids().entries().size();
+                selectedAsteroid = asteroid.id();
+                selectedFlight = null;
+                updateButtons();
+                return;
+            }
+            case FlightHit rocket -> {
+                for (Flight flight : menu.flights()) {
+                    if (flight.id().equals(rocket.id())) {
+                        asteroidMode = true;
+                        focusFlight(flight);
+                        updateButtons();
+                        break;
+                    }
+                }
+                return;
+            }
+            case SystemHit overview -> this.focusSystem(overview.system());
+            case StarHit star -> {
+                this.selectedBody = SelectedBody.STAR;
+                this.clearSatelliteSelection();
+            }
+            case SatelliteHit satellite -> {
+                var satellites = this.catalog().satellites();
+                int index = 0;
+                while (index < satellites.size() && !satellites.get(index).uuid().equals(satellite.uuid())) index++;
+                if (index == satellites.size()) return;
+                this.selectPlanet(system, satellite.planetIndex());
+                this.selectedSatelliteUuid = satellite.uuid();
+                this.sendButton(ObservatoryMenu.BUTTON_SELECT_SATELLITE_BASE + index);
+                this.selectedBody = SelectedBody.PLANET;
+                this.selectedMoonIndex = 0;
+            }
+            case MoonHit moon -> {
+                this.selectPlanet(system, moon.planetIndex());
+                this.selectedMoonIndex = moon.moonIndex();
+                this.sendButton(ObservatoryMenu.BUTTON_SELECT_MOON_BASE + this.selectedMoonIndex);
+                this.selectedBody = SelectedBody.MOON;
+                if (toggleLock) this.lockPlanet(system, moon.planetIndex());
+            }
+            case PlanetHit planet -> {
+                this.selectPlanet(system, planet.index());
+                this.selectedBody = SelectedBody.PLANET;
+                this.selectedMoonIndex = 0;
+                if (toggleLock) {
+                    if (this.isPlanetLocked(system) && this.lockedPlanetIndex == planet.index()) {
+                        this.clearPlanetLock();
+                    } else {
+                        this.lockPlanet(system, planet.index());
+                    }
+                }
+            }
         }
-        if (this.starAt(system, mouseX, mouseY)) {
-            this.selectedBody = SelectedBody.STAR;
-            this.clearSatelliteSelection();
-            this.armRenameForSelection();
-            return true;
-        }
-        SatelliteHit satelliteHit = this.satelliteAt(system, mouseX, mouseY);
-        if (satelliteHit != null) {
-            this.selectPlanet(system, satelliteHit.planetIndex());
-            this.selectedSatelliteUuid = satelliteHit.uuid();
-            this.sendButton(ObservatoryMenu.BUTTON_SELECT_SATELLITE_BASE + satelliteHit.catalogIndex());
-            this.selectedBody = SelectedBody.PLANET;
-            this.selectedMoonIndex = 0;
-            this.armRenameForSelection();
-            return true;
-        }
-        MoonHit moonHit = this.moonAt(system, mouseX, mouseY);
-        if (moonHit != null) {
-            this.selectPlanet(system, moonHit.planetIndex());
-            this.selectedMoonIndex = moonHit.moonIndex();
-            this.sendButton(ObservatoryMenu.BUTTON_SELECT_MOON_BASE + this.selectedMoonIndex);
-            this.selectedBody = SelectedBody.MOON;
-            this.armRenameForSelection();
-            return true;
-        }
-        int planetIndex = this.planetAt(system, mouseX, mouseY);
-        if (planetIndex >= 0) {
-            this.selectPlanet(system, planetIndex);
-            this.selectedBody = SelectedBody.PLANET;
-            this.selectedMoonIndex = 0;
-            this.armRenameForSelection();
-            return true;
-        }
+        this.asteroidMode = false;
+        this.awaitingDiscovery = false;
+        this.updateButtons();
+        this.armRenameForSelection();
+    }
+
+    private void beginMapDrag(double mouseX, double mouseY, double centerX, double centerY) {
         this.draggingMap = true;
         this.dragStartMouseX = mouseX;
         this.dragStartMouseY = mouseY;
-        this.dragStartCenterX = this.localCenterXAu;
-        this.dragStartCenterY = this.localCenterYAu;
-        return true;
+        this.dragStartCenterX = centerX;
+        this.dragStartCenterY = centerY;
     }
 
     private boolean handleOpenDropdownClick(double mouseX, double mouseY, int button) {
@@ -3295,6 +3277,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (!this.panelEnabled) return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         if (button == 0 && this.draggingCatalogScrollbar) {
             this.updateCatalogScrollFromMouse(mouseY);
             return true;
@@ -3303,6 +3286,9 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             if (this.focusSystemIndex == OVERVIEW_FOCUS) {
                 this.overviewCenterX = this.dragStartCenterX - (mouseX - this.dragStartMouseX) / this.overviewZoom;
                 this.overviewCenterY = this.dragStartCenterY - (mouseY - this.dragStartMouseY) / this.overviewZoom;
+            } else if (this.isPlanetLocked(this.currentSystem())) {
+                this.trackingOffsetX = (int) Math.round(this.dragStartCenterX + mouseX - this.dragStartMouseX);
+                this.trackingOffsetY = (int) Math.round(this.dragStartCenterY + mouseY - this.dragStartMouseY);
             } else {
                 this.localCenterXAu = this.dragStartCenterX - (mouseX - this.dragStartMouseX) / this.localZoom;
                 this.localCenterYAu = this.dragStartCenterY - (mouseY - this.dragStartMouseY) / this.localZoom;
@@ -3310,71 +3296,6 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-    }
-
-    private boolean selectLocalBodyAt(double mouseX, double mouseY) {
-        StarSystemSnapshot system = this.currentSystem();
-        if (this.starAt(system, mouseX, mouseY)) {
-            this.selectedBody = SelectedBody.STAR;
-            this.clearSatelliteSelection();
-            return true;
-        }
-        MoonHit moonHit = this.moonAt(system, mouseX, mouseY);
-        if (moonHit != null) {
-            this.selectPlanet(system, moonHit.planetIndex());
-            this.selectedMoonIndex = moonHit.moonIndex();
-            this.sendButton(ObservatoryMenu.BUTTON_SELECT_MOON_BASE + this.selectedMoonIndex);
-            this.selectedBody = SelectedBody.MOON;
-            return true;
-        }
-        int planetIndex = this.planetAt(system, mouseX, mouseY);
-        if (planetIndex >= 0) {
-            this.selectPlanet(system, planetIndex);
-            this.selectedBody = SelectedBody.PLANET;
-            this.selectedMoonIndex = 0;
-            return true;
-        }
-        return false;
-    }
-
-    private boolean selectAndLockLocalBodyAt(double mouseX, double mouseY) {
-        StarSystemSnapshot system = this.currentSystem();
-        SatelliteHit satelliteHit = this.satelliteAt(system, mouseX, mouseY);
-        if (satelliteHit != null) {
-            this.selectPlanet(system, satelliteHit.planetIndex());
-            this.selectedSatelliteUuid = satelliteHit.uuid();
-            this.sendButton(ObservatoryMenu.BUTTON_SELECT_SATELLITE_BASE + satelliteHit.catalogIndex());
-            this.selectedBody = SelectedBody.PLANET;
-            this.selectedMoonIndex = 0;
-            return true;
-        }
-        MoonHit moonHit = this.moonAt(system, mouseX, mouseY);
-        if (moonHit != null) {
-            this.selectPlanet(system, moonHit.planetIndex());
-            this.selectedMoonIndex = moonHit.moonIndex();
-            this.sendButton(ObservatoryMenu.BUTTON_SELECT_MOON_BASE + this.selectedMoonIndex);
-            this.selectedBody = SelectedBody.MOON;
-            this.lockPlanet(system, moonHit.planetIndex());
-            return true;
-        }
-        int planetIndex = this.planetAt(system, mouseX, mouseY);
-        if (planetIndex >= 0) {
-            this.selectPlanet(system, planetIndex);
-            this.selectedBody = SelectedBody.PLANET;
-            this.selectedMoonIndex = 0;
-            if (this.isPlanetLocked(system) && this.lockedPlanetIndex == planetIndex) {
-                this.clearPlanetLock();
-            } else {
-                this.lockPlanet(system, planetIndex);
-            }
-            return true;
-        }
-        if (this.starAt(system, mouseX, mouseY)) {
-            this.clearSatelliteSelection();
-            this.selectedBody = SelectedBody.STAR;
-            return true;
-        }
-        return false;
     }
 
     private void armRenameForSelection() {
@@ -3397,6 +3318,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (!this.panelEnabled) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         if (this.resourceListOpen && this.resourceDropdownContains(mouseX, mouseY)) {
             List<String> resources = this.availableIndustryResources();
             int maxScroll = Math.max(0, resources.size() - RESOURCE_DROPDOWN_ROWS);
@@ -3482,153 +3404,6 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             this.localCenterYAu = 0.0D;
             this.localZoom = minimumZoom;
         }
-    }
-
-    private StarSystemSnapshot systemAt(double mouseX, double mouseY) {
-        MapViewport viewport = this.overviewMapViewport();
-        StarSystemSnapshot closest = null;
-        double closestDistance = Double.MAX_VALUE;
-        for (StarSystemSnapshot system : this.catalog().systems()) {
-            double x = viewport.centerX() + (system.mapXLightYears() - this.overviewCenterX) * this.overviewZoom;
-            double y = viewport.centerY() + (system.mapYLightYears() - this.overviewCenterY) * this.overviewZoom;
-            double distance = distanceSquared(mouseX, mouseY, x, y);
-            if (distance <= 100.0D && distance < closestDistance) {
-                closest = system;
-                closestDistance = distance;
-            }
-        }
-        return closest;
-    }
-
-    private boolean starAt(StarSystemSnapshot system, double mouseX, double mouseY) {
-        if (system == null) {
-            return false;
-        }
-        MapViewport viewport = this.mapViewport();
-        BodyPosition renderCenter = this.orbitalRenderCenter(system, viewport, Util.getMillis());
-        int centerX = renderCenter.x();
-        int centerY = renderCenter.y();
-        double physicalRadius = system.starRadiusEarths() * EARTH_RADIUS_KILOMETERS / AU_KILOMETERS * this.localZoom;
-        double radius = system.starType() == StarType.NEBULA
-                ? Mth.clamp(physicalRadius, 18.0D, 72.0D) + 4.0D
-                : system.starType() == StarType.STAR_CLUSTER
-                        ? Mth.clamp(physicalRadius, 12.0D, 48.0D) + 4.0D
-                : Math.max(9.0D, Mth.clamp(physicalRadius, 2.0D, 96.0D) + 4.0D);
-        return distanceSquared(mouseX, mouseY, centerX, centerY) <= radius * radius;
-    }
-
-    private MoonHit moonAt(StarSystemSnapshot system, double mouseX, double mouseY) {
-        if (system == null) {
-            return null;
-        }
-        MapViewport viewport = this.mapViewport();
-        long timeMillis = Util.getMillis();
-        BodyPosition renderCenter = this.orbitalRenderCenter(system, viewport, timeMillis);
-        int centerX = renderCenter.x();
-        int centerY = renderCenter.y();
-        MoonHit closest = null;
-        double closestDistance = Double.MAX_VALUE;
-        for (int planetIndex = 0; planetIndex < system.planets().size(); planetIndex++) {
-            if (!this.isPlanetVisible(system, planetIndex)) {
-                continue;
-            }
-            PlanetSnapshot planet = system.planets().get(planetIndex);
-            BodyPosition parent = this.bodyPosition(planet, centerX, centerY, timeMillis);
-            for (int moonIndex = 0; moonIndex < planet.moons().size(); moonIndex++) {
-                MoonSnapshot moon = planet.moons().get(moonIndex);
-                double moonZoom = this.moonDisplayZoom(system, planetIndex, planet, moon);
-                double orbitRadius = moon.orbitalDistanceAu() * moonZoom;
-                if (orbitRadius < 8.0D || orbitRadius > Math.max(viewport.width(), viewport.height()) * 3.0D) {
-                    continue;
-                }
-                BodyPosition moonParent = this.moonParentPosition(
-                        system,
-                        planetIndex,
-                        planet,
-                        moon,
-                        parent,
-                        timeMillis
-                );
-                BodyPosition position = this.moonBodyPosition(moon, moonParent, timeMillis, moonZoom);
-                double radius = Math.max(
-                        6.0D,
-                        moon.radiusEarths() * EARTH_RADIUS_KILOMETERS / AU_KILOMETERS * moonZoom + 3.0D
-                );
-                double distance = distanceSquared(mouseX, mouseY, position.x(), position.y());
-                if (distance <= radius * radius && distance < closestDistance) {
-                    closest = new MoonHit(planetIndex, moonIndex);
-                    closestDistance = distance;
-                }
-            }
-        }
-        return closest;
-    }
-
-    private SatelliteHit satelliteAt(StarSystemSnapshot system, double mouseX, double mouseY) {
-        if (system == null) {
-            return null;
-        }
-        MapViewport viewport = this.mapViewport();
-        long timeMillis = Util.getMillis();
-        BodyPosition renderCenter = this.orbitalRenderCenter(system, viewport, timeMillis);
-        SatelliteHit closest = null;
-        double closestDistance = Double.MAX_VALUE;
-        List<ArtificialSatelliteData> satellites = this.catalog().satellites();
-        for (int satelliteIndex = 0; satelliteIndex < satellites.size(); satelliteIndex++) {
-            ArtificialSatelliteData satellite = satellites.get(satelliteIndex);
-            if (!satellite.systemName().equals(system.name())) {
-                continue;
-            }
-            for (int planetIndex = 0; planetIndex < system.planets().size(); planetIndex++) {
-                if (!this.isPlanetVisible(system, planetIndex)) {
-                    continue;
-                }
-                PlanetSnapshot planet = system.planets().get(planetIndex);
-                if (!satellite.planetName().equals(planet.name())) {
-                    continue;
-                }
-                BodyPosition planetPosition = this.bodyPosition(planet, renderCenter.x(), renderCenter.y(), timeMillis);
-                double radius = satellite.orbitRadiusAu() * this.localZoom;
-                if (radius < 8.0D || radius > Math.max(viewport.width(), viewport.height()) * 3.0D) {
-                    continue;
-                }
-                BodyPosition position = this.satellitePosition(satellite, planetPosition, timeMillis, radius);
-                double distance = distanceSquared(mouseX, mouseY, position.x(), position.y());
-                if (distance <= 36.0D && distance < closestDistance) {
-                    closest = new SatelliteHit(satellite.uuid(), satelliteIndex, planetIndex);
-                    closestDistance = distance;
-                }
-            }
-        }
-        return closest;
-    }
-
-    private int planetAt(StarSystemSnapshot system, double mouseX, double mouseY) {
-        if (system == null) {
-            return -1;
-        }
-        MapViewport viewport = this.mapViewport();
-        long timeMillis = Util.getMillis();
-        BodyPosition renderCenter = this.orbitalRenderCenter(system, viewport, timeMillis);
-        int centerX = renderCenter.x();
-        int centerY = renderCenter.y();
-        int closestIndex = -1;
-        double closestDistance = Double.MAX_VALUE;
-        for (int index = 0; index < system.planets().size(); index++) {
-            if (!this.isPlanetVisible(system, index)) {
-                continue;
-            }
-            PlanetSnapshot planet = system.planets().get(index);
-            BodyPosition position = this.bodyPosition(planet, centerX, centerY, timeMillis);
-            double radius = Math.max(10.0D,
-                    planet.radiusEarths() * EARTH_RADIUS_KILOMETERS / AU_KILOMETERS * this.localZoom + 3.0D);
-            double distance = distanceSquared(mouseX, mouseY, position.x(), position.y());
-            if (distance <= radius * radius && distance < closestDistance) {
-                closestIndex = index;
-                closestDistance = distance;
-            }
-        }
-        return closestIndex;
     }
 
     private void selectPlanet(StarSystemSnapshot system, int planetIndex) {
@@ -3798,13 +3573,13 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     }
 
     private static BodyPosition interstellarStagingPoint(
-            int centerX,
-            int centerY,
+            double centerX,
+            double centerY,
             BodyPosition target,
             MapViewport viewport
     ) {
-        double dx = target.x() - centerX;
-        double dy = target.y() - centerY;
+        double dx = target.px() - centerX;
+        double dy = target.py() - centerY;
         double length = Math.max(1.0D, Math.hypot(dx, dy));
         // The staging point must remain outside the planet at every zoom level.
         // A fixed screen-space distance can fall inside a highly magnified orbit,
@@ -3814,21 +3589,17 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
                 length + 32.0D
         );
         return new BodyPosition(
-                centerX + (int) Math.round(dx / length * distance),
-                centerY + (int) Math.round(dy / length * distance)
+                centerX + (dx / length * distance),
+                centerY + (dy / length * distance)
         );
     }
 
     private static BodyPosition interpolate(BodyPosition start, BodyPosition end, double amount) {
-        double t = Mth.clamp(amount, 0.0D, 1.0D);
-        return new BodyPosition(
-                start.x() + (int) Math.round(((double) end.x() - start.x()) * t),
-                start.y() + (int) Math.round(((double) end.y() - start.y()) * t)
-        );
+        return start.towards(end, amount);
     }
 
     private static double direction(BodyPosition start, BodyPosition end) {
-        return Math.atan2(end.y() - start.y(), end.x() - start.x());
+        return start.heading(end);
     }
 
     /** Fast launch followed by progressively stronger braking near the destination. */
@@ -3901,7 +3672,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         return this.menu.controllerKind() == ObservatoryBlock.Kind.CELESTIAL_CONTROL_TOWER.ordinal();
     }
 
-    private long satelliteDataBytesForSelection() {
+    private long satelliteRduForSelection() {
         StarSystemSnapshot system = this.currentSystem();
         PlanetSnapshot planet = this.selectedPlanet(system);
         if (system == null || planet == null) {
@@ -3910,7 +3681,7 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         return this.catalog().satellites().stream()
                 .filter(satellite -> satellite.systemName().equals(system.name())
                         && satellite.planetName().equals(planet.name()))
-                .mapToLong(ArtificialSatelliteData::dataBytes)
+                .mapToLong(ArtificialSatelliteData::astronomicalRdu)
                 .reduce(0L, (left, right) -> Long.MAX_VALUE - left < right ? Long.MAX_VALUE : left + right);
     }
 
@@ -3989,8 +3760,12 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (!this.panelEnabled) {
+            this.renderTooltip(graphics, mouseX, mouseY);
+            return;
+        }
         this.renderDropdownOverlays(graphics, mouseX, mouseY, partialTick);
-        var body = asteroidMode ? currentAsteroid() : null;
+        var body = asteroidMode && !managingAsteroids ? currentAsteroid() : null;
         if (body != null && body.scanned()) {
             int columns = body.drops().size() > 10 ? 4 : 2;
             for (int i = 0; i < body.drops().size(); i++) {
@@ -4037,36 +3812,14 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         }
     }
 
-    private record MapViewport(int left, int top, int right, int bottom) {
-        int width() {
-            return this.right - this.left;
-        }
-
-        int height() {
-            return this.bottom - this.top;
-        }
-
-        int centerX() {
-            return (this.left + this.right) / 2;
-        }
-
-        int centerY() {
-            return (this.top + this.bottom) / 2;
-        }
-
-        boolean contains(double x, double y) {
-            return x >= this.left && x < this.right && y >= this.top && y < this.bottom;
-        }
-    }
-
-    private record BodyPosition(int x, int y) {
-    }
-
-    private record MoonHit(int planetIndex, int moonIndex) {
-    }
-
-    private record SatelliteHit(UUID uuid, int catalogIndex, int planetIndex) {
-    }
+    private sealed interface MapHit {}
+    private record SystemHit(StarSystemSnapshot system) implements MapHit {}
+    private record StarHit() implements MapHit {}
+    private record PlanetHit(int index) implements MapHit {}
+    private record MoonHit(int planetIndex, int moonIndex) implements MapHit {}
+    private record SatelliteHit(UUID uuid, int planetIndex) implements MapHit {}
+    private record AsteroidHit(UUID id) implements MapHit {}
+    private record FlightHit(UUID id) implements MapHit {}
 
     private enum SelectedBody {
         STAR,

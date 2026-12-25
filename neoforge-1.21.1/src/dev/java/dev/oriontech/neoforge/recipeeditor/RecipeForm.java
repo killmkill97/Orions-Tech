@@ -12,10 +12,12 @@ final class RecipeForm {
     static final String SHAPED="crafting_shaped", SHAPELESS="crafting_shapeless", FURNACE="smelting";
     static final String FIXED_SHAPED="orionstech:crafting_fixed_shaped";
     static final String LCR="large_chemical_reactor";
+    static final String TMC="thermobaric_metallurgical_complex";
+    static final String VACUUM="vacuum_cooler";
     static final String EBF="electric_blast_furnace";
     static final String TOWER="distillation_tower";
     static String sourceFolder(String type) {
-        return switch(type) { case LCR, EBF -> type; case TOWER -> "distillation"; default -> ""; };
+        return switch(type) { case LCR, EBF, TMC, VACUUM -> type; case TOWER -> "distillation"; default -> ""; };
     }
     static final List<String> TYPES;
     static {
@@ -24,10 +26,14 @@ final class RecipeForm {
         types.add(LCR);
         types.add(TOWER);
         types.add(EBF);
+        types.add(TMC);
+        types.add(VACUUM);
         TYPES=List.copyOf(types);
     }
     static String typeOf(JsonObject recipe) {
+        if (recipe.has("multiblock") && ("orionstech:"+VACUUM).equals(recipe.get("multiblock").getAsString())) return VACUUM;
         if (recipe.has("multiblock") && ("orionstech:"+EBF).equals(recipe.get("multiblock").getAsString())) return EBF;
+        if (recipe.has("multiblock") && ("orionstech:"+TMC).equals(recipe.get("multiblock").getAsString())) return TMC;
         if (recipe.has("multiblock") && ("orionstech:"+LCR).equals(recipe.get("multiblock").getAsString())) return LCR;
         if (recipe.has("multiblock") && ("orionstech:"+TOWER).equals(recipe.get("multiblock").getAsString())) return TOWER;
         String type=recipe.get("type").getAsString();
@@ -43,7 +49,7 @@ final class RecipeForm {
     static void validate(String selected,JsonObject data,HolderLookup.Provider registries) {
         if (!TYPES.contains(selected)||!selected.equals(typeOf(data))) throw new IllegalArgumentException("선택한 기계와 JSON 종류가 다릅니다.");
         if (!sourceFolder(selected).isEmpty()) {
-            if (selected.equals(EBF)) dev.oriontech.neoforge.ebf.EbfData.parseRequirements(
+            if (selected.equals(EBF) || selected.equals(TMC)) dev.oriontech.neoforge.ebf.EbfData.parseRequirements(
                     Map.of(net.minecraft.resources.ResourceLocation.parse("orionstech:editor/preview"),data));
             if(selected.equals(TOWER) && (!data.has("fluid_inputs") || data.getAsJsonArray("fluid_inputs").size()!=1
                     || !data.has("fluid_outputs") || data.getAsJsonArray("fluid_outputs").isEmpty()

@@ -4,9 +4,9 @@ import dev.oriontech.common.OrionTech;
 import dev.oriontech.neoforge.generator.*;
 import dev.oriontech.neoforge.machine.PowerTier;
 import dev.oriontech.neoforge.menu.MachineInteractionRules;
+import dev.oriontech.neoforge.pipe.PipeBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.block.SoundType;
@@ -53,17 +53,19 @@ public final class ModGenerators {
     public static final DeferredItem<Item> HV_COMBUSTION_ITEM=ModItems.ITEMS.register("hv_combustion_generator",()->new BlockItem(HV_COMBUSTION_GENERATOR.get(),new Item.Properties()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeneratorBlockEntity>> ENTITY = ModBlocks.BLOCK_ENTITIES.register("generator", () ->
             BlockEntityType.Builder.of((pos, state) -> new GeneratorBlockEntity(ModGenerators.ENTITY.get(), pos, state,
-                    ((GeneratorBlock) state.getBlock()).tier(), ((GeneratorBlock) state.getBlock()).kind()), java.util.stream.Stream.concat(java.util.stream.Stream.of(LV_STEAM_TURBINE.get(),MV_STEAM_TURBINE.get(),MV_GAS_TURBINE.get(),MV_COMBUSTION_GENERATOR.get(),HV_STEAM_TURBINE.get(),HV_GAS_TURBINE.get(),HV_COMBUSTION_GENERATOR.get()),ModUpperTiers.GENERATORS.stream().map(g->g.block().get())).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
-    private static final TagKey<Item> WRENCH = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:tools/wrench"));
-    private static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:wrenches"));
+                    ((GeneratorBlock) state.getBlock()).tier(), ((GeneratorBlock) state.getBlock()).kind()), LV_STEAM_TURBINE.get(),MV_STEAM_TURBINE.get(),MV_GAS_TURBINE.get(),MV_COMBUSTION_GENERATOR.get(),HV_STEAM_TURBINE.get(),HV_GAS_TURBINE.get(),HV_COMBUSTION_GENERATOR.get()).build(null));
     public static void initialize() {}
     public static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ENTITY.get(), (generator, side) -> generator.fuel());
     }
     public static void interact(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof GeneratorBlockEntity generator)) return;
+        if(dev.oriontech.neoforge.me.module.ModuleAttachment.interact(event,generator))return;
         var player = event.getEntity(); var held = player.getItemInHand(event.getHand());
-        if (player.isShiftKeyDown() && (held.is(WRENCH) || held.is(WRENCHES))) {
+        if (!player.isShiftKeyDown() && PipeBlock.isWrench(held)) {
+            if (player.isSpectator() || !player.mayBuild() || event.getUseItem() == TriState.FALSE
+                    || event.getUseBlock() == TriState.FALSE || !event.getLevel().mayInteract(player, event.getPos())
+                    || !player.mayUseItemAt(event.getPos(), event.getFace(), held)) return;
             event.setCanceled(true); event.setCancellationResult(InteractionResult.SUCCESS);
             if (!event.getLevel().isClientSide) {
                 var face = event.getHitVec().getDirection();

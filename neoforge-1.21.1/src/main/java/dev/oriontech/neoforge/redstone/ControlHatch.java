@@ -44,7 +44,7 @@ public final class ControlHatch extends BaseEntityBlock {
             entity=chunk==null?null:chunk.getBlockEntities().get(p);
         }else entity=level.getBlockEntity(p);
         return entity instanceof Entity hatch && !hatch.isRemoved() && hatch.owner!=null
-                && !hatch.owner.isRemoved() && hatch.control.emitting()?15:0;
+                && !hatch.owner.isRemoved()?hatch.control.strength():0;
     }
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random){
         // A port in another chunk can outlive its controller. Notify only its loaded output.
@@ -61,6 +61,7 @@ public final class ControlHatch extends BaseEntityBlock {
     public static final class Entity extends CasingCamouflagedHatchBlockEntity {
         public Control control=new Control();
         private BlockEntity owner;
+        BusStock buses=BusStock.EMPTY;
         public Entity(BlockPos pos,BlockState s){super(ModBlocks.REDSTONE_ENTITY.get(),pos,s);}
         public BlockEntity controller(){return owner;}
         public boolean available(BlockEntity host){return owner==null || owner==host || owner.isRemoved();}
@@ -73,6 +74,7 @@ public final class ControlHatch extends BaseEntityBlock {
             if(owner!=host)return;
             boolean wasEmitting=control.emitting();
             owner=null;
+            buses=BusStock.EMPTY;
             control.reset();
             if(isRemoved() || !(level instanceof ServerLevel server) || !server.getServer().isRunning())return;
             if(unloading){
@@ -90,7 +92,9 @@ public final class ControlHatch extends BaseEntityBlock {
             return level.hasChunkAt(source)&&level.getSignal(source,side)>0;
         }
         public void sample(BlockEntity host,Control.Sample state){
-            if(owner==host && !isRemoved() && control.update(state))changed();
+            if(owner!=host || isRemoved())return;
+            boolean signal=control.update(state,ControlSensors.of(host));
+            if(control.updateStock(this) || signal)changed();
         }
         public void changed(){
             if(isRemoved() || !(level instanceof ServerLevel server) || !server.getServer().isRunning())return;

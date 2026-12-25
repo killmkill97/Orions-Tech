@@ -24,12 +24,16 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class MissionStation extends BlockEntity implements MenuProvider {
     enum Policy { SINGLE, DISTRIBUTE, FOCUS }
     Policy policy = Policy.DISTRIBUTE;
-    boolean enabled = true;
+    public boolean enabled = true, force;
+    public int priority;
+    int scanLimit;
+    public final Logistics logistics;
     boolean cleanup = true;
     final Set<String> blocked = new HashSet<>();
 
     public MissionStation(BlockPos pos, BlockState state) {
         super(NFContent.MISSION_STATION_ENTITY.get(), pos, state);
+        logistics = state.is(NFContent.LOGISTICS_STATION.get()) ? new Logistics(this) : null;
     }
 
     @Override public void onLoad() {
@@ -52,32 +56,27 @@ public final class MissionStation extends BlockEntity implements MenuProvider {
         var net = SNet.at(server, pos);
         if (net.lastRun == level.getGameTime()) return;
         net.lastRun = level.getGameTime();
-        // A single stable coordinator per connected component, even with multiple ticking stations.
-        var owner = coordinator(server, net);
-        if (owner != null) owner.run(server, net);
+        var stations = ordered(server, net);
+        for (var owner : stations) {
+            if (owner.logistics == null) owner.run(server, net);
+            else owner.logistics.run(server, net);
+        }
     }
 
-    static MissionStation coordinator(ServerLevel server, SNet net) {
+    static List<MissionStation> ordered(ServerLevel server, SNet net) {
+        var result = new ArrayList<MissionStation>();
         for (var pos : net.stations) {
-            if (server.hasChunkAt(pos) && server.getBlockEntity(pos) instanceof MissionStation station && station.enabled) return station;
+            if (server.hasChunkAt(pos) && server.getBlockEntity(pos) instanceof MissionStation station && station.enabled)
+                result.add(station);
         }
-        return null;
+        result.sort(Comparator.comparingInt((MissionStation m) -> m.priority).reversed().thenComparing(MissionStation::getBlockPos));
+        return result;
     }
 
     static List<ObservatoryBlockEntity> observatories(ServerLevel server, SNet net) {
         var result = new ArrayList<ObservatoryBlockEntity>();
         for (var pos : net.observatories) {
             if (server.hasChunkAt(pos) && server.getBlockEntity(pos) instanceof ObservatoryBlockEntity obs) result.add(obs);
-        }
-        return result;
-    }
-
-    static List<AsteroidBelt.Body> localBodies(AsteroidBelt belt, List<ObservatoryBlockEntity> observatories) {
-        var sources = new HashSet<UUID>();
-        for (var obs : observatories) if (obs.availableForMissions()) sources.add(obs.discoverySource());
-        var result = new ArrayList<AsteroidBelt.Body>();
-        if (!sources.isEmpty()) {
-            for (var body : belt.bodies()) if (sources.contains(body.observatory())) result.add(body);
         }
         return result;
     }
@@ -112,15 +111,16 @@ public final class MissionStation extends BlockEntity implements MenuProvider {
         if (net.observatories.isEmpty()) return;
         var belt = SpaceSavedData.asteroidBelt(level);
         var scopes = observatories(level, net);
+        if (scopes.stream().noneMatch(ObservatoryBlockEntity::availableForMissions)) return;
         var eligible = new ArrayList<UUID>();
-        for (var body : localBodies(belt, scopes)) {
+        for (var body : List.copyOf(belt.bodies())) {
             if (body.exhausted()) {
                 if (cleanup) belt.delete(body.id());
             } else if (body.scanned() && !blocked.contains(body.type().id())) {
                 eligible.add(body.id());
             }
         }
-        for (var obs : scopes) obs.requestSurvey(belt);
+        for (var obs : scopes) obs.requestSurvey(belt, scanLimit);
         if (eligible.isEmpty() || net.assemblers.isEmpty()) return;
 
         var assigned = belt.assigned();
@@ -130,26 +130,30 @@ public final class MissionStation extends BlockEntity implements MenuProvider {
         int extra = 0;
         for (var dock : fleet(level, net)) {
             var rocket = dock.rocket();
-            if (rocket == null || !"ready".equals(rocket.dispatchStatus())) continue;
+            if (rocket == null || !"ready".equals(rocket.dispatchStatus(force))) continue;
             UUID target;
             if (policy == Policy.FOCUS) target = eligible.getFirst();
             else if (!free.isEmpty()) target = free.getFirst();
             else if (policy == Policy.SINGLE) break;
             else target = eligible.get(extra++ % eligible.size());
-            if (rocket.dispatch(target) && target.equals(free.peekFirst())) free.removeFirst();
+            if (rocket.dispatch(target, force) && target.equals(free.peekFirst())) free.removeFirst();
         }
     }
 
     List<String> filters(AsteroidBelt belt) {
         var ids = new LinkedHashSet<>(AsteroidConfig.typeIds());
         for (var body : belt.bodies()) if (body.scanned()) ids.add(body.type().id());
-        ids.addAll(new TreeSet<>(blocked));
+        // A filter is only relevant while its type is discoverable or still present in this world.
         return List.copyOf(ids);
     }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Enabled", enabled);
+        tag.putBoolean("Force", force);
+        tag.putInt("Priority", priority);
+        tag.putInt("ScanLimit", scanLimit);
+        if (logistics != null) logistics.save(tag, registries);
         tag.putBoolean("Cleanup", cleanup);
         tag.putString("Policy", policy.name());
         var filters = new ListTag();
@@ -160,6 +164,10 @@ public final class MissionStation extends BlockEntity implements MenuProvider {
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
+        force = tag.getBoolean("Force");
+        priority = Math.clamp(tag.getInt("Priority"), -999, 999);
+        scanLimit = Math.clamp(tag.getInt("ScanLimit"), 0, 1024);
+        if (logistics != null) logistics.load(tag, registries);
         cleanup = !tag.contains("Cleanup") || tag.getBoolean("Cleanup");
         for (var value : Policy.values()) if (value.name().equals(tag.getString("Policy"))) policy = value;
         blocked.clear();

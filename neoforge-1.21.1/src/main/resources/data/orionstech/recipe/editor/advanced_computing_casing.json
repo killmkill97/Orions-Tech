@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:computing_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:aluminum_wire",
+      "count": 4
+    },
+    {
+      "tag": "c:circuits/hv",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:advanced_computing_casing",
+      "count": 2
+    }
+  ]
+}

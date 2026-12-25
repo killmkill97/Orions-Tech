@@ -1,0 +1,33 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:copper_zinc_alumina_catalyst",
+      "count": 1,
+      "consumed": true
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:carbon_monoxide",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:hydrogen",
+      "amount": 2000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:dimethyl_ether",
+      "amount": 3000
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 240
+}

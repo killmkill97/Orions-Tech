@@ -1,0 +1,32 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:zeolite_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:refined_kerosene",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:distilled_water",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:low_sulfur_refined_kerosene",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 400
+}

@@ -1,0 +1,144 @@
+{
+  "display_name": "Air Compressor",
+  "machine_nbt": "orionstech:air_compressor",
+  "casing": "orionstech:pressure_resistant_casing",
+  "controller_offset": [
+    2,
+    2,
+    0
+  ],
+  "layers": [
+    [
+      "FAAAF",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      "FAAAF"
+    ],
+    [
+      "ABBBA",
+      "AD.DA",
+      "A.C.A",
+      "A...A",
+      "A.C.A",
+      "A...A",
+      "A.C.A",
+      "AD.DA",
+      "ABBBA"
+    ],
+    [
+      "AB#BA",
+      "E.H.E",
+      "ECGCE",
+      "E.G.E",
+      "ECGCE",
+      "E.G.E",
+      "ECGCE",
+      "E.H.E",
+      "ABABA"
+    ],
+    [
+      "ABBBA",
+      "AD.DA",
+      "A.C.A",
+      "A...A",
+      "A.C.A",
+      "A...A",
+      "A.C.A",
+      "AD.DA",
+      "ABBBA"
+    ],
+    [
+      "FAAAF",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      " AEA ",
+      "FAAAF"
+    ]
+  ],
+  "keys": {
+    "A": {
+      "blocks": [
+        "orionstech:pressure_resistant_casing"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:chromoly_steel_air_intake"
+      ]
+    },
+    "C": {
+      "blocks": [
+        "orionstech:impeller_blade"
+      ]
+    },
+    "D": {
+      "blocks": [
+        "orionstech:compression_chamber"
+      ]
+    },
+    "E": {
+      "blocks": [
+        "orionstech:pressure_resistant_glass"
+      ]
+    },
+    "F": {
+      "blocks": [
+        "orionstech:chromoly_steel_frame"
+      ]
+    },
+    "G": {
+      "blocks": [
+        "orionstech:impeller_shaft"
+      ]
+    },
+    "H": {
+      "blocks": [
+        "orionstech:large_motor"
+      ]
+    },
+    ".": {
+      "air": true
+    },
+    "#": {
+      "controller": true
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "A"
+    ],
+    "allowed": [
+      "energy_input",
+      "pressure_output"
+    ],
+    "key_allowed": {
+      "A": [
+        "energy_input",
+        "pressure_output"
+      ]
+    },
+    "key_voltage_ranges": {
+      "A": {
+        "min": "ev",
+        "max": "luv"
+      }
+    },
+    "minimum_blocks": {
+      "A": 20
+    },
+    "minimum": {
+      "energy_input": 1,
+      "pressure_output": 1
+    },
+    "maximum": {}
+  }
+}

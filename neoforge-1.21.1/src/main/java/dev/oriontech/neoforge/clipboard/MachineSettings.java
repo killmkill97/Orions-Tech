@@ -1,6 +1,7 @@
 package dev.oriontech.neoforge.clipboard;
 
 import dev.kmutliblock.block.entity.ApiMachineControllerBlockEntity;
+import dev.oriontech.neoforge.battery.BatteryBufferBlockEntity;
 import dev.kmutliblock.block.entity.FluidHatchBlockEntity;
 import dev.kmutliblock.block.entity.ItemBusBlockEntity;
 import dev.kmutliblock.multiblock.PartRole;
@@ -19,6 +20,8 @@ import dev.oriontech.neoforge.generator.GeneratorBlockEntity;
 import dev.oriontech.neoforge.largefurnace.LargeFurnaceRuntime;
 import dev.oriontech.neoforge.machine.SingleMachineBlockEntity;
 import dev.oriontech.neoforge.multiblock.RecipeMultiblockOverclockRuntime;
+import dev.oriontech.neoforge.multiblock.MetalForming;
+import dev.oriontech.neoforge.registry.ModMetalForming;
 import dev.oriontech.neoforge.pump.Pump;
 import dev.oriontech.neoforge.superstorage.SuperChestBlockEntity;
 import dev.oriontech.neoforge.superstorage.SuperTankBlockEntity;
@@ -46,6 +49,7 @@ final class MachineSettings {
                 || RecipeMultiblockOverclockRuntime.owns(c))) return "controller/" + c.targetDefinitionId();
         if (be instanceof TransformerBlockEntity) return "transformer";
         if (be instanceof DiodeBlockEntity) return "diode";
+        if (be instanceof BatteryBufferBlockEntity) return "battery_buffer";
         if (be instanceof TurboChargerBlockEntity) return "charger";
         if (be instanceof ItemBusBlockEntity bus) return "bus/" + bus.role();
         if (be instanceof FluidHatchBlockEntity hatch) return "hatch/" + hatch.role();
@@ -69,6 +73,7 @@ final class MachineSettings {
             data.putString("output", transformer.output().getName());
             data.putBoolean("stepUp", transformer.stepUp());
         } else if (be instanceof DiodeBlockEntity) data.putInt("current", be.getBlockState().getValue(DiodeBlock.CURRENT_STEP));
+        else if (be instanceof BatteryBufferBlockEntity buffer) data.putInt("current", buffer.currentStep());
         else if (be instanceof FluidHatchBlockEntity hatch && hatch.role() == PartRole.FLUID_OUTPUT)
             data.putString("outputFilter", BuiltInRegistries.FLUID.getKey(hatch.outputFilter()).toString());
         else if (be instanceof SuperTankBlockEntity tank) data.putBoolean("void", tank.voidMode());
@@ -91,6 +96,8 @@ final class MachineSettings {
             if (!transformer.setOutput(output)) skipped++;
             else if (transformer.stepUp() != data.getBoolean("stepUp")) transformer.toggleMode();
         } else if (be instanceof DiodeBlockEntity diode && data.contains("current")) diode.setCurrentStep(data.getInt("current"));
+        else if (be instanceof BatteryBufferBlockEntity buffer) buffer.setCurrentStep(data.contains("current")
+                ? data.getInt("current") : Math.min(data.getInt("inputStep"), data.getInt("outputStep")));
         else if (be instanceof FluidHatchBlockEntity hatch && data.contains("outputFilter")) {
             var id = ResourceLocation.tryParse(data.getString("outputFilter"));
             var filter = id == null ? null : BuiltInRegistries.FLUID.getOptional(id).orElse(null);
@@ -118,6 +125,7 @@ final class MachineSettings {
             if (FluidDrillRuntime.owns(c)) data.putInt("tier", FluidDrillRuntime.selected(c));
             else if (MineralDrillRuntime.owns(c)) data.putInt("tier", MineralDrillRuntime.selected(c));
             else if (RecipeMultiblockOverclockRuntime.owns(c)) data.putInt("tier", RecipeMultiblockOverclockRuntime.selected(c));
+            if (ModMetalForming.ID.equals(c.targetDefinitionId())) data.putInt(MetalForming.MODE, MetalForming.mode(c));
         }
     }
 
@@ -129,6 +137,10 @@ final class MachineSettings {
                 && !TowerRuntime.toggleFractionation(c)) skipped++;
         if (LargeFurnaceRuntime.owns(c) && data.contains("alloy") && data.getBoolean("alloy") != LargeFurnaceRuntime.alloyMode(c)
                 && !LargeFurnaceRuntime.toggleMode(c)) skipped++;
+        if (ModMetalForming.ID.equals(c.targetDefinitionId()) && data.contains(MetalForming.MODE)) {
+            int mode = data.getInt(MetalForming.MODE);
+            if (mode < 0 || mode >= MetalForming.MODES.size() || !c.isFormed() || !c.setVariable(MetalForming.MODE, mode)) skipped++;
+        }
         if (!data.contains("tier") || data.getInt("tier") < 0) return skipped;
         if (!c.isFormed()) return skipped + 1;
         int tier = data.getInt("tier");

@@ -1,0 +1,129 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#base",
+    "base": "orionstech:block/layed_line_casing_1",
+    "accent": "orionstech:block/layed_line_casing_2",
+    "mount": "orionstech:block/machine_front/contoller_front_default1_active"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "tintindex": 0,
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#base",
+          "tintindex": 0,
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#base",
+          "tintindex": 0,
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#base",
+          "tintindex": 0,
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#base",
+          "tintindex": 0,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#base",
+          "tintindex": 0,
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#accent",
+          "tintindex": 1,
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#accent",
+          "tintindex": 1,
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#accent",
+          "tintindex": 1,
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#accent",
+          "tintindex": 1,
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#accent",
+          "tintindex": 1,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#accent",
+          "tintindex": 1,
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.015
+      ],
+      "to": [
+        16,
+        16,
+        -0.015
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mount",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

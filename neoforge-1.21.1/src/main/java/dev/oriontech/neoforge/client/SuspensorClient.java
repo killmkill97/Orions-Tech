@@ -22,7 +22,7 @@ public final class SuspensorClient {
         if(packet.open())mc.setScreen(new SuspensorScreen());else if(mc.screen instanceof SuspensorScreen screen)screen.refresh();
     }
     public static void change(SuspensorSettings settings){
-        var mc=Minecraft.getInstance();if(mc.player==null||!PersonalSuspensorRuntime.hasDevice(mc.player))return;
+        var mc=Minecraft.getInstance();if(mc.player==null||mc.player.isSpectator()||!PersonalSuspensorRuntime.hasDevice(mc.player))return;
         var before=settings();
         settings.save(mc.player);SuspensorMovement.prepare(mc.player,true);pending=++sequence;PacketDistributor.sendToServer(new SuspensorPayload(false,settings,pending));
         if(before.flight()!=settings.flight())toggleMessage("flight",settings.flight());
@@ -43,7 +43,7 @@ public final class SuspensorClient {
         case GUI -> PacketDistributor.sendToServer(new SuspensorPayload(true,s,++sequence));
         default -> {}
     }}
-    private static boolean ready(){var mc=Minecraft.getInstance();return mc.screen==null&&mc.player!=null&&mc.level!=null&&PersonalSuspensorRuntime.hasDevice(mc.player);}
+    private static boolean ready(){var mc=Minecraft.getInstance();return mc.screen==null&&mc.player!=null&&!mc.player.isSpectator()&&mc.level!=null&&PersonalSuspensorRuntime.hasDevice(mc.player);}
     private static SuspensorKeys.Action adjustment(){long window=Minecraft.getInstance().getWindow().getWindow();if(SuspensorKeys.down(SuspensorKeys.Action.STEP,window))return SuspensorKeys.Action.STEP;return SuspensorKeys.down(SuspensorKeys.Action.SPEED,window)?SuspensorKeys.Action.SPEED:null;}
     private static void adjust(SuspensorKeys.Action action,int direction){if(action==SuspensorKeys.Action.STEP)step(direction);else speed(direction);}
     @SubscribeEvent public static void key(InputEvent.Key event){

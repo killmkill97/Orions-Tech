@@ -1,0 +1,24 @@
+{
+  "multiblock": "orionstech:electric_blast_furnace",
+  "required_structure": "main",
+  "category": "blast_furnace",
+  "required_coil_grade": 3,
+  "hooks": {
+    "on_start": "orionstech:ebf/start",
+    "on_processing_tick": "orionstech:ebf/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:inconel_718_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:hot_inconel_718_ingot",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 200
+}

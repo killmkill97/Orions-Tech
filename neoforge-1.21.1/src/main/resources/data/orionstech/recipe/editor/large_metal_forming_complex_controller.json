@@ -1,0 +1,42 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:ev_bender",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_wiremill",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_lathe",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_extruder",
+      "count": 1
+    },
+    {
+      "item": "orionstech:high_stress_casing",
+      "count": 4
+    },
+    {
+      "item": "orionstech:high_stress_glass",
+      "count": 2
+    },
+    {
+      "item": "orionstech:metal_forming_gearbox_casing",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:large_metal_forming_complex_controller",
+      "count": 1
+    }
+  ]
+}

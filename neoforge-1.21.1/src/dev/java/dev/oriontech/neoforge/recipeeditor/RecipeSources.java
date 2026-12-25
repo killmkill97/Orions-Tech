@@ -24,9 +24,16 @@ final class RecipeSources {
         root=module.resolve("src/main/resources/data/orionstech").resolve(folder.isEmpty()?"recipe":"kmutliblock/recipes/"+folder).toRealPath();
         if (!root.startsWith(module)) throw new IOException("소스 폴더 경로를 확인하세요.");
         manual=switch(type) {
-            case RecipeForm.LCR -> Set.of("cetane_boosted_diesel","lpg","styrene_butadiene_rubber");
-            case RecipeForm.TOWER -> Set.of("hv_naphtha");
-            case RecipeForm.EBF -> Set.of("lead_tin_bismuth_alloy","molybdenum_carbide","vanadium_silicide","magnesium_diboride","tungsten",
+            case RecipeForm.LCR -> Set.of("alumina_dust","hydrated_alumina_dust","copper_zinc_alumina_catalyst","dimethyl_ether","rp_1",
+                    "nitrous_oxide","industrial_ethanol","isobutene","zeolite_dust","etbe","high_octane_gasoline",
+                    "cetane_boosted_diesel","lpg","styrene_butadiene_rubber");
+            case RecipeForm.TOWER -> Set.of("distilled_water","hv_naphtha","ev_crude_oil");
+            case RecipeForm.VACUUM -> Set.of("chromoly_steel_ingot","magnalium_ingot","nickel_aluminide_ingot",
+                    "duralumin_ingot","titanium_palladium_ingot","aluminum_bronze_ingot","silumin_ingot","naval_brass_ingot","manganese_steel_ingot","inconel_718_ingot","titanium_ingot");
+            case RecipeForm.TMC -> Set.of("activated_alumina_dust","chromoly_steel","magnalium","nickel_aluminide",
+                    "duralumin","titanium_palladium","aluminum_bronze","silumin","naval_brass","manganese_steel","inconel_718","kanthal","lead_tin_bismuth_alloy","magnesium_diboride","molybdenum_carbide","nichrome","solder_alloy","stainless_steel","vanadium_silicide");
+            case RecipeForm.EBF -> Set.of("lead_tin_bismuth_alloy","molybdenum_carbide","vanadium_silicide","magnesium_diboride","tungsten","inconel_718","chromoly_steel","magnalium","nickel_aluminide",
+                    "duralumin","titanium_palladium","aluminum_bronze","silumin","naval_brass","manganese_steel",
                     "steel_from_coal","steel_from_coke","steel_from_oxygen","steel_block_from_oxygen","coke_from_coal_block");
             default -> Set.copyOf(Files.readAllLines(module.resolve("src/dev/manual-recipes.txt")));
         };

@@ -1,0 +1,11 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "parent": "orionstech:block/layered_gearbox_casing",
+  "textures": {
+    "overlay": "orionstech:block/gear_box_casing"
+  }
+}

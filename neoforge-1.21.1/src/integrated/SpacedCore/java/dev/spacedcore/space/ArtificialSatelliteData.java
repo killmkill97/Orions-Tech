@@ -16,7 +16,7 @@ public record ArtificialSatelliteData(
         double orbitRadiusAu,
         double orbitalPeriodSeconds,
         double phaseRadians,
-        long dataBytes,
+        long astronomicalRdu,
         String customName
 ) {
     private static final double AU_KILOMETERS = 149_597_870.7D;
@@ -33,7 +33,7 @@ public record ArtificialSatelliteData(
         orbitalPeriodSeconds = Double.isFinite(orbitalPeriodSeconds)
                 ? Math.max(1.0D, orbitalPeriodSeconds) : 1.0D;
         phaseRadians = normalizeRadians(phaseRadians);
-        dataBytes = Math.max(0L, dataBytes);
+        astronomicalRdu = Math.max(0L, astronomicalRdu);
         customName = sanitizeName(customName);
     }
 
@@ -55,9 +55,9 @@ public record ArtificialSatelliteData(
             double orbitRadiusAu,
             double orbitalPeriodSeconds,
             double phaseRadians,
-            long dataBytes
+            long astronomicalRdu
     ) {
-        this(uuid, systemName, planetName, orbitRadiusAu, orbitalPeriodSeconds, phaseRadians, dataBytes, "");
+        this(uuid, systemName, planetName, orbitRadiusAu, orbitalPeriodSeconds, phaseRadians, astronomicalRdu, "");
     }
 
     /** Backward-compatible constructor for callers that do not provide an identity. */
@@ -79,7 +79,7 @@ public record ArtificialSatelliteData(
         tag.putDouble("OrbitRadiusAu", this.orbitRadiusAu);
         tag.putDouble("OrbitalPeriodSeconds", this.orbitalPeriodSeconds);
         tag.putDouble("PhaseRadians", this.phaseRadians);
-        tag.putLong("DataBytes", this.dataBytes);
+        tag.putLong("AstronomicalRdu", this.astronomicalRdu);
         tag.putString("CustomName", this.customName);
         return tag;
     }
@@ -104,12 +104,12 @@ public record ArtificialSatelliteData(
                 tag.getDouble("OrbitRadiusAu"),
                 tag.getDouble("OrbitalPeriodSeconds"),
                 tag.getDouble("PhaseRadians"),
-                tag.getLong("DataBytes"),
+                tag.getLong(tag.contains("AstronomicalRdu") ? "AstronomicalRdu" : "DataBytes"),
                 tag.getString("CustomName")
         ));
     }
 
-    public ArtificialSatelliteData withDataBytes(long bytes) {
+    public ArtificialSatelliteData withAstronomicalRdu(long amount) {
         return new ArtificialSatelliteData(
                 this.uuid,
                 this.systemName,
@@ -117,7 +117,7 @@ public record ArtificialSatelliteData(
                 this.orbitRadiusAu,
                 this.orbitalPeriodSeconds,
                 this.phaseRadians,
-                bytes,
+                amount,
                 this.customName
         );
     }
@@ -130,7 +130,7 @@ public record ArtificialSatelliteData(
                 this.orbitRadiusAu,
                 this.orbitalPeriodSeconds,
                 this.phaseRadians,
-                this.dataBytes,
+                this.astronomicalRdu,
                 name
         );
     }
@@ -188,37 +188,12 @@ public record ArtificialSatelliteData(
     /** Resolves the catalog identity of the body a rocket is launched from. */
     public static Optional<BodyIdentity> bodyAtDimension(MinecraftServer server, ResourceKey<Level> dimension) {
         if (server == null || dimension == null) return Optional.empty();
-        if (dimension.equals(Level.OVERWORLD)) {
-            PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-            return Optional.of(new BodyIdentity("sol", earth.name(), earth.radiusEarths(), earth.massKilograms()));
-        }
-        if (dimension.equals(DynamicPlanetDimensionManager.moonDimensionKey())) {
-            PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-            MoonSnapshot moon = earth.moons().getFirst();
-            return Optional.of(new BodyIdentity("sol", moon.name(), moon.radiusEarths(), moon.massKilograms()));
-        }
-        ServerLevelHolder holder = findDynamicPlanet(server, dimension);
-        return holder == null
-                ? Optional.empty()
-                : Optional.of(new BodyIdentity(
-                        holder.system().name(),
-                        holder.planet().name(),
-                        holder.planet().radiusEarths(),
-                        holder.planet().massKilograms()
-                ));
-    }
-
-    private static ServerLevelHolder findDynamicPlanet(MinecraftServer server, ResourceKey<Level> dimension) {
-        if (server.overworld() == null) return null;
-        SpaceSavedData data = SpaceSavedData.get(server.overworld());
-        for (StarSystemData system : data.systems()) {
-            for (PlanetData planet : system.planets()) {
-                if (DynamicPlanetDimensionManager.dimensionKey(planet).equals(dimension)) {
-                    return new ServerLevelHolder(system, planet);
-                }
-            }
-        }
-        return null;
+        var anchor = OrbitDimensions.find(server, dimension);
+        if (anchor == null) return Optional.empty();
+        var moon = anchor.moon();
+        return Optional.of(new BodyIdentity(anchor.system(), anchor.name(),
+                moon == null ? anchor.planet().radiusEarths() : moon.radiusEarths(),
+                moon == null ? anchor.planet().massKilograms() : moon.massKilograms()));
     }
 
     private static double normalizeRadians(double radians) {
@@ -235,6 +210,4 @@ public record ArtificialSatelliteData(
     ) {
     }
 
-    private record ServerLevelHolder(StarSystemData system, PlanetData planet) {
-    }
 }

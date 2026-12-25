@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,7 +36,8 @@ public record AsteroidPayload(int containerId, int limit, List<Entry> entries) i
     private static final Type<AsteroidPayload> TYPE = new Type<>(ResourceLocation.parse("orionstech:asteroid_catalog"));
     @Override public Type<AsteroidPayload> type() { return TYPE; }
 
-    public static final int SEARCH = 0, SCAN = 1, LINK = 2, DELETE = 3, RECALL = 4;
+    public static final int SEARCH = 0, SCAN = 1, LINK = 2, DELETE = 3, RECALL = 4,
+            DELETE_SCANNED = 5, PIN = 6, UNPIN = 7;
 
     public record Flights(int containerId, List<Flight> entries) implements CustomPacketPayload {
         private static final Type<Flights> TYPE = new Type<>(ResourceLocation.parse("orionstech:asteroid_flights"));
@@ -48,8 +50,9 @@ public record AsteroidPayload(int containerId, int limit, List<Entry> entries) i
                 buf.writeUUID(flight.id());
                 buf.writeUUID(flight.target());
                 buf.writeEnum(flight.stage());
-                buf.writeVarInt(flight.travelTicks());
-                buf.writeVarInt(flight.distance());
+                buf.writeVarLong(flight.travelTicks());
+                buf.writeVarLong(flight.distance());
+                buf.writeResourceKey(flight.origin());
             }
         }
 
@@ -59,16 +62,28 @@ public record AsteroidPayload(int containerId, int limit, List<Entry> entries) i
             var flights = new ArrayList<Flight>(count);
             for (int i = 0; i < count; i++) {
                 flights.add(new Flight(buf.readUUID(), buf.readUUID(), buf.readEnum(AsteroidMission.Stage.class),
-                        Math.max(1, buf.readVarInt()), buf.readVarInt()));
+                        Math.max(1L, buf.readVarLong()), buf.readVarLong(), buf.readResourceKey(Registries.DIMENSION)));
             }
             return new Flights(container, List.copyOf(flights));
         }
     }
-    public record Action(int containerId, int operation, UUID id) implements CustomPacketPayload {
+    public record Filters(int containerId, List<String> available, List<String> pinned) implements CustomPacketPayload {
+        private static final Type<Filters> TYPE = new Type<>(ResourceLocation.parse("orionstech:asteroid_filters"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Filters> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Filters::containerId,
+                ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(4096)), Filters::available,
+                ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(4096)), Filters::pinned, Filters::new);
+        @Override public Type<Filters> type() { return TYPE; }
+    }
+
+    public record Action(int containerId, int operation, UUID id, String typeId) implements CustomPacketPayload {
+        public Action(int containerId, int operation, UUID id) {
+            this(containerId, operation, id, "");
+        }
         private static final Type<Action> TYPE = new Type<>(ResourceLocation.parse("orionstech:asteroid_action"));
         private static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Action::containerId, ByteBufCodecs.VAR_INT, Action::operation,
-                UUIDUtil.STREAM_CODEC, Action::id, Action::new);
+                UUIDUtil.STREAM_CODEC, Action::id, ByteBufCodecs.stringUtf8(32), Action::typeId, Action::new);
         @Override public Type<Action> type() { return TYPE; }
     }
 
@@ -99,6 +114,11 @@ public record AsteroidPayload(int containerId, int limit, List<Entry> entries) i
     }
 
     public static void register(PayloadRegistrar registrar) {
+        registrar.playToClient(Filters.TYPE, Filters.CODEC, (packet, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player().containerMenu instanceof ObservatoryMenu menu && menu.containerId == packet.containerId) {
+                menu.updateFilters(packet);
+            }
+        }));
         registrar.playToClient(Flights.TYPE, StreamCodec.of(Flights::write, Flights::read),
                 (packet, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player().containerMenu instanceof ObservatoryMenu menu && menu.containerId == packet.containerId) {
@@ -117,7 +137,8 @@ public record AsteroidPayload(int containerId, int limit, List<Entry> entries) i
                     }
                 }));
         registrar.playToServer(Action.TYPE, Action.CODEC, (action, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer player && player.containerMenu instanceof ObservatoryMenu menu
+            if (ctx.player() instanceof ServerPlayer player && !player.isSpectator()
+                    && player.containerMenu instanceof ObservatoryMenu menu
                     && menu.containerId == action.containerId && menu.stillValid(player)) {
                 menu.asteroidAction(player, action);
             }

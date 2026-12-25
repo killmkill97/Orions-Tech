@@ -2,6 +2,21 @@
   "sources": [
     {
       "type": "orionstech:rainbow"
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "orionstech:block/machine_front/cooling_fan",
+      "divisor_x": 16,
+      "divisor_y": 64,
+      "regions": [
+        {
+          "sprite": "orionstech:block/machine_front/cooling_fan_idle",
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        }
+      ]
     }
   ]
 }

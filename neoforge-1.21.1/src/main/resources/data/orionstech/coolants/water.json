@@ -1,0 +1,8 @@
+{
+  "fluid": "minecraft:water",
+  "thermal_conductivity": 0.61,
+  "specific_heat_capacity": 4.18,
+  "minimum_temperature": 0,
+  "maximum_temperature": 100,
+  "pipe_failure_temperature": 150
+}

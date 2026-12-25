@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "orionstech:block/chromoly_steel_air_intake"
+    },
+    "lit=true": {
+      "model": "orionstech:block/chromoly_steel_air_intake_active"
+    }
+  }
+}

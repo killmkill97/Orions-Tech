@@ -1,0 +1,78 @@
+{
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  },
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#all"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#all"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#all"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#all"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#all"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#all"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "from": [
+        0,
+        0,
+        -0.02
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#overlay",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        }
+      }
+    }
+  ],
+  "loader": "fusion:model",
+  "textures": {
+    "particle": "orionstech:block/high_stress_casing",
+    "all": "orionstech:block/high_stress_casing",
+    "overlay": "orionstech:block/machine_front/contoller_front_default1_active"
+  },
+  "render_type": "minecraft:cutout"
+}

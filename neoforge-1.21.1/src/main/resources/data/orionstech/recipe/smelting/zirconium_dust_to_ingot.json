@@ -1,0 +1,13 @@
+{
+    "cookingtime":  200,
+    "experience":  0,
+    "ingredient":  {
+                       "item":  "orionstech:zirconium_dust"
+                   },
+    "type":  "orionstech:metal_dust_smelting",
+    "category":  "misc",
+    "result":  {
+                   "id":  "orionstech:zirconium_ingot",
+                   "count":  1
+               }
+}

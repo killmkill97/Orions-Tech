@@ -16,14 +16,23 @@ import java.util.*;
 
 public final class EbfRuntime {
     public static final ResourceLocation ID=ResourceLocation.parse("orionstech:electric_blast_furnace");
-    private record Layout(List<BlockPos> parts,ResourceLocation coil){}
+    public static final ResourceLocation TMC=ResourceLocation.parse("orionstech:thermobaric_metallurgical_complex");
+    private record Layout(List<BlockPos> parts,ResourceLocation coil,BlockPos parallel){}
+    public static boolean isFurnace(ResourceLocation id){return ID.equals(id)||TMC.equals(id);}
+    public static boolean isTmc(ApiMachineControllerBlockEntity c){return TMC.equals(c.targetDefinitionId());}
+    public static int parallelLimit(ApiMachineControllerBlockEntity c){
+        var layout=LAYOUTS.get(c);
+        if(layout==null||layout.parallel()==null||c.getLevel()==null||!c.getLevel().hasChunkAt(layout.parallel()))return 1;
+        return c.getLevel().getBlockEntity(layout.parallel()) instanceof ParallelHatchBlockEntity hatch ? hatch.configuredCores() : 1;
+    }
     private static final Map<ApiMachineControllerBlockEntity,Layout> LAYOUTS=new WeakHashMap<>();
-    public static boolean owns(ApiMachineControllerBlockEntity c){return ID.equals(c.targetDefinitionId());}
+    public static boolean owns(ApiMachineControllerBlockEntity c){return isFurnace(c.targetDefinitionId());}
     public static void register(){
         dev.kmutliblock.registry.ApiContent.registerDedicatedController(ID,()->new ItemStack(ModItems.ELECTRIC_BLAST_FURNACE_CONTROLLER.get()));
-        MultiblockRuntimeBehaviors.register(ID,new MultiblockRuntimeBehavior(){
+        dev.kmutliblock.registry.ApiContent.registerDedicatedController(TMC,()->new ItemStack(ModItems.TMC_CONTROLLER.get()));
+        var behavior=new MultiblockRuntimeBehavior(){
             @Override public Component validateFormation(ServerLevel level,ApiMachineControllerBlockEntity c,Direction facing,StructureDefinition structure){
-                LAYOUTS.remove(c);var parts=new ArrayList<BlockPos>();ResourceLocation coil=null;
+                LAYOUTS.remove(c);var parts=new ArrayList<BlockPos>();ResourceLocation coil=null;BlockPos parallel=null;
                 for(int y=0;y<structure.height();y++)for(int z=0;z<structure.depth();z++)for(int x=0;x<structure.width();x++){
                     char key=structure.keyAt(x,y,z);if(key!='A'&&key!='B')continue;
                     var pos=MultiblockValidator.toWorldPos(c.getBlockPos(),facing,structure.controllerOffset(),x,y,z);
@@ -32,11 +41,14 @@ public final class EbfRuntime {
                         var id=BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock());
                         if(EbfData.grade(id)<=0)return Component.translatable("message.orionstech.ebf.unknown_coil");
                         if(coil!=null&&!coil.equals(id))return Component.translatable("message.orionstech.ebf.mixed_coils");coil=id;
-                    }else if(level.getBlockEntity(pos) instanceof MultiblockPart)parts.add(pos.immutable());
+                    }else if(level.getBlockEntity(pos) instanceof MultiblockPart part){
+                        if(part instanceof ParallelHatchBlockEntity)parallel=pos.immutable();
+                        else if(part instanceof EnergyInputHatchBlockEntity)parts.add(pos.immutable());
+                    }
                 }
                 if(coil==null)return Component.translatable("message.orionstech.ebf.unknown_coil");
-                LAYOUTS.put(c,new Layout(List.copyOf(parts),coil));
-                dev.oriontech.neoforge.multiblock.MultiblockCamouflage.track(c,structure);return null;
+                LAYOUTS.put(c,new Layout(List.copyOf(parts),coil,parallel));
+                dev.oriontech.neoforge.multiblock.MultiblockCamouflage.track(c,structure,isTmc(c)?structure.casing():null);return null;
             }
             @Override public ProcessingResult beforeRecipeProgress(ServerLevel level,ApiMachineControllerBlockEntity c,MultiblockRecipe recipe){
                 if(dev.oriontech.neoforge.tool.MachineWorkControl.paused(c)){c.setFunctionRecipeSpeed(0);c.setFunctionRecipeEnergyPerTick(0);return ProcessingResult.CONTINUE;}
@@ -45,18 +57,22 @@ public final class EbfRuntime {
                 int extra = coilGrade(c) - EbfData.required(recipe.id());
                 int delta = 0;
                 if (eligible(c, recipe, extra) && PowerTier.forRecipePower(recipe.energyPerTick()).ordinal() <= selected) {
-                    var cycle = cycle(recipe, selected, extra);
-                    if (consumePower(hatches, cycle.power(), true)) delta = cycle.advance(c.processProgress());
+                    var cycle = cycle(c, recipe, selected);
+                    if (consumePower(hatches, cycle.power(), true)
+                            && (c.thermal == null || c.thermal.work(recipe,cycle.power())))
+                        delta = cycle.advance(c.processProgress());
                 }
                 c.setFunctionRecipeEnergyPerTick(0);
                 c.setFunctionRecipeSpeed(delta);
                 return ProcessingResult.CONTINUE;
             }
-        });
+        };
+        MultiblockRuntimeBehaviors.register(ID,behavior);
+        MultiblockRuntimeBehaviors.register(TMC,behavior);
         MultiblockRecipeCallbacks.registerHook(ResourceLocation.parse("orionstech:ebf/start"),(c,l,p,r)->{c.setFunctionRecipeEnergyPerTick(0);c.setFunctionRecipeSpeed(0);});
         MultiblockRecipeCallbacks.registerHook(ResourceLocation.parse("orionstech:ebf/tick"),(c,l,p,r)->{
-            if(c.functionRecipeSpeed()==0&&c.getBlockState().getValue(MachineControllerBlock.ACTIVE))l.setBlock(p,c.getBlockState().setValue(MachineControllerBlock.ACTIVE,false),3);
-            dev.oriontech.neoforge.multiblock.FurnaceSmoke.emit(c,l,ID);
+            if(c.functionRecipeSpeed()==0&&(c.thermal==null||!c.thermal.working)&&c.getBlockState().getValue(MachineControllerBlock.ACTIVE))l.setBlock(p,c.getBlockState().setValue(MachineControllerBlock.ACTIVE,false),3);
+            dev.oriontech.neoforge.multiblock.FurnaceSmoke.emit(c,l,c.targetDefinitionId());
         });
     }
     public static List<EnergyInputHatchBlockEntity> energyHatches(ApiMachineControllerBlockEntity c){
@@ -113,7 +129,9 @@ public final class EbfRuntime {
         return new Cycle(recipe.durationTicks(), ticks, 1 << steps, overclockPower(power, steps));
     }
     public static Cycle cycle(ApiMachineControllerBlockEntity c, MultiblockRecipe recipe, int selected) {
-        return cycle(recipe, selected, coilGrade(c) - EbfData.required(recipe.id()));
+        var cycle = cycle(recipe, selected, coilGrade(c) - EbfData.required(recipe.id()));
+        return c.batchParallel()==1 ? cycle : new Cycle(cycle.base(),cycle.adjusted(),cycle.speed(),
+                Math.multiplyExact(cycle.power(),c.batchParallel()));
     }
     public static boolean consumePower(List<EnergyInputHatchBlockEntity> hatches,long required,boolean execute){
         long left=required;for(var hatch:hatches){left-=Math.min(left,hatch.storedEnergy());if(left==0)break;}if(left>0)return false;
@@ -121,7 +139,7 @@ public final class EbfRuntime {
         return true;
     }
     public static MultiblockRecipe current(ApiMachineControllerBlockEntity c){try{return MultiblockRecipeRegistry.get(ResourceLocation.parse(c.currentRecipeId())).orElse(null);}catch(Exception ignored){return null;}}
-    /** 0 유휴, 1 작동, 2 구조 미완성, 3 코일, 4 선택 전압, 5 전력, 6 출력 공간. */
+    /** 0 idle, 1 running, 2 incomplete structure, 3 coil, 4 selected voltage, 5 power, 6 output space, 7 stopped, 8 pressure requirement. */
     public static int status(ApiMachineControllerBlockEntity c){
         var recipe=current(c);
         int selected=selected(c);
@@ -129,7 +147,10 @@ public final class EbfRuntime {
     }
     static int status(ApiMachineControllerBlockEntity c,MultiblockRecipe recipe,int selected,long power){
         if(dev.oriontech.neoforge.tool.MachineWorkControl.paused(c))return 7;
-        if(!c.isFormed())return 2;if(recipe==null)return 0;
+        if(c.thermal!=null && c.thermal.tripped)return 9;
+        if(!c.isFormed())return 2;
+        if(!c.recipePressure.available(recipe,c.batchParallel()))return 8;
+        if(recipe==null)return 0;
         if(coilGrade(c)<EbfData.required(recipe.id()))return 3;
         if(PowerTier.forRecipePower(recipe.energyPerTick()).ordinal()>selected)return 4;
         if(!consumePower(energyHatches(c),power,false))return 5;

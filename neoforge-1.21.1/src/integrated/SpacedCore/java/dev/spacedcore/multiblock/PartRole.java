@@ -8,6 +8,7 @@ public enum PartRole {
     FLUID_INPUT("fluid_input"),
     FLUID_OUTPUT("fluid_output"),
     DATA_INPUT("data_input"),
+    SNET("snet"),
     ENERGY_INPUT("energy_input"),
     ENERGY_OUTPUT("energy_output"),
     ROTOR_HOLDER("rotor_holder"),

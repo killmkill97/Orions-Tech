@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:space_casing",
+      "count": 1
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_emitter",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_motor",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:guidance_computer",
+      "count": 1
+    }
+  ]
+}

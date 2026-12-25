@@ -18,7 +18,7 @@ public final class ParallelHatchMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_DECREASE = 0;
     public static final int BUTTON_INCREASE = 1;
-    public static final int BUTTON_SET_BASE = 10_000_000;
+    public static final int BUTTON_SET_BASE = 2;
 
     private final ContainerData data;
     @Nullable

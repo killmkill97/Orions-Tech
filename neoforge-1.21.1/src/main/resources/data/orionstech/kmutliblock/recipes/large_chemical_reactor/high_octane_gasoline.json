@@ -1,0 +1,34 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:gasoline",
+      "amount": 1500
+    },
+    {
+      "fluid": "orionstech:etbe",
+      "amount": 500
+    },
+    {
+      "fluid": "orionstech:nitrous_oxide",
+      "amount": 200
+    },
+    {
+      "fluid": "orionstech:toluene",
+      "amount": 300
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:high_octane_gasoline",
+      "amount": 2500
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 300
+}

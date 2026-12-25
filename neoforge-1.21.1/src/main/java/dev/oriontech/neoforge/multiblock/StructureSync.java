@@ -192,7 +192,7 @@ public record StructureSync(List<Plan> plans, List<Block> coils) implements Cust
         dev.spacedcore.multiblock.MultiblockDefinitions.get(id).ifPresent(s->{
             if ((long)s.width()*s.height()*s.depth()>MAX_CELLS
                     || !inside(s.controllerOffset(),s.width(),s.height(),s.depth())) return;
-            var plan=empty(id,"main",new ItemStack(controller),NFContent.OBSERVATION_CASING.get(),s.width(),s.height(),s.depth());
+            var plan=empty(id,"main",new ItemStack(controller),NFContent.ASTRONOMICAL_CASING.get(),s.width(),s.height(),s.depth());
             var choices=StructureChoices.observatory(s);
             if (!ObservatoryConstruction.plan(s,s.controllerOffset(),Direction.NORTH,
                     (pos,block)->plan.set(pos.getX(),pos.getY(),pos.getZ(),block,

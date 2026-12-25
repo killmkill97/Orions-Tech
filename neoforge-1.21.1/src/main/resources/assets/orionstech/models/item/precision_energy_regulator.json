@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:item/precision_fluid_valve",
+  "textures": {
+    "base": "orionstech:block/precision_energy_regulator"
+  }
+}

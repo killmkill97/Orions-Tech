@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 80,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_temperature_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_piston",
+      "count": 1
+    },
+    {
+      "item": "orionstech:inconel_718_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:inconel_718_plate",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:pressurizer",
+      "count": 2
+    }
+  ]
+}

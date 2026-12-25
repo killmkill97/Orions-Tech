@@ -33,9 +33,21 @@ public final class PipeBlock extends Block implements EntityBlock {
 
     @SuppressWarnings("unchecked") private static EnumProperty<PipePort>[] ports() {
         EnumProperty<PipePort>[] result = new EnumProperty[6];
-        for (Direction d : Direction.values()) result[d.ordinal()] = EnumProperty.create(d.getName(), PipePort.class);
+        for (Direction d : Direction.values()) result[d.ordinal()] = new ConnectionProperty(d.getName());
         return result;
     }
+    // Old palettes used input/output as connected states. PipePortMigration recovers their modes.
+    private static final class ConnectionProperty extends EnumProperty<PipePort> {
+        ConnectionProperty(String name) {
+            super(name, PipePort.class, java.util.List.of(PipePort.NONE, PipePort.AUTO));
+        }
+
+        @Override public java.util.Optional<PipePort> getValue(String name) {
+            return "input".equals(name) || "output".equals(name)
+                    ? java.util.Optional.of(PipePort.AUTO) : super.getValue(name);
+        }
+    }
+
     public PipeBlock(Properties properties, PipeMaterial material, PipeSize size) {
         super(properties); this.material = material; this.size = size;
         BlockState state = defaultBlockState().setValue(BUFFERED, false);
@@ -46,6 +58,9 @@ public final class PipeBlock extends Block implements EntityBlock {
     public static boolean isWrench(ItemStack stack){
         return stack.is(WRENCH)||stack.is(WRENCHES)||stack.getItem() instanceof dev.oriontech.neoforge.tool.MachineToolItem tool
             &&tool.kind()==dev.oriontech.neoforge.tool.MachineToolItem.Kind.WRENCH;
+    }
+    public static boolean showsConnectionGrid(Player player){
+        return !player.isShiftKeyDown()&&(isWrench(player.getMainHandItem())||isWrench(player.getOffhandItem()));
     }
     /** 렌치 동작은 이벤트에서 정확히 한 번 전달한다. */
     public static void wrenchInteraction(PlayerInteractEvent.RightClickBlock event) {
@@ -59,8 +74,22 @@ public final class PipeBlock extends Block implements EntityBlock {
             ||event.getUseItem()==net.neoforged.neoforge.common.util.TriState.FALSE
             ||!player.mayUseItemAt(event.getPos(),event.getFace(),stack))return;
         BlockState state = event.getLevel().getBlockState(event.getPos());
-        if (!(state.getBlock() instanceof PipeBlock pipe)) return;
-        pipe.useItemOn(stack, state, event.getLevel(), event.getPos(), player, event.getHand(), event.getHitVec());
+        if(state.getBlock() instanceof dev.oriontech.neoforge.optical.OpticalDataCable)return;
+        if(state.getBlock() instanceof dev.oriontech.neoforge.pipe.NetworkPipe pipe){
+            if(player.isShiftKeyDown()||event.getUseBlock()==net.neoforged.neoforge.common.util.TriState.FALSE)return;
+            if(event.getLevel() instanceof ServerLevel server){
+                var side=gridDirection(event.getPos(),event.getHitVec(),player);
+                showMode(player,side,"mode.orionstech.pipe."+pipe.toggle(server,event.getPos(),side).name().toLowerCase(Locale.ROOT));
+            }
+        }else if(state.getBlock() instanceof dev.oriontech.neoforge.redstone.SignalCable cable){
+            if(player.isShiftKeyDown()||event.getUseBlock()==net.neoforged.neoforge.common.util.TriState.FALSE)return;
+            if(event.getLevel() instanceof ServerLevel server){
+                var side=gridDirection(event.getPos(),event.getHitVec(),player);
+                showMode(player,side,"mode.orionstech.pipe."+cable.toggle(server,event.getPos(),side).name().toLowerCase(Locale.ROOT));
+            }
+        }else if(state.getBlock() instanceof PipeBlock pipe){
+            pipe.useItemOn(stack, state, event.getLevel(), event.getPos(), player, event.getHand(), event.getHitVec());
+        }else return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
@@ -78,14 +107,15 @@ public final class PipeBlock extends Block implements EntityBlock {
         } else {
             int tier=dev.oriontech.neoforge.registry.ModPipes.pumpTier(stack);
             if(tier<0||port(state,face)==PipePort.NONE||be!=null&&be.pump(face)!=null
+                    ||level.hasChunkAt(pos.relative(face))&&PrecisionValve.port(level.getBlockState(pos.relative(face)),face)
                     ||event.getUseItem()==net.neoforged.neoforge.common.util.TriState.FALSE)return;
             if(level instanceof ServerLevel server) {
                 if(be==null) {
-                    server.setBlock(pos,state.setValue(BUFFERED,true),3);
-                    if(!(server.getBlockEntity(pos) instanceof PipeBlockEntity target))return;
-                    be=target;
+                    be = new PipeBlockEntity(pos, state);
+                    server.setBlockEntity(be);
                 }
                 be.attach(face,stack,tier);
+                PipeConnections.apply(server,pos);
                 if(!player.isCreative())stack.shrink(1);
             }
         }
@@ -94,21 +124,25 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     public String id() { return material.id() + "_" + size.id + "_fluid_pipe"; }
     public static PipePort port(BlockState state, Direction direction) { return state.getValue(PORTS[direction.ordinal()]); }
-    public static boolean extracting(BlockState state) {
-        for (var p : PORTS) if (state.getValue(p) == PipePort.INPUT) return true;
+    public static boolean extracting(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!state.getValue(BUFFERED)) return false;
+        var settings = PipeConnectionData.get(level).at(pos);
+        for (var d : Direction.values()) {
+            if (settings.mode(d, PipePort.AUTO) == PipePort.INPUT && port(state, d) != PipePort.NONE) return true;
+        }
         return false;
     }
     @Override protected MapCodec<? extends Block> codec() { return simpleCodec(p -> new PipeBlock(p, material, size)); }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PORTS).add(BUFFERED);
     }
-    public boolean needsBlockEntity(BlockState state) { return extracting(state) || state.getValue(BUFFERED); }
+    public boolean needsBlockEntity(BlockState state) { return state.getValue(BUFFERED); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return needsBlockEntity(state) ? new PipeBlockEntity(pos, state) : null;
     }
     public static boolean connects(Level level, BlockPos pos, Direction direction) {
         BlockPos other = pos.relative(direction);
-        return level.hasChunkAt(other) && (level.getBlockState(other).getBlock() instanceof PipeBlock
+        return level.hasChunkAt(other) && (PrecisionValve.port(level.getBlockState(other),direction)||level.getBlockState(other).getBlock() instanceof PipeBlock
                 || level.getCapability(Capabilities.FluidHandler.BLOCK, other, direction.getOpposite()) != null);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -120,7 +154,6 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     @Override protected BlockState updateShape(BlockState state, Direction direction, BlockState other,
             LevelAccessor level, BlockPos pos, BlockPos otherPos) {
-        PipePort old = port(state, direction);
         if(!(level instanceof ServerLevel server))return state;
         return PipeConnections.refreshed(server,pos,state);
     }
@@ -130,7 +163,12 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (level instanceof ServerLevel server) PipeNetworks.changed(server, pos);
-        if(!state.is(next.getBlock())&&level instanceof ServerLevel server)PipeConnectionData.get(server).remove(pos);
+        if(!state.is(next.getBlock())&&level instanceof ServerLevel server){
+                var data = PipeConnectionData.get(server);
+                boolean marked = PipePort.marked(data.at(pos).modes());
+                data.remove(pos);
+                if (marked) PipePortSync.changed(server, pos, 0);
+            }
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof PipeBlockEntity pipe) { pipe.dropPumps(); pipe.discard(); }
         super.onRemove(state, level, pos, next, moved);
     }
@@ -139,19 +177,23 @@ public final class PipeBlock extends Block implements EntityBlock {
         if (level instanceof ServerLevel server) PipeConnections.apply(server,pos);
     }
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,net.minecraft.util.RandomSource random){PipeConnections.apply(level,pos);}
+    public static Direction gridDirection(BlockPos pos,BlockHitResult hit,Player player){
+        return dev.gridengineering.wire.WireConnectionGrid.directionForHit(pos,hit.getLocation(),hit.getDirection(),player.getDirection());
+    }
+    public static void showMode(Player player,Direction direction,String key){
+        player.displayClientMessage(Component.translatable("message.orionstech.pipe.mode",
+                Component.translatable("direction.orionstech."+direction.getName()),Component.translatable(key)),true);
+    }
     @Override protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level,
             BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if(!isWrench(held))return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        Direction direction = player.isShiftKeyDown()?branchDirection(pos,hit)
-            :dev.gridengineering.wire.WireConnectionGrid.directionForHit(pos,hit.getLocation(),hit.getDirection(),player.getDirection());
+        Direction direction = player.isShiftKeyDown()?branchDirection(pos,hit):gridDirection(pos,hit,player);
         if (!level.isClientSide) {
             String message;
             if(player.isShiftKeyDown()){
                 var next=PipeConnections.cycleMode((ServerLevel)level,pos,direction);message=next.translationKey();
             }else message="mode.orionstech.pipe."+PipeConnections.toggle((ServerLevel)level,pos,direction).name().toLowerCase(java.util.Locale.ROOT);
-            player.displayClientMessage(Component.translatable("message.orionstech.pipe.mode",
-                    Component.translatable("direction.orionstech." + direction.getName()),
-                    Component.translatable(message)), true);
+            showMode(player,direction,message);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -167,7 +209,7 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if(context instanceof EntityCollisionContext entity&&entity.getEntity() instanceof Player player
-            &&!player.isShiftKeyDown()&&(isWrench(player.getMainHandItem())||isWrench(player.getOffhandItem())))return Shapes.block();
+            &&showsConnectionGrid(player))return Shapes.block();
         return physicalShape(state);
     }
     @Override protected VoxelShape getCollisionShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){return physicalShape(state);}

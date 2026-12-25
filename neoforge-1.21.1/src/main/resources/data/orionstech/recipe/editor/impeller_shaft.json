@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:chromoly_steel_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:steel_rod",
+      "count": 4
+    },
+    {
+      "item": "orionstech:molybdenum_plate",
+      "count": 4
+    },
+    {
+      "item": "orionstech:chromoly_steel_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:impeller_shaft",
+      "count": 1
+    }
+  ]
+}

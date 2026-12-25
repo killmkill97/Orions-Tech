@@ -1,0 +1,21 @@
+{
+  "key": {
+    "E": {
+      "item": "orionstech:nickel_aluminide_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    "   "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:nickel_aluminide_ring"
+  }
+}

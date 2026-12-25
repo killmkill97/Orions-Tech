@@ -1,5 +1,8 @@
 package dev.kmutliblock.recipe;
 
+import dev.oriontech.neoforge.machine.ParallelCosts;
+
+import dev.oriontech.neoforge.pressure.PressureRequirement;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +22,25 @@ public final class MultiblockRecipeBuilder {
     private String onProcessingTick = "";
     private String onFinish = "";
     private String onFail = "";
+    private PressureRequirement pressure;
+    private long microHuPerFe = -1;
+    private long microHuPerTick = -1;
+    private ParallelCosts parallelCosts;
+    public MultiblockRecipeBuilder parallel_costs(boolean heat, boolean pressure) {
+        parallelCosts = new ParallelCosts(heat, pressure);
+        return this;
+    }
+    public MultiblockRecipeBuilder heat_per_fe(double amount) {
+        if (amount < 0 || !Double.isFinite(amount)) throw new IllegalArgumentException("Invalid heat_per_fe");
+        microHuPerFe = java.math.BigDecimal.valueOf(amount).movePointRight(6).longValueExact();
+        return this;
+    }
+
+    public MultiblockRecipeBuilder heat_per_tick(double amount) {
+        if (amount < 0 || !Double.isFinite(amount)) throw new IllegalArgumentException("Invalid heat_per_tick");
+        microHuPerTick = java.math.BigDecimal.valueOf(amount).movePointRight(6).longValueExact();
+        return this;
+    }
     private String requiredStructureId = "";
 
     public MultiblockRecipeBuilder(String multiblockId, String category) {
@@ -58,6 +80,13 @@ public final class MultiblockRecipeBuilder {
     public MultiblockRecipeBuilder onProcessingTick(String id) { this.onProcessingTick = optionalHookId(id); return this; }
     public MultiblockRecipeBuilder onFinish(String id) { this.onFinish = optionalHookId(id); return this; }
     public MultiblockRecipeBuilder onFail(String id) { this.onFail = optionalHookId(id); return this; }
+    public MultiblockRecipeBuilder pressure(String range, int amountPerSecond) {
+        return pressure(PressureRequirement.parse(range, amountPerSecond));
+    }
+    public MultiblockRecipeBuilder pressure(PressureRequirement requirement) {
+        this.pressure = requirement;
+        return this;
+    }
     public MultiblockRecipeBuilder structure(String id) {
         String value = id == null ? "" : id.trim();
         if (!value.isEmpty() && !value.matches("[a-zA-Z0-9_.-]+")) {
@@ -77,7 +106,7 @@ public final class MultiblockRecipeBuilder {
         return new MultiblockRecipe(this.recipeId == null ? generatedId : this.recipeId, this.multiblockId,
                 this.category, this.itemInputs, this.fluidInputs, this.itemOutputs, this.fluidOutputs,
                 this.durationTicks, this.energyPerTick, this.onStart, this.onProcessingTick, this.onFinish,
-                this.onFail, this.requiredStructureId);
+                this.onFail, this.requiredStructureId, this.pressure, this.microHuPerFe, this.microHuPerTick, this.parallelCosts);
     }
 
     /** Builds a Java addon recipe with the ID set by {@link #id(String)}. */

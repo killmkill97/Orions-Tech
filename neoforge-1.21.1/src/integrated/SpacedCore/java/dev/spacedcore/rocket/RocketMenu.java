@@ -20,19 +20,26 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class RocketMenu extends AbstractContainerMenu {
-    public static final int CARGO_COLUMNS = 9, CARGO_START_X = 8, CARGO_START_Y = 44, SLOT_SIZE = 18;
-    private static final int LINKER_SLOT_X = 160, LINKER_SLOT_Y = 8;
+    public enum LaunchType { TEST, PLANET, SATELLITE, MINING, ORBIT, DOCK }
+    private static final LaunchType[] LAUNCH_TYPES = LaunchType.values();
+    public static final int CARGO_COLUMNS = 9, CARGO_START_X = 10, CARGO_START_Y = 44, SLOT_SIZE = 18;
+    private static final int LINKER_SLOT_X = 190, LINKER_SLOT_Y = 7;
     public static final int FLUID_START_X = 190, FLUID_ROW_HEIGHT = 22;
     private static final int MAX_CARGO_ROWS = 6, MAX_FLUID_ROWS = 4;
     private static final int BUTTON_AREA = 40;
     private static final int INVENTORY_HEIGHT = 58 + SLOT_SIZE;
-    private static final int BASE_DATA_COUNT = 24, FLUID_DATA_COUNT = 4;
+    private static final int LAUNCH_TYPE_FIELD = 12;
+    private static final int BASE_DATA_COUNT = (LAUNCH_TYPE_FIELD + 2) * 2, FLUID_DATA_COUNT = 4;
     private static final int OXYGEN_SATURATION_FIELD = 8, OXYGEN_MAX_FIELD = 9, OXYGEN_SEALED_FIELD = 10;
     private static final int MAX_FLIGHT_SECONDS_FIELD = 11;
     public static final int BUTTON_FLIGHT = 0, BUTTON_DISASSEMBLE = 1;
+    public static final int CLEAR_FILTERS = 2, BUTTON_BUILD = 3, BUTTON_RETURN_HOME = 4;
     private static final int BUTTON_FLUID_CLICK_BASE = 20, BUTTON_CLEAR_FLUID_FILTER_BASE = 20_000;
     private static final int BUTTON_SET_FLUID_FILTER_BASE = 1_000_000, FLUID_FILTER_GROUP_STRIDE = 65_536;
     private final RocketEntity rocket;
+    // The menu can reach the client before the rocket starts being tracked.
+    private boolean infiniteFuel;
+    private String creativeSpeed;
     private final Container linker, cargo;
     private final int cargoSlotCount, cargoRows, fluidTankGroupCount;
     private int playerInventoryStartY, visibleCargoRows, visibleFluidRows, firstCargoRow, firstFluidGroup;
@@ -45,6 +52,8 @@ public final class RocketMenu extends AbstractContainerMenu {
     private RocketMenu(int id, Inventory inventory, ClientData data) {
         this(id, inventory, inventory.player.level().getEntity(data.rocketId()) instanceof RocketEntity entity ? entity : null,
                 data.cargoSlots(), data.fluidGroups(), data.linker());
+        infiniteFuel = data.infiniteFuel();
+        creativeSpeed = data.creativeSpeed();
     }
     public RocketMenu(int id, Inventory inventory, RocketEntity rocket) {
         this(id, inventory, rocket, rocket == null ? 0 : rocket.cargoSlotCount(),
@@ -53,11 +62,14 @@ public final class RocketMenu extends AbstractContainerMenu {
     private RocketMenu(int id, Inventory inventory, RocketEntity rocket, int cargoSlots, int fluidGroups, ItemStack linkerStack) {
         super(NFContent.ROCKET_MENU.get(), id);
         this.rocket = rocket;
+        infiniteFuel = rocket != null && rocket.hasInfiniteFuel();
+        creativeSpeed = rocket != null && rocket.hasCreativeEngine() ? rocket.cruiseSpeed() : null;
         cargoSlotCount = Math.max(0, cargoSlots);
         cargoRows = Math.max(1, (cargoSlotCount + CARGO_COLUMNS - 1) / CARGO_COLUMNS);
         fluidTankGroupCount = Math.max(0, fluidGroups);
         layout(Integer.MAX_VALUE);
-        linker = rocket == null ? new SimpleContainer(1) : new RocketLinkerContainer(rocket, linkerStack);
+        linker = rocket == null || inventory.player.level().isClientSide
+                ? new SimpleContainer(linkerStack) : new RocketLinkerContainer(rocket);
         cargo = rocket == null || inventory.player.level().isClientSide
                 ? new SimpleContainer(cargoSlotCount) : new RocketCargoContainer(rocket, true, true);
         int dataCount = BASE_DATA_COUNT + fluidTankGroupCount * FLUID_DATA_COUNT;
@@ -65,7 +77,8 @@ public final class RocketMenu extends AbstractContainerMenu {
         checkContainerDataCount(data, dataCount);
         addDataSlots(data);
         addSlot(new Slot(linker, 0, LINKER_SLOT_X, LINKER_SLOT_Y) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof RocketLinkerItem; }
+            @Override public boolean mayPickup(Player player) { return !locked(); }
+            @Override public boolean mayPlace(ItemStack stack) { return !locked() && stack.getItem() instanceof RocketLinkerItem; }
         });
         for (int slot = 0; slot < cargoSlotCount; slot++) {
             addSlot(cargoSlot(slot));
@@ -104,6 +117,11 @@ public final class RocketMenu extends AbstractContainerMenu {
         slots.set(index, view);
     }
 
+    private boolean locked() {
+        if (rocket != null && !rocket.level().isClientSide) return rocket.cargoLocked();
+        return value(13) != 0;
+    }
+
     private Slot cargoSlot(int slot) {
         int row = slot / CARGO_COLUMNS - firstCargoRow;
         if (row < 0 || row >= visibleCargoRows) {
@@ -111,7 +129,10 @@ public final class RocketMenu extends AbstractContainerMenu {
                 @Override public boolean isActive() { return false; }
             };
         }
-        return new Slot(cargo, slot, CARGO_START_X + slot % CARGO_COLUMNS * SLOT_SIZE, CARGO_START_Y + row * SLOT_SIZE);
+        return new Slot(cargo, slot, CARGO_START_X + slot % CARGO_COLUMNS * SLOT_SIZE, CARGO_START_Y + row * SLOT_SIZE) {
+            @Override public boolean mayPlace(ItemStack stack) { return !locked() && super.mayPlace(stack); }
+            @Override public boolean mayPickup(Player player) { return !locked(); }
+        };
     }
 
     public void scrollCargo(int row) {
@@ -141,12 +162,16 @@ public final class RocketMenu extends AbstractContainerMenu {
 
     private static ClientData clientData(RegistryFriendlyByteBuf buffer) {
         int entityId = buffer.readVarInt(), cargoSlots = buffer.readVarInt(), fluidGroups = buffer.readVarInt();
-        return new ClientData(entityId, cargoSlots, fluidGroups, buffer.readBoolean() ? ItemStack.STREAM_CODEC.decode(buffer) : ItemStack.EMPTY);
+        ItemStack linker = buffer.readBoolean() ? ItemStack.STREAM_CODEC.decode(buffer) : ItemStack.EMPTY;
+        return new ClientData(entityId, cargoSlots, fluidGroups, linker, buffer.readBoolean(),
+                buffer.readBoolean() ? buffer.readUtf(RocketSpeed.MAX_LENGTH) : null);
     }
-    private record ClientData(int rocketId, int cargoSlots, int fluidGroups, ItemStack linker) { }
+    private record ClientData(int rocketId, int cargoSlots, int fluidGroups, ItemStack linker, boolean infiniteFuel, String creativeSpeed) { }
 
     public int value(int field) { return (data.get(field * 2) & 0xFFFF) | (data.get(field * 2 + 1) & 0xFFFF) << 16; }
     public ItemStack linker() { return linker.getItem(0); }
+    public LaunchType launchType() { return LAUNCH_TYPES[value(LAUNCH_TYPE_FIELD)]; }
+    public boolean canReturnHome(Player player) { return rocket != null && rocket.canReturnHome(player); }
     public int linkerSlotX() { return LINKER_SLOT_X; }
     public int linkerSlotY() { return LINKER_SLOT_Y; }
     public int cargoSlotOffset() { return 1; }
@@ -177,7 +202,7 @@ public final class RocketMenu extends AbstractContainerMenu {
     @Override public boolean stillValid(Player player) { return rocket == null ? player.level().isClientSide : !rocket.miningAsteroid() && rocket.accessible(player); }
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        if (locked() || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack original = slot.getItem().copy(), moving = slot.getItem();
@@ -194,10 +219,21 @@ public final class RocketMenu extends AbstractContainerMenu {
     }
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (rocket == null || !stillValid(player)) return false;
-        if (id == BUTTON_FLIGHT) {
-            boolean started = rocket.startTestFlight();
-            if (!started && rocket.asteroidFailure() != null) {
+        if (player.isSpectator() || rocket == null || !stillValid(player)) return false;
+        if (id == BUTTON_RETURN_HOME) {
+            if (!rocket.requestReturnHome(player)) return false;
+            player.closeContainer();
+            return true;
+        }
+        if (id == BUTTON_FLIGHT || id == BUTTON_BUILD) {
+            if (!rocket.flying() && !rocket.hasFuel()) {
+                player.displayClientMessage(Component.translatable("message.orionstech.rocket.no_fuel"), true);
+                return false;
+            }
+            boolean started = rocket.startTestFlight(player, id == BUTTON_BUILD);
+            if (!started && rocket.destinationFailure() != null) {
+                player.displayClientMessage(Component.translatable(rocket.destinationFailure()), true);
+            } else if (!started && rocket.asteroidFailure() != null) {
                 player.displayClientMessage(Component.translatable("message.orionstech.asteroid." + rocket.asteroidFailure()), true);
             } else if (!started && rocket.satelliteDeploymentRejected()) {
                 player.displayClientMessage(Component.translatable(
@@ -206,6 +242,11 @@ public final class RocketMenu extends AbstractContainerMenu {
             return started;
         }
         if (id == BUTTON_DISASSEMBLE) return rocket.disassemble();
+        if (id == CLEAR_FILTERS && !player.isSpectator()) {
+            for (int group = 0; group < fluidTankGroupCount; group++)
+                rocket.setFluidTankGroupFilter(group, Fluids.EMPTY);
+            return true;
+        }
         if (id >= BUTTON_FLUID_CLICK_BASE && id < BUTTON_FLUID_CLICK_BASE + fluidTankGroupCount) {
             return MenuFluidTransfer.interactCarried(this, player, rocket.fluidTankHandler(id - BUTTON_FLUID_CLICK_BASE));
         }
@@ -219,6 +260,14 @@ public final class RocketMenu extends AbstractContainerMenu {
         }
         return false;
     }
+    public boolean hasInfiniteFuel() { return infiniteFuel; }
+    public boolean hasCreativeEngine() { return creativeSpeed != null; }
+    public String cruiseSpeed() { return rocket != null && rocket.hasCreativeEngine() ? rocket.cruiseSpeed() : creativeSpeed; }
+    public void setCruiseSpeed(String speed) {
+        if (!hasCreativeEngine() || RocketSpeed.parse(speed) <= 0) return;
+        creativeSpeed = speed;
+        if (rocket != null) rocket.setCruiseSpeed(speed);
+    }
     public boolean canDisassemble() { return rocket != null && rocket.canDisassemble(); }
     public int miningDrills() { return rocket == null ? 0 : rocket.miningDrills(); }
     public int cargoSlotCount() { return cargoSlotCount; }
@@ -231,9 +280,9 @@ public final class RocketMenu extends AbstractContainerMenu {
     private int fluidDataIndex(int group, int field) { return BASE_DATA_COUNT + group * FLUID_DATA_COUNT + field; }
     private void addPlayerInventory(Inventory inventory) {
         for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * SLOT_SIZE, playerInventoryStartY + row * SLOT_SIZE));
+            addSlot(new Slot(inventory, column + row * 9 + 9, CARGO_START_X + column * SLOT_SIZE, playerInventoryStartY + row * SLOT_SIZE));
         }
-        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 8 + column * SLOT_SIZE, playerInventoryStartY + 58));
+        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, CARGO_START_X + column * SLOT_SIZE, playerInventoryStartY + 58));
     }
 
     private static final class RocketData implements ContainerData {
@@ -248,7 +297,9 @@ public final class RocketMenu extends AbstractContainerMenu {
                     case OXYGEN_SATURATION_FIELD -> rocket.oxygenSaturation();
                     case OXYGEN_MAX_FIELD -> rocket.oxygenSaturationMax();
                     case OXYGEN_SEALED_FIELD -> rocket.hasSealedCompartment() ? 1 : 0;
-                    case MAX_FLIGHT_SECONDS_FIELD -> (int) Math.round(rocket.maximumFlightSeconds() * 100.0D);
+                    case MAX_FLIGHT_SECONDS_FIELD -> rocket.hasInfiniteFuel() ? 0 : (int) Math.round(rocket.maximumFlightSeconds() * 100.0D);
+                    case 13 -> rocket.cargoLocked() ? 1 : 0;
+                    case LAUNCH_TYPE_FIELD -> index % 2 == 0 ? rocket.launchType().ordinal() : 0;
                     default -> 0;
                 };
                 return index % 2 == 0 ? value & 0xFFFF : value >>> 16;

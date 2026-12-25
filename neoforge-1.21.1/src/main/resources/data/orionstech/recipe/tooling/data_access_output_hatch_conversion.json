@@ -1,0 +1,16 @@
+{
+  "type": "orionstech:hatch_conversion",
+  "result": {
+    "id": "orionstech:data_access_input_hatch",
+    "count": 1
+  },
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "orionstech:data_access_output_hatch"
+    },
+    {
+      "tag": "orionstech:tools/wrench"
+    }
+  ]
+}

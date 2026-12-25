@@ -2,6 +2,7 @@
   "values": [
     "#c:rods/rhodium_platinum",
     "#c:rods/platinum",
+    "#c:rods/palladium",
     "#c:rods/rhodium",
     "#c:rods/niobium",
     "#c:rods/samarium",
@@ -34,6 +35,16 @@
     "#c:rods/lithium",
     "#c:rods/magnesium",
     "#c:rods/osmiridium",
+    "#c:rods/magnalium",
+    "#c:rods/nickel_aluminide",
+    "#c:rods/duralumin",
+    "#c:rods/titanium_palladium",
+    "#c:rods/aluminum_bronze",
+    "#c:rods/silumin",
+    "#c:rods/naval_brass",
+    "#c:rods/manganese_steel",
+    "#c:rods/chromoly_steel",
+    "#c:rods/inconel_718",
     "#c:rods/nichrome"
   ],
   "replace": false

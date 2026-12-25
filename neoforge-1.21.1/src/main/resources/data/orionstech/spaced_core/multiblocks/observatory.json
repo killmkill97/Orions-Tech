@@ -1,71 +1,246 @@
 {
   "display_name": "Generated Multiblock",
-  "controller_offset": [2, 1, 0],
+  "controller_offset": [6, 0, 0],
   "layers": [
     [
-      " AAA ",
-      "AAAAA",
-      "AAAAA",
-      "AAAAA",
-      " AAA "
+      "   AAA#AAA   ",
+      "  AAAAAAAAA  ",
+      " AAAAAAAAAAA ",
+      "AAAAAAAAAAAAA",
+      "AAAAAAAAAAAAA",
+      "AAAAAAAAAAAAA",
+      "AAAAAAAAAAAAA",
+      "AAAAAAAAAAAAA",
+      "AAAAAAAAAAAAA",
+      "AAAAAAAAAAAAA",
+      " AAAAAAAAAAA ",
+      "  AAAAAAAAA  ",
+      "   AAAAAAA   "
     ],
     [
-      " A#A ",
-      "ABBBA",
-      "ABBBA",
-      "ABBBA",
-      " AAA "
+      "             ",
+      "   AAAAAAA   ",
+      "  AAAAAAAAA  ",
+      " AAAAAAAAAAA ",
+      " AAAAAAAAAAA ",
+      " AAAAAAAAAAA ",
+      " AAAAAAAAAAA ",
+      " AAAAAAAAAAA ",
+      " AAAAAAAAAAA ",
+      " AAAAAAAAAAA ",
+      "  AAAAAAAAA  ",
+      "   AAAAAAA   ",
+      "             "
     ],
     [
-      " AAA ",
-      "ABABA",
-      "ABBBA",
-      "ABABA",
-      " AAA "
+      "             ",
+      "             ",
+      "             ",
+      "     CCC     ",
+      "    CCCCC    ",
+      "   CCCCCCC   ",
+      "   CCCCCCC   ",
+      "   CCCCCCC   ",
+      "    CCCCC    ",
+      "     CCC     ",
+      "             ",
+      "             ",
+      "             "
     ],
     [
-      " ACA ",
-      "ACCCA",
-      "ACCCA",
-      "ACCCA",
-      " ACA "
+      "             ",
+      "      D      ",
+      "             ",
+      "     AAA     ",
+      "             ",
+      "  AA     AA  ",
+      "  AA     AA  ",
+      "  AA     AA  ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
     ],
     [
-      "     ",
-      " ACA ",
-      " ACA ",
-      " ACA ",
-      "     "
+      "             ",
+      "      D      ",
+      "    ADDDA    ",
+      "    A   A    ",
+      "     AAA     ",
+      "  AA     AA  ",
+      "  AA     AA  ",
+      "  AA     AA  ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "    ADDDA    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "  AA AAA AA  ",
+      " CAA     AAC ",
+      "  AA     AA  ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "     AAA     ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      " CAAA   AAAC ",
+      " CAA AAA AAC ",
+      " CAA     AAC ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      " CCCC   CCCC ",
+      " CCCC   CCCC ",
+      " CCCCAAACCCC ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      " C  CBBBC  C ",
+      "    A   A    ",
+      "     AAA     ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    CBBBC    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "     AAA     ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "     AAA     ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "     AAA     ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    A   A    ",
+      "    A   A    ",
+      "    ABBBA    ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "     AAA     ",
+      "    A   A    ",
+      "    ABBBA    ",
+      "             ",
+      "             ",
+      "             "
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "     AAA     ",
+      "             ",
+      "             ",
+      "             ",
+      "             "
     ]
   ],
   "keys": {
-    "#": {
-      "controller": true
-    },
-    "A": {
-      "blocks": [
-        "orionstech:observation_casing"
-      ]
-    },
-    "B": {
-      "blocks": [
-        "orionstech:celestial_mechanism"
-      ]
-    },
-    "C": {
-      "blocks": [
-        "orionstech:astronomical_lens"
-      ]
-    },
-    " ": {
-      "wildcard": true
-    }
+    "#": { "controller": true },
+    "A": { "blocks": ["orionstech:astronomical_casing"] },
+    "B": { "blocks": ["orionstech:astronomical_glass"] },
+    "C": { "blocks": ["orionstech:precision_motion_casing"] },
+    "D": { "blocks": ["orionstech:optical_sensor"] },
+    " ": { "wildcard": true }
   },
   "parts": {
     "replaceable_keys": ["A"],
     "allowed": [],
-    "key_allowed": {"A": ["data_input"]},
+    "key_allowed": {"A": ["data_input", "snet", "energy_input"]},
     "key_voltage_ranges": {},
-    "minimum": {}
+    "minimum": {"energy_input": 1}
   }
 }

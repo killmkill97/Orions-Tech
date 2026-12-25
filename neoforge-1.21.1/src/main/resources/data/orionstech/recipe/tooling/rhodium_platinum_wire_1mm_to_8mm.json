@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    },
+    {
+      "item": "orionstech:rhodium_platinum_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:rhodium_platinum_wire_8mm",
+    "count": 1
+  }
+}

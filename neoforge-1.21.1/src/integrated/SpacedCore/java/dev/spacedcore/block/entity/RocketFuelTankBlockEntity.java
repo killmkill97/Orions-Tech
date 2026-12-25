@@ -8,9 +8,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 public final class RocketFuelTankBlockEntity extends BlockEntity {
     private static final String CAMO_STATE_TAG = "CamoState";
     @Nullable
-    private BlockState camoState;
+    private volatile BlockState camoState;
 
     public RocketFuelTankBlockEntity(BlockPos pos, BlockState state) {
         super(NFContent.ROCKET_FUEL_TANK_BLOCK_ENTITY.get(), pos, state);
@@ -30,8 +30,9 @@ public final class RocketFuelTankBlockEntity extends BlockEntity {
     }
 
     public BlockState displayedState() {
-        if (camoState != null) {
-            return camoState;
+        BlockState displayed = camoState;
+        if (displayed != null) {
+            return displayed;
         }
         BlockState base = getBlockState();
         return base.hasProperty(RocketFuelTankBlock.CAMO)
@@ -67,7 +68,7 @@ public final class RocketFuelTankBlockEntity extends BlockEntity {
         }
         try {
             BlockState camo = NbtUtils.readBlockState(blocks, blockEntityData.getCompound(CAMO_STATE_TAG));
-            return camo.getBlock() == baseState.getBlock() ? base : camo;
+            return normalize(camo) == null ? base : camo;
         } catch (RuntimeException ignored) {
             return base;
         }
@@ -75,7 +76,7 @@ public final class RocketFuelTankBlockEntity extends BlockEntity {
 
     @Nullable
     private static BlockState normalize(@Nullable BlockState state) {
-        if (state == null || state.is(NFContent.ROCKET_FUEL_TANK.get()) || state.is(Blocks.AIR)) {
+        if (state == null || NFContent.isRocketTank(state) || state.isAir()) {
             return null;
         }
         return state;
@@ -93,9 +94,7 @@ public final class RocketFuelTankBlockEntity extends BlockEntity {
         if (updated != state) {
             level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
         }
-        // The block-state update changes visibility, while the block-entity
-        // update carries the displayed block state.  Send both together so a
-        // client immediately stops rendering a removed camo block.
+        // The block state selects the model and the block entity supplies its disguise.
         level.sendBlockUpdated(worldPosition, state, updated, Block.UPDATE_CLIENTS);
     }
 
@@ -110,15 +109,8 @@ public final class RocketFuelTankBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        camoState = null;
-        if (tag.contains(CAMO_STATE_TAG, Tag.TAG_COMPOUND)) {
-            BlockState state = readDisplayedState(
-                    getBlockState(), tag, registries.lookupOrThrow(Registries.BLOCK)
-            );
-            if (!state.is(getBlockState().getBlock())) {
-                camoState = state;
-            }
-        }
+        BlockState state = readDisplayedState(getBlockState(), tag, registries.lookupOrThrow(Registries.BLOCK));
+        camoState = state.is(getBlockState().getBlock()) ? null : state;
     }
 
     @Override
@@ -132,6 +124,17 @@ public final class RocketFuelTankBlockEntity extends BlockEntity {
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        BlockState before = camoState;
+        // An empty tag clears the disguise. A replacement can keep CAMO=true,
+        // so neighbours also need a rebuild when only the tag changes.
+        loadWithComponents(packet.getTag(), registries);
+        if (before != camoState && level != null && level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override

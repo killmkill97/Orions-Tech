@@ -1,0 +1,95 @@
+{
+  "connections": {
+    "type": "fusion:is_same_block"
+  },
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "frame": "orionstech:block/frame",
+    "particle": "orionstech:block/frame"
+  },
+  "type": "fusion:connecting",
+  "loader": "fusion:model",
+  "elements": [
+    {
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "west": {
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west",
+          "texture": "#frame"
+        },
+        "north": {
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north",
+          "texture": "#frame"
+        },
+        "up": {
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up",
+          "texture": "#frame"
+        },
+        "east": {
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east",
+          "texture": "#frame"
+        },
+        "down": {
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down",
+          "texture": "#frame"
+        },
+        "south": {
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south",
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

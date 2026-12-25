@@ -61,7 +61,8 @@ public final class ModTanks {
         if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof FluidTankBlockEntity tank)) return;
         if (!dev.oriontech.neoforge.menu.MachineInteractionRules.canOpenGui(event)) {
             event.setUseBlock(TriState.FALSE);
-            if (!event.getLevel().isClientSide && FluidUtil.interactWithFluidHandler(event.getEntity(), event.getHand(), tank.handler())) {
+            if (!event.getLevel().isClientSide && !event.getEntity().isSpectator()
+                    && FluidUtil.interactWithFluidHandler(event.getEntity(), event.getHand(), tank.handler())) {
                 event.setCanceled(true); event.setCancellationResult(InteractionResult.SUCCESS);
             }
             return;

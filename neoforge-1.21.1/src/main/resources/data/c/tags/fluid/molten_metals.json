@@ -4,6 +4,7 @@
     "#c:molten_niobium",
     "#c:molten_rhodium_platinum",
     "#c:molten_platinum",
+    "#c:molten_palladium",
     "#c:molten_rhodium",
     "#c:molten_niobium_titanium",
     "#c:molten_copper",
@@ -33,6 +34,16 @@
     "#c:molten_battery_alloy",
     "#c:molten_magnesium",
     "#c:molten_osmiridium",
+    "#c:molten_magnalium",
+    "#c:molten_nickel_aluminide",
+    "#c:molten_duralumin",
+    "#c:molten_titanium_palladium",
+    "#c:molten_aluminum_bronze",
+    "#c:molten_silumin",
+    "#c:molten_naval_brass",
+    "#c:molten_manganese_steel",
+    "#c:molten_chromoly_steel",
+    "#c:molten_inconel_718",
     "#c:molten_nichrome"
   ]
 }

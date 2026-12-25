@@ -8,7 +8,7 @@ import dev.oriontech.neoforge.registry.ModLargeChemicalReactor;
 import dev.oriontech.neoforge.machine.MachineKind;
 import dev.oriontech.neoforge.machine.ProcessingRecipe;
 import dev.oriontech.neoforge.machine.ProcessingRecipes;
-import dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes;
+import dev.oriontech.neoforge.multiblock.InheritedMachineRecipes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -31,7 +31,7 @@ final class LargeChemicalReactorEmi {
             registry.addRecipe(new OrionTechEmiPlugin.ProcessingDisplay(category, kind, display, recipe));
         }
         for (var source : ProcessingRecipes.forMachine(kind, registry.getRecipeManager(), true))
-            registry.addRecipe(new OrionTechEmiPlugin.ProcessingDisplay(category, kind, source, ChemicalReactorRecipes.adapt(source)));
+            registry.addRecipe(new OrionTechEmiPlugin.ProcessingDisplay(category, kind, source, InheritedMachineRecipes.adapt(source)));
     }
 
     private LargeChemicalReactorEmi() {}

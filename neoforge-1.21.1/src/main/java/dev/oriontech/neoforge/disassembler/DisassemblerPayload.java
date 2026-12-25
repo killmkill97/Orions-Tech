@@ -22,7 +22,7 @@ public record DisassemblerPayload(Action action) implements CustomPacketPayload 
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(TYPE, CODEC, (packet, context) -> context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || !player.isAlive()
+            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator() || !player.isAlive()
                     || !MatterDisassemblerRuntime.hasDevice(player)) return;
             if (packet.action != Action.GUI) DisassemblerSettings.read(player).toggle(packet.action).save(player);
             sync(player, packet.action == Action.GUI);

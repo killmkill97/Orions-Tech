@@ -109,7 +109,7 @@ public final class CausalIsolator extends BaseEntityBlock {
     }
 
     public static final class Menu extends AbstractContainerMenu {
-        public static final int MODE = 0, FIRST_TYPE = 2;
+        public static final int MODE = 0, CLEAR_FILTERS = 1, FIRST_TYPE = 2;
         private final Device device;
         private BitSet snapshot;
         private final BitSet selected;
@@ -145,6 +145,10 @@ public final class CausalIsolator extends BaseEntityBlock {
             if (!stillValid(player) || player.isSpectator()) return false;
             if (button == MODE) {
                 blacklist = !blacklist;
+            } else if (button == CLEAR_FILTERS) {
+                // An empty blacklist would immediately discard every nearby mob.
+                blacklist = false;
+                selected.clear();
             } else {
                 int id = button - FIRST_TYPE;
                 var registry = BuiltInRegistries.ENTITY_TYPE;

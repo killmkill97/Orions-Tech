@@ -62,7 +62,9 @@ public final class EnergyInputHatchScreen extends AbstractContainerScreen<Energy
         );
         MachineGuiStyle.centeredText(guiGraphics,
                 this.font,
-                Component.translatable(this.menu.isBridge()
+                this.menu.outputAmps() > 0
+                        ? Component.translatable("screen.orionstech.energy_output_hatch.rate", this.menu.tier().voltage(), this.menu.outputAmps())
+                        : Component.translatable(this.menu.isBridge()
                         ? "screen.kmutliblock.energy_input_hatch.bridge"
                         : "screen.kmutliblock.energy_input_hatch.normal"),
                 this.imageWidth / 2,

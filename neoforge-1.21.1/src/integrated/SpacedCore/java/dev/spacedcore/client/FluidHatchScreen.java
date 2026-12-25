@@ -1,32 +1,23 @@
 package dev.spacedcore.client;
 
-import dev.oriontech.neoforge.client.ModGuiStyle;
 import dev.spacedcore.menu.FluidHatchMenu;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class FluidHatchScreen extends AbstractContainerScreen<FluidHatchMenu> {
-    private static final ResourceLocation WATER_STILL =
-            ResourceLocation.withDefaultNamespace("block/water_still");
     private static final int TANK_X_OFFSET = 80;
     private static final int TANK_Y_OFFSET = 28;
     private static final int TANK_SIZE = 16;
     private static final int FILTER_X_OFFSET = 80;
     private static final int FILTER_Y_OFFSET = 74;
     private static final int FILTER_SIZE = 16;
-    private static final int HOVER_MASK_COLOR = 0x66FFFFFF;
 
     public FluidHatchScreen(FluidHatchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -34,85 +25,26 @@ public final class FluidHatchScreen extends AbstractContainerScreen<FluidHatchMe
         this.imageHeight = 186;
         this.titleLabelX = 8;
         this.titleLabelY = 8;
-        this.inventoryLabelY = 96;
+        this.inventoryLabelY = 92;
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.fill(
-                this.leftPos,
-                this.topPos,
-                this.leftPos + this.imageWidth,
-                this.topPos + this.imageHeight,
-                0xEE171A20
-        );
-        guiGraphics.fill(
-                this.leftPos + 4,
-                this.topPos + 4,
-                this.leftPos + this.imageWidth - 4,
-                this.topPos + this.imageHeight - 4,
-                0xFF2B3038
-        );
-
-        int tankX = this.leftPos + TANK_X_OFFSET;
-        int tankY = this.topPos + TANK_Y_OFFSET;
-        ModGuiStyle.fluidSlot(guiGraphics, tankX, tankY);
-        FluidStack displayedFluid = this.menu.fluidStack();
-        if (!displayedFluid.isEmpty()) {
-            this.drawFluidStack(guiGraphics, displayedFluid, tankX + 1, tankY + 1, 14, 14, 1.0F);
-            guiGraphics.fill(tankX + 1, tankY + 1, tankX + 15, tankY + 15, 0x22000000);
-        }
-        if (this.isMouseOverTank(mouseX, mouseY)) {
-            guiGraphics.fill(tankX, tankY, tankX + TANK_SIZE, tankY + TANK_SIZE, HOVER_MASK_COLOR);
-        }
-
-        if (this.menu.isOutputHatch()) {
-            int filterX = this.leftPos + FILTER_X_OFFSET;
-            int filterY = this.topPos + FILTER_Y_OFFSET;
-            ModGuiStyle.fluidSlot(guiGraphics, filterX, filterY);
-            FluidStack filter = this.menu.filterFluidStack();
-            if (!filter.isEmpty()) {
-                this.drawFluidStack(guiGraphics, filter, filterX + 1, filterY + 1, 14, 14, 1.0F);
-            }
-            if (this.isMouseOverFilter(mouseX, mouseY)) {
-                guiGraphics.fill(filterX, filterY, filterX + FILTER_SIZE, filterY + FILTER_SIZE, HOVER_MASK_COLOR);
-            }
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        SpaceGui.panel(g, menu, leftPos, topPos, imageWidth, imageHeight);
+        SpaceGui.fluidSlot(g, leftPos + TANK_X_OFFSET, topPos + TANK_Y_OFFSET, menu.fluidStack(),
+                false, isMouseOverTank(mouseX, mouseY));
+        if (menu.isOutputHatch()) {
+            SpaceGui.fluidSlot(g, filterSlotLeft(), filterSlotTop(), menu.filterFluidStack(),
+                    true, isMouseOverFilter(mouseX, mouseY));
         }
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFFFFFF, false);
-        guiGraphics.drawCenteredString(
-                this.font,
-                Component.translatable("screen.spaced_core.fluid_hatch.fluid_slot"),
-                this.imageWidth / 2,
-                18,
-                0xFFFFFF
-        );
-        guiGraphics.drawCenteredString(
-                this.font,
-                this.menu.fluidStack().isEmpty()
-                        ? Component.translatable("screen.spaced_core.fluid_hatch.capacity", this.menu.capacityMb())
-                        : Component.translatable(
-                                "screen.spaced_core.fluid_hatch.stored",
-                                this.menu.fluidStack().getAmount(),
-                                this.menu.capacityMb(),
-                                this.menu.fluidStack().getHoverName()
-                ),
-                this.imageWidth / 2,
-                54,
-                0x80C8FF
-        );
-        if (this.menu.isOutputHatch()) {
-            guiGraphics.drawCenteredString(
-                    this.font,
-                    Component.translatable("screen.spaced_core.fluid_hatch.output_filter"),
-                    this.imageWidth / 2,
-                    64,
-                    0xC7D5E0
-            );
-        }
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, title, titleLabelX, titleLabelY, SpaceGui.TEXT, false);
+        SpaceGui.tankLabels(g, font, menu.fluidStack(), menu.capacityMb());
+        if (menu.isOutputHatch()) g.drawString(font, Component.translatable("screen.spaced_core.fluid_hatch.output_filter"), 8, 78, SpaceGui.TEXT, false);
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SpaceGui.TEXT, false);
     }
 
     @Override
@@ -256,37 +188,4 @@ public final class FluidHatchScreen extends AbstractContainerScreen<FluidHatchMe
         return true;
     }
 
-    private void drawFluidStack(
-            GuiGraphics graphics,
-            FluidStack stack,
-            int x,
-            int y,
-            int width,
-            int height,
-            float fillRatio
-    ) {
-        if (stack.isEmpty() || fillRatio <= 0.0F) {
-            return;
-        }
-        IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(stack.getFluid());
-        ResourceLocation texture = extensions.getStillTexture(stack);
-        if (texture == null) {
-            texture = WATER_STILL;
-        }
-        TextureAtlasSprite sprite = Minecraft.getInstance()
-                .getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-                .apply(texture);
-        int tint = extensions.getTintColor(stack);
-        float alpha = ((tint >>> 24) & 0xFF) / 255.0F;
-        if (alpha <= 0.0F) {
-            alpha = 1.0F;
-        }
-        float red = ((tint >> 16) & 0xFF) / 255.0F;
-        float green = ((tint >> 8) & 0xFF) / 255.0F;
-        float blue = (tint & 0xFF) / 255.0F;
-        int filledHeight = Math.max(1, Math.round(height * Math.max(0.0F, Math.min(1.0F, fillRatio))));
-        graphics.setColor(red, green, blue, alpha);
-        graphics.blit(x, y + height - filledHeight, 0, width, filledHeight, sprite);
-        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-    }
 }

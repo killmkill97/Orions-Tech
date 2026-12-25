@@ -1,0 +1,42 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:inconel_718_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:radio_reflector",
+      "count": 4
+    },
+    {
+      "item": "orionstech:deep_space_transceiver",
+      "count": 1
+    },
+    {
+      "item": "orionstech:astronomical_data_stick",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_robot_arm",
+      "count": 1
+    },
+    {
+      "item": "orionstech:glass_lens",
+      "count": 1
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:observation_satellite",
+      "count": 1
+    }
+  ]
+}

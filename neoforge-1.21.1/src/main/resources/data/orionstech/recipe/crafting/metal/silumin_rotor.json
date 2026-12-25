@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:silumin_plate"
+    },
+    "C": {
+      "item": "orionstech:silumin_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:silumin_plate"
+    },
+    "G": {
+      "item": "orionstech:silumin_plate"
+    },
+    "E": {
+      "item": "orionstech:silumin_ring"
+    },
+    "D": {
+      "item": "orionstech:silumin_rod"
+    },
+    "F": {
+      "item": "orionstech:silumin_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:silumin_rotor"
+  }
+}

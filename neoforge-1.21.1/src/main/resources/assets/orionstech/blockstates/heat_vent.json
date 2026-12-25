@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "orionstech:block/heat_vent"
+    },
+    "lit=true": {
+      "model": "orionstech:block/heat_vent_active"
+    }
+  }
+}

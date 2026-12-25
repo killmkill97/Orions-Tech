@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:inconel_718_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    },
+    {
+      "tag": "c:ingots/inconel_718"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

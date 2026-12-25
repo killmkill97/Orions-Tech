@@ -51,7 +51,7 @@ public final class FluidClearClient {
         return mc.options.keyShift.isDown();
     }
     @SubscribeEvent public static void click(ScreenEvent.MouseButtonPressed.Pre event){
-        if(SlotFilterClient.editing(event.getScreen())){cancel();return;}
+        if(SlotFilterClient.readOnly() || SlotFilterClient.editing(event.getScreen())){cancel();return;}
         hover(event.getScreen(),event.getMouseX(),event.getMouseY());var hit=target(event.getScreen(),event.getMouseX(),event.getMouseY());
         if(event.getButton()==1&&hit!=null&&event.getScreen() instanceof AbstractContainerScreen<?> container&&dev.oriontech.neoforge.tank.FluidTankItemTransfer.isTankItem(container.getMenu().getCarried())){
             cancel();event.setCanceled(true);

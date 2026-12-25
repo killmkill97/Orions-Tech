@@ -49,7 +49,7 @@
             "model": "spaced_core:block/data_hatch_celestial_control_tower"
         },
         "machine_skin=observatory": {
-            "model": "spaced_core:block/observation_casing"
+            "model": "orionstech:block/astronomical_casing"
         }
     }
 }

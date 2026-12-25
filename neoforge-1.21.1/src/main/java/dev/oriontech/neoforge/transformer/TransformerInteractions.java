@@ -14,6 +14,7 @@ public final class TransformerInteractions {
  public static void interact(PlayerInteractEvent.RightClickBlock e){
   var device=e.getLevel().getBlockEntity(e.getPos());
   if(!(device instanceof TransformerBlockEntity) && !(device instanceof dev.oriontech.neoforge.diode.DiodeBlockEntity)
+          && !(device instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity)
           && !(device instanceof dev.oriontech.neoforge.grid.GridController.Node))return;
   var player=e.getEntity();var held=player.getItemInHand(e.getHand());
   if(held.is(WRENCH)||held.is(WRENCHES)||held.is(OT_WRENCH)){
@@ -25,6 +26,11 @@ public final class TransformerInteractions {
      node.toggle(e.getFace());
      player.displayClientMessage(Component.translatable(node.inputFace(e.getFace()) ?
              "message.orionstech.grid_controller.input" : "message.orionstech.grid_controller.output"),true);
+     return;
+    }
+    if(device instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity buffer){
+     buffer.setCurrentStep(buffer.currentStep()+(player.isShiftKeyDown()?-1:1));
+     player.displayClientMessage(Component.translatable("message.orionstech.battery_buffer.limit",buffer.amps()),true);
      return;
     }
     if(device instanceof dev.oriontech.neoforge.diode.DiodeBlockEntity diode){

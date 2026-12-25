@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:steel_dust",
+      "count": 6
+    },
+    {
+      "item": "orionstech:chromium_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:molybdenum_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:chromoly_steel_dust",
+      "count": 8
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 200
+}

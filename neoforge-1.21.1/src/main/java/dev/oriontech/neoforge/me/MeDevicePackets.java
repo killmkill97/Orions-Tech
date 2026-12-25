@@ -12,6 +12,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.*;
 
 public final class MeDevicePackets {
+    public static final int CLEAR_FILTERS = 6;
+    private static final int ALL_GHOSTS = -1;
     public record Edit(int menu,UUID session,int slot,int action,long amount,CompoundTag key) implements CustomPacketPayload {
         public static final Type<Edit> TYPE=new Type<>(ResourceLocation.parse("orionstech:me_edit"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Edit> CODEC=StreamCodec.of((b,p)->{b.writeVarInt(p.menu);b.writeUUID(p.session);b.writeVarInt(p.slot);b.writeVarInt(p.action);b.writeVarLong(p.amount);b.writeNbt(p.key);},b->new Edit(b.readVarInt(),b.readUUID(),b.readVarInt(),b.readVarInt(),b.readVarLong(),b.readNbt()));
@@ -25,8 +27,22 @@ public final class MeDevicePackets {
     public static void register(RegisterPayloadHandlersEvent event){var r=event.registrar("1");r.playToServer(Edit.TYPE,Edit.CODEC,(p,c)->c.enqueueWork(()->{
         var player=c.player();if(!(player.containerMenu instanceof MeDeviceMenu m)||m.containerId!=p.menu||!m.session.equals(p.session)||!m.stillValid(player)||p.slot<0||p.slot>=(m.kind==MeHatches.Kind.PATTERN?18:MeBuffer.TYPES)||p.key==null)return;
         if(p.action==5){if(m.kind!=MeHatches.Kind.PATTERN&&(p.amount==0||p.amount==1))m.page=(int)p.amount;return;}
+        // Page selection is local to the viewer. Every other action mutates shared state.
+        if (player.isSpectator()) return;
         var d=m.device.data();if(d==null)return;
         if(p.action==0&&m.page==0&&m.kind!=MeHatches.Kind.PATTERN){MeKey key=null;if(!p.key.isEmpty()){try{key=MeKey.load(p.key,player.registryAccess());}catch(RuntimeException ignored){return;}if(key==null||key.isFluid()!=m.kind.fluid()||!safe(key,player.registryAccess()))return;}if(key!=null)for(int i=0;i<MeBuffer.TYPES;i++)if(i!=p.slot&&key.equals(d.ghosts[i]))return;d.ghosts[p.slot]=key;d.unresolvedGhosts[p.slot]=null;}
+        else if (p.action == CLEAR_FILTERS && m.page == 0 && m.kind != MeHatches.Kind.PATTERN) {
+            Arrays.fill(d.ghosts, null);
+            Arrays.fill(d.unresolvedGhosts, null);
+            // Normal ME sync sends one slot every two ticks. Clear just the ghost keys in one message.
+            VIEWERS.forEach((viewer, state) -> {
+                if (!(viewer.containerMenu instanceof MeDeviceMenu open) || open.device != m.device
+                        || !open.session.equals(state.session)) return;
+                for (var view : state.last) if (view != null) view.remove("ghost");
+                PacketDistributor.sendToPlayer(viewer, new Sync(open.containerId, open.session,
+                        ALL_GHOSTS, new CompoundTag(), false, false, false));
+            });
+        }
         else if(p.action==1&&m.page==0&&m.kind.input())d.targets[p.slot]=Math.clamp(p.amount,0,m.kind.fluid()?64000:4096);
         else if(p.action==2&&m.kind==MeHatches.Kind.PATTERN&&!m.device.fixedOutputs()){
             boolean absorb=p.amount!=0;
@@ -34,7 +50,20 @@ public final class MeDevicePackets {
         }
         else if(p.action==4&&m.page==1&&m.kind.fluid()&&player instanceof ServerPlayer serverPlayer)withdrawFluidBucket(serverPlayer,m.device,p.slot);
         else return;m.device.changed();
-    }));r.playToClient(Sync.TYPE,Sync.CODEC,(p,c)->c.enqueueWork(()->{var player=c.player();if(player.containerMenu instanceof MeDeviceMenu m&&m.containerId==p.menu&&m.session.equals(p.session)&&p.slot>=0&&p.slot<m.views.length){m.views[p.slot]=p.data;m.online=p.online;m.absorb=p.absorb;m.fixed=p.fixed;}}));}
+    }));
+        r.playToClient(Sync.TYPE, Sync.CODEC, (p,c) -> c.enqueueWork(() -> {
+            if (!(c.player().containerMenu instanceof MeDeviceMenu m) || m.containerId != p.menu
+                    || !m.session.equals(p.session)) return;
+            if (p.slot == ALL_GHOSTS) {
+                for (var view : m.views) view.remove("ghost");
+            } else if (p.slot >= 0 && p.slot < m.views.length) {
+                m.views[p.slot] = p.data;
+                m.online = p.online;
+                m.absorb = p.absorb;
+                m.fixed = p.fixed;
+            }
+        }));
+    }
     public static boolean safe(MeKey key,net.minecraft.core.RegistryAccess registry){if(!key.isFluid())return dev.oriontech.neoforge.voidstorage.StorageWireSafety.roundtrip(key.item(),registry);var b=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(256,8192),registry);try{net.neoforged.neoforge.fluids.FluidStack.STREAM_CODEC.encode(b,key.fluid());var in=new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(copy(b)),registry);try{return key.equals(MeKey.of(net.neoforged.neoforge.fluids.FluidStack.STREAM_CODEC.decode(in)))&&!in.isReadable();}finally{in.release();}}catch(RuntimeException e){return false;}finally{b.release();}}
     private static byte[] copy(RegistryFriendlyByteBuf b){byte[] bytes=new byte[b.readableBytes()];b.getBytes(b.readerIndex(),bytes);return bytes;}
     private static CompoundTag view(MeDeviceMenu m,int slot){var d=m.device.data();var t=new CompoundTag();if(d==null)return t;var ghost=d.ghosts[slot];if(ghost!=null&&safe(ghost,m.device.getLevel().registryAccess()))t.put("ghost",ghost.save(m.device.getLevel().registryAccess()));t.putLong("target",d.targets[slot]);int actual=m.kind.fluid()?slot+MeBuffer.TYPES:slot;var stored=actual<MeBuffer.SIZE?d.main.key(actual):null;t.putLong("stored",actual<MeBuffer.SIZE?d.main.amount(actual):0);if(stored!=null){var name=stored.name().getString();t.putString("stored_name",name.substring(0,Math.min(128,name.length())));if(safe(stored,m.device.getLevel().registryAccess()))t.put("stored_key",stored.save(m.device.getLevel().registryAccess()));}long pending=0;if(m.kind==MeHatches.Kind.PATTERN&&slot<18)for(var e:d.inputs[slot].entries())pending+=e.amount();t.putLong("pending",pending);return t;}

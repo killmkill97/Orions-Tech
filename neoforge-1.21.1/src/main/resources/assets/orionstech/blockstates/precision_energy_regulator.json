@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "orionstech:block/precision_energy_regulator"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_ports"
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_ports",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_ports",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_ports",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_ports",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_ports",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "signal_face": "north"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_signal"
+      }
+    },
+    {
+      "when": {
+        "signal_face": "south"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_signal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "signal_face": "west"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_signal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "signal_face": "east"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_signal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "signal_face": "up"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_signal",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "signal_face": "down"
+      },
+      "apply": {
+        "model": "orionstech:block/precision_fluid_valve_signal",
+        "x": 90
+      }
+    }
+  ]
+}

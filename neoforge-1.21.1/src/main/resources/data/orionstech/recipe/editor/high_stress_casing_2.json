@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 8,
+  "duration_ticks": 40,
+  "item_inputs": [
+    {
+      "item": "orionstech:duralumin_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:duralumin_plate",
+      "count": 6
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:high_stress_casing",
+      "count": 2
+    }
+  ]
+}

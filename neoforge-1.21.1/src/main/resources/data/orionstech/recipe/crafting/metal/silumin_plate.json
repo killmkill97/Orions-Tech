@@ -1,0 +1,24 @@
+{
+  "key": {
+    "H": {
+      "item": "orionstech:silumin_ingot"
+    },
+    "E": {
+      "item": "orionstech:silumin_ingot"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:silumin_plate"
+  }
+}

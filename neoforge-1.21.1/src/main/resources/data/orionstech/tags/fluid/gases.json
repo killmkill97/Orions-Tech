@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "orionstech:space_oxygen",
+    "orionstech:carbon_monoxide",
+    "orionstech:dimethyl_ether",
+    "orionstech:nitrous_oxide",
+    "orionstech:isobutene",
     {
       "id": "orionstech:nitrogen",
       "required": false

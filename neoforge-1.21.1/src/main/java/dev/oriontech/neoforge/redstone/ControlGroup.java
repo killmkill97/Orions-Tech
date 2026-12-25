@@ -37,7 +37,13 @@ public final class ControlGroup {
         paused=blocked();
         if(present() && host instanceof ApiMachineControllerBlockEntity){
             var inputs=new ArrayList<EnergyInputHatchBlockEntity>();
-            for(var p:parts)if(level.hasChunkAt(p) && level.getBlockEntity(p) instanceof EnergyInputHatchBlockEntity h)inputs.add(h);
+            var stock=new BusStock();
+            for(var p:parts)if(level.hasChunkAt(p)){
+                var part=level.getBlockEntity(p);
+                if(part instanceof EnergyInputHatchBlockEntity h)inputs.add(h);
+                else stock.add(part);
+            }
+            for(var port:ports)port.buses=stock;
             power=List.copyOf(inputs);
         }else power=List.of();
     }
@@ -54,6 +60,13 @@ public final class ControlGroup {
     }
     public void publish(Control.Sample sample){
         for(var port:ports)port.sample(host,sample);
+    }
+    public void generationStopped(){
+        for(var port:ports)if(!port.isRemoved() && port.control.settings().condition().generation()
+                && port.control.emitting()){
+            port.control.reset();
+            port.changed();
+        }
     }
     private long energy(){
         long total=0;
@@ -85,7 +98,10 @@ public final class ControlGroup {
             else if(paused)reason=REDSTONE;
             else reason=reason(c);
         }
-        publish(new Control.Sample(worked,reason,percent,Math.max(0,before-stored),input,0,stored));
+        int generated = c.turbine == null ? 0 : c.turbine.generation();
+        int base = c.turbine instanceof dev.oriontech.neoforge.turbine.LargeCombustionTurbine turbine
+                ? turbine.baseGeneration() : generated;
+        publish(new Control.Sample(worked,reason,percent,Math.max(0,before-stored),input,generated,stored,generated,base));
     }
     private boolean needsReason(){
         for(var port:ports){
@@ -96,6 +112,9 @@ public final class ControlGroup {
     }
     private Control.Reason reason(ApiMachineControllerBlockEntity c){
         return switch(c.targetDefinitionId().getPath()){
+            case "large_gas_turbine", "large_combustion_generator" -> c.turbine != null && c.turbine.status() ==
+                    dev.oriontech.neoforge.turbine.LargeTurbine.Status.FULL ? OUTPUT_FULL : null;
+            case "air_compressor" -> c.compressor!=null && c.compressor.status==dev.oriontech.neoforge.pressure.AirCompressor.LOW_POWER ? ENERGY : null;
             case "fluid_drill" -> drill(FluidDrillRuntime.status(c));
             case "mineral_drill","large_mineral_drill" -> drill(MineralDrillRuntime.status(c));
             case "large_furnace" -> switch(LargeFurnaceRuntime.status(c)){
@@ -114,7 +133,7 @@ public final class ControlGroup {
                 if(dev.oriontech.neoforge.machine.PowerTier.forRecipePower(recipe.energyPerTick()).ordinal()>TowerRuntime.selected(c))yield VOLTAGE;
                 yield ENERGY;
             }
-            default -> switch(c.targetDefinitionId().equals(EbfRuntime.ID)?EbfRuntime.status(c):RecipeMultiblockOverclockRuntime.status(c)){
+            default -> switch(EbfRuntime.owns(c)?EbfRuntime.status(c):RecipeMultiblockOverclockRuntime.status(c)){
                 case 3 -> COIL; case 4 -> VOLTAGE; case 5 -> ENERGY; case 6 -> OUTPUT_FULL; default -> null;
             };
         };

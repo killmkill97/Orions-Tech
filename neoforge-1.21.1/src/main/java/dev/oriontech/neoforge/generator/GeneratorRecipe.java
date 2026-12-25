@@ -3,6 +3,7 @@ package dev.oriontech.neoforge.generator;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.oriontech.neoforge.registry.ModGenerators;
+import dev.oriontech.neoforge.registry.ModLargeGasTurbine;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -17,6 +18,14 @@ import net.minecraft.world.level.material.Fluid;
 public record GeneratorRecipe(ResourceLocation generator, Fluid fluid, int fluidAmount, int energy, int durationTicks, int minimumVoltage) implements Recipe<SingleRecipeInput> {
     public GeneratorRecipe(ResourceLocation generator,Fluid fluid,int fluidAmount,int energy){this(generator,fluid,fluidAmount,energy,1);}
     public GeneratorRecipe(ResourceLocation generator,Fluid fluid,int fluidAmount,int energy,int durationTicks){this(generator,fluid,fluidAmount,energy,durationTicks,0);}
+    public boolean supportsLargeCombustionTurbine() {
+        return (generator.equals(ModGenerators.COMBUSTION_GENERATOR)
+                || generator.equals(dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID))
+                && minimumVoltage <= 2048 && energy <= dev.oriontech.neoforge.turbine.LargeCombustionTurbine.BASE_LIMIT;
+    }
+    public boolean supportsLargeGasTurbine() {
+        return generator.equals(ModGenerators.GAS_TURBINE) || generator.equals(ModLargeGasTurbine.ID);
+    }
     public long outputLimit(dev.oriontech.neoforge.machine.PowerTier tier){
         if(tier.voltage()<minimumVoltage)return 0;
         return tier.voltage()==minimumVoltage?Math.max(tier.voltage(),energy):tier.voltage();

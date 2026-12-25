@@ -29,7 +29,7 @@ public final class MachineControllerMenu extends AbstractContainerMenu {
     private final String initialStatusMessage;
 
     public MachineControllerMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, new SimpleContainerData(DATA_COUNT), null, null, "", "");
+        this(containerId, inventory, new SimpleContainerData(DATA_COUNT), null, null, "", "", 0);
     }
 
     public MachineControllerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
@@ -38,17 +38,18 @@ public final class MachineControllerMenu extends AbstractContainerMenu {
 
     private MachineControllerMenu(int containerId, Inventory inventory, ClientInit init) {
         this(containerId, inventory, new SimpleContainerData(DATA_COUNT), null,
-                init.pos(), init.recipeId(), init.statusMessage());
+                init.pos(), init.recipeId(), init.statusMessage(), init.turbine());
     }
 
     public MachineControllerMenu(int containerId, Inventory inventory, ApiMachineControllerBlockEntity controller) {
         this(containerId, inventory, controller.menuData(), controller, controller.getBlockPos(),
-                controller.currentRecipeId(), controller.statusMessage());
+                controller.currentRecipeId(), controller.statusMessage(), controller.turbine == null ? 0
+                        : controller.turbine instanceof dev.oriontech.neoforge.turbine.LargeCombustionTurbine ? 2 : 1);
     }
 
     private MachineControllerMenu(int containerId, Inventory inventory, ContainerData data,
             @Nullable ApiMachineControllerBlockEntity controller, @Nullable BlockPos controllerPos,
-            String initialRecipeId, String initialStatusMessage) {
+            String initialRecipeId, String initialStatusMessage, int turbine) {
         super(ApiContent.MACHINE_CONTROLLER_MENU.get(), containerId);
         this.inventory = inventory;
         this.data = data;
@@ -58,6 +59,22 @@ public final class MachineControllerMenu extends AbstractContainerMenu {
         this.initialStatusMessage = initialStatusMessage;
         checkContainerDataCount(data, DATA_COUNT);
         this.addDataSlots(data);
+        // Opening a screen can precede the client chunk update for a newly built controller.
+        combustion = turbine == 2;
+        int fields = combustion ? dev.oriontech.neoforge.turbine.LargeCombustionTurbine.FIELDS
+                : turbine == 1 ? dev.oriontech.neoforge.turbine.LargeGasTurbine.FIELDS : 0;
+        turbineReadings = new net.minecraft.world.inventory.DataSlot[fields * 2];
+        if (fields > 0) {
+            for (int i = 0; i < turbineReadings.length; i++) {
+                final int field = i / 2, shift = (i % 2) * 16;
+                turbineReadings[i] = controller == null ? net.minecraft.world.inventory.DataSlot.standalone()
+                        : new net.minecraft.world.inventory.DataSlot() {
+                            @Override public int get() { return (controller.turbine.reading(field) >>> shift) & 65535; }
+                            @Override public void set(int value) {}
+                        };
+                addDataSlot(turbineReadings[i]);
+            }
+        }
     }
 
     @Override
@@ -105,6 +122,23 @@ public final class MachineControllerMenu extends AbstractContainerMenu {
         return statuses[status >= 0 && status < statuses.length ? status : 0].message(this.data.get(DATA_PROGRESS));
     }
 
+    private final net.minecraft.world.inventory.DataSlot[] turbineReadings;
+
+    private final boolean combustion;
+    public boolean isCombustion() { return combustion; }
+
+    public boolean isTurbine() { return turbineReadings.length != 0; }
+
+    public int turbine(int field) {
+        var low = turbineReadings[field * 2];
+        return low == null ? 0 : (low.get() & 65535) | turbineReadings[field * 2 + 1].get() << 16;
+    }
+
+    public boolean isAirCompressor() {
+        var controller=getController();
+        return controller!=null && controller.compressor!=null;
+    }
+
     public boolean isS7Entities() {
         var controller = this.getController();
         return controller != null && dev.oriontech.neoforge.registry.ModS7Entities.ID.equals(controller.targetDefinitionId());
@@ -140,8 +174,8 @@ public final class MachineControllerMenu extends AbstractContainerMenu {
     }
 
     private static ClientInit readClientInit(RegistryFriendlyByteBuf buffer) {
-        return new ClientInit(buffer.readBlockPos(), buffer.readUtf(), buffer.readUtf());
+        return new ClientInit(buffer.readBlockPos(), buffer.readUtf(), buffer.readUtf(), buffer.isReadable() ? buffer.readUnsignedByte() : 0);
     }
 
-    private record ClientInit(BlockPos pos, String recipeId, String statusMessage) { }
+    private record ClientInit(BlockPos pos, String recipeId, String statusMessage, int turbine) { }
 }

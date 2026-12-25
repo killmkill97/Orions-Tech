@@ -1,6 +1,14 @@
 package dev.kmutliblock.block.entity;
 
+import dev.oriontech.neoforge.ebf.EbfRuntime;
+import dev.oriontech.neoforge.ebf.TmcBatch;
+import dev.oriontech.neoforge.multiblock.MetalForming;
+import dev.oriontech.neoforge.registry.ModMetalForming;
+import dev.oriontech.neoforge.pressure.RecipePressure;
+import dev.oriontech.neoforge.heat.MachineHeat;
+
 import dev.kmutliblock.block.CoilBlock;
+import dev.oriontech.neoforge.multiblock.ActiveCasingBlock;
 import dev.kmutliblock.block.MachineControllerBlock;
 import dev.kmutliblock.multiblock.MachineDefinition;
 import dev.kmutliblock.multiblock.MachineVariableStore;
@@ -13,8 +21,11 @@ import dev.kmutliblock.multiblock.MultiblockRuntimeBehaviors;
 import dev.kmutliblock.multiblock.PartRole;
 import dev.kmutliblock.recipe.MultiblockRecipe;
 import dev.kmutliblock.recipe.MultiblockRecipeRegistry;
+import dev.oriontech.neoforge.redstone.ControlSensors;
 import dev.kmutliblock.recipe.MultiblockRecipeCallbacks;
 import dev.kmutliblock.registry.ApiContent;
+import dev.oriontech.neoforge.me.MeDeviceEntity;
+import dev.oriontech.neoforge.me.MeMultiblocks;
 import dev.oriontech.neoforge.registry.ModCnc;
 import dev.oriontech.neoforge.validation.CncValidation;
 import java.util.ArrayList;
@@ -51,7 +62,7 @@ import net.neoforged.neoforge.client.extensions.IMenuProviderExtension;
 import org.jetbrains.annotations.Nullable;
 
 /** Lightweight controller implementation for data-defined multiblocks. */
-public final class ApiMachineControllerBlockEntity extends BlockEntity implements MenuProvider, IMenuProviderExtension {
+public final class ApiMachineControllerBlockEntity extends BlockEntity implements MenuProvider, IMenuProviderExtension, ControlSensors.Source {
     private static final String DEFINITION_TAG = "Definition";
     private static final String SELECTED_DEFINITION_TAG = "SelectedDefinition";
     private static final String RECIPE_TAG = "Recipe";
@@ -82,6 +93,30 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     private @Nullable ResourceLocation machineBaseTexture;
     private @Nullable ResourceLocation activeRecipe;
     private @Nullable MultiblockRecipe activeRecipeSnapshot;
+    public final @Nullable dev.oriontech.neoforge.databank.DataBank bank;
+    public final @Nullable MachineHeat thermal;
+    public final RecipePressure recipePressure = new RecipePressure();
+    private ControlSensors sensors = ControlSensors.NONE;
+    private ControlSensors inputSensors;
+
+    /** Custom devices may supply their own readings instead of the standard pressure inputs. */
+    public void setControlSensors(ControlSensors sensors) {
+        this.sensors = java.util.Objects.requireNonNull(sensors);
+        inputSensors = null;
+    }
+
+    @Override public ControlSensors controlSensors() {
+        if (sensors.pressure() != ControlSensors.Pressure.NONE || !recipePressure.hasInputs()) return sensors;
+        if (inputSensors == null) {
+            inputSensors = sensors.withPressure(ControlSensors.Pressure.INPUT, () -> recipePressure.displayed(
+                    activeRecipe == null ? null : MultiblockRecipeRegistry.get(activeRecipe).orElse(activeRecipeSnapshot)));
+        }
+        return inputSensors;
+    }
+
+    private int batchParallel = 1;
+    public int batchParallel() { return this.batchParallel; }
+    public @Nullable MultiblockRecipe completedThisTick;
     private String activeHookStart = "";
     private String activeHookTick = "";
     private String activeHookFinish = "";
@@ -93,6 +128,25 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     private boolean functionRecipeStateInitialized;
     private final MachineVariableStore variables = new MachineVariableStore();
     private List<BlockPos> partPositions = List.of();
+    private List<BlockPos> activeCasings = List.of();
+    private List<MeDeviceEntity> meDevices = List.of();
+
+    public List<MeDeviceEntity> meDevices() {
+        return this.meDevices;
+    }
+
+    private void replaceParts(List<BlockPos> positions) {
+        // The same coordinates can now contain different blocks. Commit both lists together.
+        if (thermal != null && positions.isEmpty()) thermal.detach();
+        this.partPositions = positions;
+        if (positions.isEmpty() && level instanceof ServerLevel server) recipePressure.bind(server, List.of(), null);
+        if (compressor!=null && level instanceof ServerLevel server) compressor.bind(server,positions);
+        if (bank != null && level instanceof ServerLevel server) bank.bind(server, positions);
+        if (turbine != null && level instanceof ServerLevel server) turbine.bind(server, positions);
+        this.meDevices = MeMultiblocks.bindParts(this, positions);
+    }
+    public final dev.oriontech.neoforge.pressure.AirCompressor compressor;
+    public final dev.oriontech.neoforge.turbine.LargeTurbine turbine;
     public final dev.oriontech.neoforge.drone.DronePort drone;
     public final @Nullable CncValidation cnc;
     private ModCnc.View cncView = ModCnc.View.SOLAR_SYSTEM;
@@ -124,14 +178,45 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     private final dev.oriontech.neoforge.redstone.ControlGroup controls=new dev.oriontech.neoforge.redstone.ControlGroup(this);
     public boolean redstonePaused(){return controls.paused;}
     public void recordControlProgress(int progress,int duration){controls.progress(progress,duration);}
+    @Override public void onLoad() {
+        super.onLoad();
+        if (compressor!=null && level!=null && level.isClientSide)
+            dev.oriontech.neoforge.pressure.ImpellerRenderer.update(this,formed);
+    }
+
+    @Override public void setBlockState(BlockState state) {
+        if (state.is(getBlockState().getBlock())
+                && state.getValue(MachineControllerBlock.FACING) != getBlockState().getValue(MachineControllerBlock.FACING)) {
+            scanDelay = 0;
+        }
+        if (compressor!=null && level!=null && level.isClientSide && state.is(getBlockState().getBlock())
+                && state.getValue(MachineControllerBlock.ACTIVE)!=getBlockState().getValue(MachineControllerBlock.ACTIVE))
+            dev.oriontech.neoforge.pressure.ImpellerRenderer.transition(this,getBlockState().getValue(MachineControllerBlock.ACTIVE));
+        super.setBlockState(state);
+    }
+
     @Override public void onChunkUnloaded(){
         construction = null;
+        if (compressor != null) {
+            compressor.close();
+            if (level!=null && level.isClientSide) dev.oriontech.neoforge.pressure.ImpellerRenderer.update(this,false);
+        }
+        if (turbine != null) turbine.close();
+        if (bank != null) bank.close();
+        if (thermal != null) thermal.detach();
         if (cnc != null) cnc.close();
         controls.onChunkUnloaded();
         super.onChunkUnloaded();
     }
     @Override public void setRemoved(){
         construction = null;
+        if (compressor != null) {
+            compressor.close();
+            if (level!=null && level.isClientSide) dev.oriontech.neoforge.pressure.ImpellerRenderer.update(this,false);
+        }
+        if (turbine != null) turbine.close();
+        if (bank != null) bank.close();
+        if (thermal != null) thermal.detach();
         if (cnc != null) cnc.close();
         controls.clear();
         super.setRemoved();
@@ -146,6 +231,22 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         super(type, pos, state);
         this.cnc = state.getBlock() instanceof MachineControllerBlock block && ModCnc.ID.equals(block.machineId())
                 ? new CncValidation() : null;
+        var turbineId = state.getBlock() instanceof MachineControllerBlock block ? block.machineId() : null;
+        this.turbine = dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(turbineId)
+                ? new dev.oriontech.neoforge.turbine.LargeGasTurbine(this)
+                : dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID.equals(turbineId)
+                ? new dev.oriontech.neoforge.turbine.LargeCombustionTurbine(this) : null;
+        this.compressor = state.getBlock() instanceof MachineControllerBlock block
+                && dev.oriontech.neoforge.registry.ModAirCompressor.ID.equals(block.machineId())
+                ? new dev.oriontech.neoforge.pressure.AirCompressor(this) : null;
+        var id = state.getBlock() instanceof MachineControllerBlock block ? block.machineId() : null;
+        this.bank = dev.oriontech.neoforge.registry.ModDataBank.ID.equals(id) ? new dev.oriontech.neoforge.databank.DataBank(this) : null;
+        this.thermal = bank != null ? new MachineHeat(this, 200, 300)
+                : ModMetalForming.ID.equals(id) ? new MachineHeat(this, MetalForming.NORMAL)
+                : EbfRuntime.TMC.equals(id) ? new MachineHeat(this) : null;
+        // Formation can replace the thermal body when the configured capacity changes.
+        if (thermal != null) sensors = sensors.withHeat(() -> thermal.body.heat());
+        if (compressor != null) sensors = sensors.withPressure(ControlSensors.Pressure.PEAK_OUTPUT, compressor::highestPressure);
         this.drone = state.getBlock() instanceof MachineControllerBlock block
                 && dev.oriontech.neoforge.registry.ModDronePort.ID.equals(block.machineId())
                 ? new dev.oriontech.neoforge.drone.DronePort(this) : null;
@@ -162,6 +263,40 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             if (!controller.isRemoved()) controller.updateCnc(serverLevel);
             return;
         }
+        if (controller.turbine != null) {
+            boolean ready = controller.turbine.ready(serverLevel);
+            boolean controlled = ready && controller.controls.present();
+            if (controlled) controller.controls.begin(controller);
+            controller.setActive(ready && controller.turbine.run(serverLevel));
+            if (controlled) controller.controls.finish(controller);
+            else if (!ready && controller.controls.present()) controller.controls.generationStopped();
+            return;
+        }
+        if (controller.bank != null) {
+            boolean ready = controller.bank.ready(serverLevel);
+            boolean controlled = ready && controller.controls.present();
+            if (controlled) controller.controls.begin(controller);
+            boolean active = ready && controller.bank.run(serverLevel);
+            if (!controller.isRemoved()) {
+                controller.setActive(active);
+                if (controlled) {
+                    if (active) controller.recordControlProgress(1, 1);
+                    controller.controls.finish(controller);
+                }
+            }
+            return;
+        }
+        if (controller.compressor != null) {
+            boolean ready=controller.compressor.ready(serverLevel);
+            boolean controlled=ready && controller.controls.present();
+            if (controlled) controller.controls.begin(controller);
+            boolean working=ready && controller.compressor.run();
+            if (!controller.isRemoved()) {
+                controller.setActive(working);
+                if (controlled) controller.controls.finish(controller);
+            }
+            return;
+        }
         if (controller.drone != null) {
             boolean ready = controller.drone.ready(serverLevel);
             boolean controlled = ready && controller.controls.present();
@@ -170,6 +305,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             if (controlled) controller.controls.finish(controller);
             return;
         }
+        controller.completedThisTick = null;
         boolean wasFormed = controller.formed;
         ResourceLocation previousRecipe = controller.activeRecipe;
         if (--controller.scanDelay <= 0) {
@@ -178,7 +314,10 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         }
         if (controller.formed) {
             if(controller.controls.present())controller.controls.begin(controller);
-            if(controller.redstonePaused())controller.setActive(false);
+            if (controller.thermal != null) controller.thermal.begin();
+            if (controller.thermal != null && controller.thermal.trip(serverLevel)) {
+                if (!controller.isRemoved()) controller.setActive(false);
+            } else if(controller.redstonePaused())controller.setActive(false);
             else controller.tickRecipes(serverLevel);
             if(controller.controls.present())controller.controls.finish(controller);
         }
@@ -189,7 +328,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
 
     @Override
     public Component getDisplayName() {
-        if (drone != null || cnc != null) return getBlockState().getBlock().getName();
+        if (drone != null || cnc != null || compressor != null || turbine != null || bank != null) return getBlockState().getBlock().getName();
         ResourceLocation definitionId = this.targetDefinitionId();
         if (definitionId != null) {
             Component name = MultiblockDefinitions.get(definitionId)
@@ -219,14 +358,17 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+        if (bank != null) return new dev.oriontech.neoforge.databank.DataBankMenu(containerId, this, player);
         return new dev.kmutliblock.menu.MachineControllerMenu(containerId, inventory, this);
     }
 
     @Override
     public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        if (bank != null) return;
         buffer.writeBlockPos(this.worldPosition);
         buffer.writeUtf(this.currentRecipeId());
         buffer.writeUtf(this.statusMessage());
+        if (turbine != null) buffer.writeByte(turbine instanceof dev.oriontech.neoforge.turbine.LargeCombustionTurbine ? 2 : 1);
     }
 
     public ContainerData menuData() {
@@ -235,7 +377,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             public int get(int index) {
                 return switch (index) {
                     case 0 -> ApiMachineControllerBlockEntity.this.isFormed() ? 1 : 0;
-                    case 1 -> cnc == null ? ApiMachineControllerBlockEntity.this.progress : cnc.mismatches();
+                    case 1 -> compressor!=null ? compressor.status : cnc == null ? ApiMachineControllerBlockEntity.this.progress : cnc.mismatches();
                     case 2 -> cnc == null ? ApiMachineControllerBlockEntity.this.processTime() : cnc.status().ordinal();
                     default -> 0;
                 };
@@ -254,6 +396,9 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             updateCnc(level);
             return;
         }
+        if (bank != null && !bank.loaded(level)) return;
+        if (compressor != null && !compressor.loaded(level)) return;
+        if (turbine != null && !turbine.loaded(level)) return;
         if (drone != null && !drone.loaded(level)) return;
         this.scan(level);
         if (drone == null) this.syncToClient();
@@ -272,6 +417,9 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             player.sendSystemMessage(cnc.status().message(cnc.mismatches()));
             return;
         }
+        if (bank != null && !bank.loaded(level)) return;
+        if (compressor != null && !compressor.loaded(level)) return;
+        if (turbine != null && !turbine.loaded(level)) return;
         if (drone != null && !drone.loaded(level)) return;
         MultiblockScanResult result = this.scan(level);
         if (result.formed()) {
@@ -333,10 +481,11 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     }
 
     public void clearConnectedParts(Level level) {
+        if (!level.isClientSide) bindActiveCasings(level, List.of());
         controls.clear();
         if (level instanceof ServerLevel serverLevel) this.failActiveRecipe(serverLevel);
         for (BlockPos partPos : this.partPositions) {
-            if (drone != null && !level.hasChunkAt(partPos)) continue;
+            if ((drone != null || compressor != null || turbine != null || bank != null) && !level.hasChunkAt(partPos)) continue;
             BlockState partState = level.getBlockState(partPos);
             if (partState.getBlock() instanceof CoilBlock && partState.hasProperty(CoilBlock.ACTIVE)) {
                 level.setBlock(partPos, level.getBlockState(partPos).setValue(CoilBlock.ACTIVE, false), 3);
@@ -345,7 +494,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
                 hatch.setMultiblockCasing(null);
             }
         }
-        this.partPositions = List.of();
+        this.replaceParts(List.of());
     }
 
     private MultiblockScanResult scan(ServerLevel level) {
@@ -360,6 +509,12 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         for (MachineDefinition candidate : candidates) {
             // Only the dedicated CNC controller can own this section subscription.
             if (ModCnc.ID.equals(candidate.id())) continue;
+            if (dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(candidate.id())
+                    && !(turbine instanceof dev.oriontech.neoforge.turbine.LargeGasTurbine)) continue;
+            if (dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID.equals(candidate.id())
+                    && !(turbine instanceof dev.oriontech.neoforge.turbine.LargeCombustionTurbine)) continue;
+            if (bank == null && dev.oriontech.neoforge.registry.ModDataBank.ID.equals(candidate.id())) continue;
+            if (compressor==null && dev.oriontech.neoforge.registry.ModAirCompressor.ID.equals(candidate.id())) continue;
             Direction facing = this.getBlockState().getValue(MachineControllerBlock.FACING);
             for (StructureDefinition structure : candidate.structures().values()) {
                 MultiblockScanResult result = MultiblockValidator.validate(
@@ -383,27 +538,28 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             if (selected != null) break;
         }
         if (selected == null || selectedStructure == null || last == null) {
-            this.failActiveRecipe(level);
+            if (thermal == null || !thermal.tripped) this.failActiveRecipe(level);
             boolean textureChanged = this.updateMachineTextures(requestedId == null
                     ? null : MultiblockDefinitions.get(requestedId).orElse(null));
             boolean errorsChanged = last == null
                     ? !this.errors.equals(List.of(Component.translatable("multiblock.kmutliblock.no_definition")))
                     : !this.errors.equals(last.errors());
             this.updateHatchCasings(level, this.partPositions, List.of(), null);
+            bindActiveCasings(level, List.of());
             boolean stateChanged = this.formed || this.formedDefinition != null || this.activeRecipe != null
                     || !this.partPositions.isEmpty() || errorsChanged || textureChanged;
             controls.clear();
             this.formed = false;
             this.formedDefinition = null;
             this.formedStructureId = null;
-            this.partPositions = List.of();
+            this.replaceParts(List.of());
             this.errors = last == null
                     ? List.of(Component.translatable("multiblock.kmutliblock.no_definition"))
                     : last.errors();
             if (this.errors.isEmpty()) {
                 this.errors = List.of(Component.translatable("multiblock.kmutliblock.not_formed"));
             }
-            this.clearActiveRecipe();
+            if (thermal == null || !thermal.tripped) this.clearActiveRecipe();
             this.setActive(false);
             this.setChanged();
             if (stateChanged) this.syncToClient();
@@ -414,7 +570,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
 
         boolean structureChanged = !selected.id().equals(this.formedDefinition)
                 || !selectedStructure.id().equals(this.formedStructureId);
-        if (structureChanged) this.failActiveRecipe(level);
+        if (structureChanged && (thermal == null || !thermal.tripped)) this.failActiveRecipe(level);
         boolean textureChanged = this.updateMachineTextures(selected);
         boolean stateChanged = !this.formed || structureChanged
                 || !this.errors.equals(last.errors()) || textureChanged;
@@ -423,7 +579,12 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         this.formedDefinition = selected.id();
         this.formedStructureId = selectedStructure.id();
         this.variables.migrate(selected.variables());
-        this.partPositions = last.partPositions();
+        this.replaceParts(last.partPositions());
+        if (thermal != null) thermal.bind(level, selected, last.partPositions());
+        boolean pressurePorts = selectedStructure.allowedParts().contains(PartRole.PRESSURE_INPUT)
+                || selectedStructure.keyAllowedParts().values().stream().anyMatch(roles -> roles.contains(PartRole.PRESSURE_INPUT));
+        recipePressure.bind(level, pressurePorts ? last.partPositions() : List.of(), selected.pressure());
+        bindActiveCasings(level, last.activeCasings());
         controls.bind(this.partPositions);
         this.errors = last.errors();
         this.setChanged();
@@ -474,12 +635,30 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
                 this.setActive(false);
                 return;
             }
+            if (EbfRuntime.isTmc(this) || ModMetalForming.ID.equals(formedDefinition)) {
+                if (this.activeRecipeSnapshot == null)
+                    this.activeRecipeSnapshot = TmcBatch.scale(active, this.batchParallel);
+                active = this.activeRecipeSnapshot;
+            }
             this.ensureFunctionRecipeState(active);
             this.tickGenericRecipe(level, active);
             return;
         }
 
         MultiblockRecipe candidate = this.findMultiblockRecipe(level);
+        if (candidate != null && (EbfRuntime.isTmc(this) || ModMetalForming.ID.equals(formedDefinition))) {
+            var batch = TmcBatch.plan(this, candidate, probe -> {
+                this.batchParallel = probe.copies();
+                try {
+                    return recipePressure.available(probe.recipe(), probe.copies())
+                            && this.canConsumeInputs(level, probe.recipe()) && this.canFitOutputs(level, probe.recipe());
+                } finally {
+                    this.batchParallel = 1;
+                }
+            });
+            candidate = batch.recipe();
+            this.batchParallel = batch.copies();
+        }
         if (candidate != null && this.consumeInputs(level, candidate)) {
             this.activeRecipe = candidate.id();
             this.activeRecipeSnapshot = candidate;
@@ -494,6 +673,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             this.tickGenericRecipe(level, candidate);
             return;
         }
+        this.batchParallel = 1;
 
         this.setActive(false);
     }
@@ -515,7 +695,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
             this.setActive(false);
             return;
         }
-        if (!this.consumeEnergy(this.functionRecipeEnergyPerTick)) {
+        if (!recipePressure.available(recipe, batchParallel) || !this.consumeEnergy(this.functionRecipeEnergyPerTick)) {
             this.setActive(false);
             return;
         }
@@ -535,19 +715,32 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         }
         this.functionRecipeSpeedRemainder += this.functionRecipeSpeed;
         int progressDelta = (int) Math.min(Integer.MAX_VALUE, Math.floor(this.functionRecipeSpeedRemainder));
+        boolean running = progressDelta > 0 || thermal != null && thermal.working;
+        if (running && !recipePressure.progress(recipe, batchParallel)) {
+            this.functionRecipeSpeedRemainder -= progressDelta;
+            this.setActive(false);
+            return;
+        }
+        if (thermal != null && thermal.trip(level)) {
+            this.functionRecipeSpeedRemainder -= progressDelta;
+            if (!isRemoved()) this.setActive(false);
+            return;
+        }
         if (progressDelta > 0) {
             this.progress = (int) Math.min(Integer.MAX_VALUE, (long) this.progress + progressDelta);
             this.functionRecipeSpeedRemainder -= progressDelta;
             controls.progress(this.progress,recipe.durationTicks());
         }
-        this.setActive(true);
+        this.setActive(running || thermal == null);
         MultiblockRecipeCallbacks.invokeHook(this.activeHookTick, this, level, this.worldPosition, recipe);
         this.setChanged();
         if (this.progress >= recipe.durationTicks()) {
             if (this.insertOutputs(level, this.effectiveFunctionRecipe(recipe))) {
                 MultiblockRecipeCallbacks.invokeHook(this.activeHookFinish, this, level, this.worldPosition, recipe);
                 this.clearActiveRecipe();
-                this.setActive(false);
+                // Keep the casings lit through the final work tick, including one-tick batches.
+                if (thermal != null) this.completedThisTick = recipe;
+                else this.setActive(false);
             } else {
                 this.setActive(false);
             }
@@ -557,7 +750,13 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     @Nullable
     private MultiblockRecipe findMultiblockRecipe(ServerLevel level) {
         if (this.formedDefinition == null) return null;
-        for (MultiblockRecipe recipe : MultiblockRecipeRegistry.forMultiblock(this.formedDefinition)) {
+        boolean defaultPressureReady = recipePressure.available(null, 1);
+        boolean forming = ModMetalForming.ID.equals(this.formedDefinition);
+        if (forming && !defaultPressureReady) return null;
+        var candidates = forming ? MetalForming.candidates(this, this.itemBuses(level, PartRole.ITEM_INPUT))
+                : MultiblockRecipeRegistry.forMultiblock(this.formedDefinition);
+        for (MultiblockRecipe recipe : candidates) {
+            if (!(recipe.pressure() == null ? defaultPressureReady : recipePressure.available(recipe, 1))) continue;
             if (!MultiblockRecipeCallbacks.testCondition(recipe, this, level, this.worldPosition)) continue;
             if (this.canConsumeInputs(level, recipe) && this.canFitOutputs(level, recipe)) return recipe;
         }
@@ -762,6 +961,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
 
     private void clearActiveRecipe() {
         this.activeRecipe = null;
+        this.batchParallel = 1;
         this.activeRecipeSnapshot = null;
         this.progress = 0;
         this.activeHookStart = "";
@@ -889,11 +1089,24 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
                 .map(EnergyInputHatchBlockEntity.class::cast).toList();
     }
 
+    private void bindActiveCasings(Level level, List<BlockPos> positions) {
+        if (activeCasings.isEmpty() && positions.isEmpty()) return;
+        if (!activeCasings.equals(positions)) {
+            var current = java.util.Set.copyOf(positions);
+            for (BlockPos pos : activeCasings)
+                if (!current.contains(pos)) ActiveCasingBlock.setActive(level, pos, false);
+            activeCasings = positions;
+        }
+        boolean active = getBlockState().getValue(MachineControllerBlock.ACTIVE);
+        for (BlockPos pos : activeCasings) ActiveCasingBlock.setActive(level, pos, active);
+    }
+
     private void setActive(boolean active) {
         if (this.level == null) return;
         BlockState state = this.getBlockState();
         if (state.hasProperty(MachineControllerBlock.ACTIVE) && state.getValue(MachineControllerBlock.ACTIVE) != active) {
             this.level.setBlock(this.worldPosition, state.setValue(MachineControllerBlock.ACTIVE, active), 3);
+            for (BlockPos pos : activeCasings) ActiveCasingBlock.setActive(level, pos, active);
         }
     }
 
@@ -907,6 +1120,9 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (turbine != null) turbine.load(tag);
+        if (tag.contains("ActiveCasings"))
+            activeCasings = java.util.Arrays.stream(tag.getLongArray("ActiveCasings")).mapToObj(BlockPos::of).toList();
         if (drone != null && tag.contains("Drone")) drone.read(tag.getCompound("Drone"), registries);
         if (cnc != null) readCnc(tag);
         this.formedDefinition = readDefinition(tag, DEFINITION_TAG);
@@ -918,6 +1134,10 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
                 ? ResourceLocation.tryParse(tag.getString(MACHINE_BASE_TEXTURE_TAG)) : null;
         this.activeRecipe = tag.contains(RECIPE_TAG) ? ResourceLocation.tryParse(tag.getString(RECIPE_TAG)) : null;
         this.activeRecipeSnapshot = null;
+        recipePressure.load(tag);
+        if (thermal != null) thermal.load(tag);
+        if (bank != null) bank.load(tag);
+        this.batchParallel = this.activeRecipe == null ? 1 : Math.clamp(tag.getInt("BatchParallel"), 1, 64);
         if (this.activeRecipe != null && tag.contains(ACTIVE_RECIPE_DATA_TAG)) {
             try {
                 com.google.gson.JsonObject snapshot = com.google.gson.JsonParser.parseString(
@@ -948,6 +1168,8 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        if (turbine != null) turbine.save(tag);
+        if (!activeCasings.isEmpty()) tag.putLongArray("ActiveCasings", activeCasings.stream().mapToLong(BlockPos::asLong).toArray());
         if (drone != null) tag.put("Drone", drone.save(registries));
         if (cnc != null) writeCnc(tag);
         if (this.formedDefinition != null) tag.putString(DEFINITION_TAG, this.formedDefinition.toString());
@@ -955,6 +1177,10 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         if (this.selectedDefinition != null) tag.putString(SELECTED_DEFINITION_TAG, this.selectedDefinition.toString());
         if (this.machineFrontTexture != null) tag.putString(MACHINE_FRONT_TEXTURE_TAG, this.machineFrontTexture.toString());
         if (this.machineBaseTexture != null) tag.putString(MACHINE_BASE_TEXTURE_TAG, this.machineBaseTexture.toString());
+        recipePressure.save(tag);
+        if (thermal != null) thermal.save(tag);
+        if (bank != null) bank.save(tag);
+        if (this.batchParallel > 1) tag.putInt("BatchParallel", this.batchParallel);
         if (this.activeRecipe != null) tag.putString(RECIPE_TAG, this.activeRecipe.toString());
         if (this.activeRecipeSnapshot != null) {
             com.google.gson.JsonObject snapshot = dev.kmutliblock.recipe.MultiblockRecipeJsonReloadListener
@@ -998,6 +1224,8 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         if (drone != null) drone.readView(tag.getCompound("DroneView"));
         if (cnc != null) readCnc(tag);
         this.formed = tag.getBoolean("Formed");
+        if (compressor!=null && level!=null && level.isClientSide)
+            dev.oriontech.neoforge.pressure.ImpellerRenderer.update(this,formed);
         this.activeRecipe = tag.contains("ActiveRecipe")
                 ? ResourceLocation.tryParse(tag.getString("ActiveRecipe")) : null;
         this.progress = Math.max(0, tag.getInt("Progress"));
@@ -1009,7 +1237,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     @Override
     public void onDataPacket(net.minecraft.network.Connection connection, ClientboundBlockEntityDataPacket packet,
             HolderLookup.Provider registries) {
-        if (drone != null || cnc != null) handleUpdateTag(packet.getTag(), registries);
+        if (drone != null || cnc != null || compressor != null || turbine != null) handleUpdateTag(packet.getTag(), registries);
         else super.onDataPacket(connection, packet, registries);
     }
 }

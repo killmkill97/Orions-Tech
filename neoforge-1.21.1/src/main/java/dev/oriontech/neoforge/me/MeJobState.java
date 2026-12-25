@@ -8,7 +8,7 @@ import java.util.*;
 /** Committed ME work remains a work record, never turns back into refundable input materials. */
 public final class MeJobState {
     public static final String ORIGIN="orionstech_me_work_origin";
-    private static final List<String> WORK_KEYS=List.of("Recipe","ActiveRecipeData","Progress","RecipeHookStart","RecipeHookTick","RecipeHookFinish","RecipeHookFail","FunctionRecipeSpeed","FunctionRecipeSpeedRemainder","FunctionRecipeEnergy","FunctionOutputCounts","FunctionRecipeOutputCounts","FunctionRecipeStateInitialized");
+    private static final List<String> WORK_KEYS=List.of("Recipe","BatchParallel","ActiveRecipeData","Progress","RecipeHookStart","RecipeHookTick","RecipeHookFinish","RecipeHookFail","FunctionRecipeSpeed","FunctionRecipeSpeedRemainder","FunctionRecipeEnergy","FunctionOutputCounts","FunctionRecipeOutputCounts","FunctionRecipeStateInitialized");
     public static boolean active(ApiMachineControllerBlockEntity c){return ((MeControllerAccess)(Object)c).orionstech$activeRecipe()!=null;}
     public static void capture(ApiMachineControllerBlockEntity c){
         if(dev.oriontech.neoforge.largefurnace.LargeFurnaceRuntime.owns(c)){MeLargeFurnace.capture(c);return;}
@@ -16,7 +16,7 @@ public final class MeJobState {
         var data=MeDeviceData.get(level,origin.getUUID("id"));if(data.job.hasUUID("token")&&!data.job.getUUID("token").equals(origin.getUUID("token")))return;
         var full=c.saveWithFullMetadata(level.registryAccess());var work=new CompoundTag();for(var key:WORK_KEYS)if(full.contains(key))work.put(key,full.get(key).copy());if(!work.contains("Recipe"))return;
         var job=new CompoundTag();job.putUUID("token",origin.getUUID("token"));job.putInt("slot",origin.getInt("slot"));job.putString("machine",c.targetDefinitionId().toString());job.put("work",work);job.put("origin_data",origin.copy());job.put("chance",c.getPersistentData().getList("orionstech_pending_chance_outputs",Tag.TAG_COMPOUND).copy());
-        dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes.copyRolls(c.getPersistentData(),job);
+        dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.copyRolls(c.getPersistentData(),job);
         if(!job.equals(data.job)){data.job=job;data.changed();}
     }
     public static void beforeTick(ApiMachineControllerBlockEntity c){
@@ -24,7 +24,7 @@ public final class MeJobState {
         for(var d:MeMultiblocks.devices(c)){var data=d.data();var job=data.job;if(d.kind()!=MeHatches.Kind.PATTERN||job.isEmpty()||!job.getString("machine").equals(c.targetDefinitionId().toString()))continue;
             var work=job.getCompound("work");var id=net.minecraft.resources.ResourceLocation.tryParse(work.getString("Recipe"));if(id==null||dev.kmutliblock.recipe.MultiblockRecipeRegistry.get(id).isEmpty())return;
             var full=c.saveWithFullMetadata(level.registryAccess());for(var key:WORK_KEYS)if(work.contains(key))full.put(key,work.get(key).copy());
-            var origin=job.getCompound("origin_data").copy();origin.putUUID("id",d.id());origin.putInt("slot",job.getInt("slot"));var token=UUID.randomUUID();origin.putUUID("token",token);job.putUUID("token",token);var persistent=full.getCompound("NeoForgeData");persistent.put(ORIGIN,origin);persistent.put("orionstech_pending_chance_outputs",job.getList("chance",Tag.TAG_COMPOUND).copy());dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes.copyRolls(job,persistent);full.put("NeoForgeData",persistent);
+            var origin=job.getCompound("origin_data").copy();origin.putUUID("id",d.id());origin.putInt("slot",job.getInt("slot"));var token=UUID.randomUUID();origin.putUUID("token",token);job.putUUID("token",token);var persistent=full.getCompound("NeoForgeData");persistent.put(ORIGIN,origin);persistent.put("orionstech_pending_chance_outputs",job.getList("chance",Tag.TAG_COMPOUND).copy());dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.copyRolls(job,persistent);full.put("NeoForgeData",persistent);
             c.loadWithComponents(full,level.registryAccess());MeLegacyWork.start(c);data.changed();c.setChanged();return;
         }
     }

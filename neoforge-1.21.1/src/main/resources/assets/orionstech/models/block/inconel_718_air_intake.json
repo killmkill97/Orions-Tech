@@ -1,0 +1,11 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "orionstech:block/intake_casing",
+  "textures": {
+    "overlay": "orionstech:block/air_intake"
+  },
+  "connections": {
+    "type": "orionstech:casing_and_hatch"
+  }
+}

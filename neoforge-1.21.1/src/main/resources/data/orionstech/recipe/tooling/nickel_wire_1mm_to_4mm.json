@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "gridengineering:nickel_wire"
+    },
+    {
+      "item": "gridengineering:nickel_wire"
+    },
+    {
+      "item": "gridengineering:nickel_wire"
+    },
+    {
+      "item": "gridengineering:nickel_wire"
+    }
+  ],
+  "result": {
+    "id": "gridengineering:nickel_wire_4mm",
+    "count": 1
+  }
+}

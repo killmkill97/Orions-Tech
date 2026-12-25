@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:item/repeater_redstone_cable",
+  "textures": {
+    "trim": "minecraft:block/iron_block"
+  }
+}

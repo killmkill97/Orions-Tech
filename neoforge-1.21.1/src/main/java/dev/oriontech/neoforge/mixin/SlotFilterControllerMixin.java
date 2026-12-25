@@ -3,7 +3,7 @@ import dev.kmutliblock.block.entity.*;
 import dev.kmutliblock.multiblock.PartRole;
 import dev.kmutliblock.recipe.MultiblockRecipe;
 import dev.oriontech.neoforge.filter.*;
-import dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes;
+import dev.oriontech.neoforge.multiblock.InheritedMachineRecipes;
 import dev.oriontech.neoforge.me.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,8 +18,8 @@ public abstract class SlotFilterControllerMixin {
     @Shadow private List<ItemBusBlockEntity> itemBuses(ServerLevel level,PartRole role){throw new AssertionError();}
     @Shadow private List<FluidHatchBlockEntity> fluidHatches(ServerLevel level,PartRole role){throw new AssertionError();}
     @Shadow private boolean canFitOutputs(ServerLevel level,MultiblockRecipe recipe){throw new AssertionError();}
-    @Unique private List<ItemStack> orionstech$outputs(MultiblockRecipe recipe){if (ChemicalReactorRecipes.isInherited(recipe)) return ChemicalReactorRecipes.items((ApiMachineControllerBlockEntity)(Object)this, recipe); return recipe.itemOutputs().stream().map(o->new ItemStack(BuiltInRegistries.ITEM.get(o.itemId()),o.count())).toList();}
-    @Unique private java.util.List<net.neoforged.neoforge.fluids.FluidStack> orionstech$fluids(MultiblockRecipe recipe){if (ChemicalReactorRecipes.isInherited(recipe)) return ChemicalReactorRecipes.fluids((ApiMachineControllerBlockEntity)(Object)this, recipe); return recipe.fluidOutputs().stream().map(f->new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(f.fluidId()),f.amountMb())).toList();}
+    @Unique private List<ItemStack> orionstech$outputs(MultiblockRecipe recipe){if (InheritedMachineRecipes.isInherited(recipe)) return InheritedMachineRecipes.items((ApiMachineControllerBlockEntity)(Object)this, recipe); return recipe.itemOutputs().stream().map(o->new ItemStack(BuiltInRegistries.ITEM.get(o.itemId()),o.count())).toList();}
+    @Unique private java.util.List<net.neoforged.neoforge.fluids.FluidStack> orionstech$fluids(MultiblockRecipe recipe){if (InheritedMachineRecipes.isInherited(recipe)) return InheritedMachineRecipes.fluids((ApiMachineControllerBlockEntity)(Object)this, recipe); return recipe.fluidOutputs().stream().map(f->new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(f.fluidId()),f.amountMb())).toList();}
     @Inject(method="consumeInputs",at=@At("RETURN"),remap=false)
     private void orionstech$rememberChance(ServerLevel level,MultiblockRecipe recipe,CallbackInfoReturnable<Boolean> result){if(result.getReturnValueZ())ChanceMultiblockOutputs.start((ApiMachineControllerBlockEntity)(Object)this,recipe.id());}
     @Inject(method="canConsumeInputs",at=@At("HEAD"),cancellable=true,remap=false)
@@ -37,7 +37,7 @@ public abstract class SlotFilterControllerMixin {
         }
         MeMultiblocks.prepare(c,recipe);
         if(!canFitOutputs(level,recipe))result.setReturnValue(false);
-        else if(ChemicalReactorRecipes.isInherited(recipe) || MeMultiblocks.hasDevices(c))result.setReturnValue(MeMultiblocks.configured(c,recipe)&&MeMultiblocks.inputs(c,recipe,itemBuses(level,PartRole.ITEM_INPUT),fluidHatches(level,PartRole.FLUID_INPUT),false));
+        else if(InheritedMachineRecipes.isInherited(recipe) || MeMultiblocks.hasDevices(c))result.setReturnValue(MeMultiblocks.configured(c,recipe)&&MeMultiblocks.inputs(c,recipe,itemBuses(level,PartRole.ITEM_INPUT),fluidHatches(level,PartRole.FLUID_INPUT),false));
     }
     @Inject(method="consumeInputs",at=@At("HEAD"),cancellable=true,remap=false)
     private void orionstech$consumeMe(ServerLevel level,MultiblockRecipe recipe,CallbackInfoReturnable<Boolean> result){
@@ -49,7 +49,7 @@ public abstract class SlotFilterControllerMixin {
             else result.setReturnValue(true); // Air intake is the required recipe input, but remains in the bus.
             return;
         }
-        if(ChemicalReactorRecipes.isInherited(recipe) || MeMultiblocks.hasDevices(c)){
+        if(InheritedMachineRecipes.isInherited(recipe) || MeMultiblocks.hasDevices(c)){
             boolean consumed=MeMultiblocks.configured(c,recipe)&&canFitOutputs(level,recipe)
                     &&MeMultiblocks.inputs(c,recipe,itemBuses(level,PartRole.ITEM_INPUT),fluidHatches(level,PartRole.FLUID_INPUT),true);
             if(consumed)ChanceMultiblockOutputs.start(c,recipe.id());

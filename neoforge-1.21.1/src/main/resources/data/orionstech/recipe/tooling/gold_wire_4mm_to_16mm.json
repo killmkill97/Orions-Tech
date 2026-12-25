@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "gridengineering:gold_wire_4mm"
+    },
+    {
+      "item": "gridengineering:gold_wire_4mm"
+    },
+    {
+      "item": "gridengineering:gold_wire_4mm"
+    },
+    {
+      "item": "gridengineering:gold_wire_4mm"
+    }
+  ],
+  "result": {
+    "id": "gridengineering:gold_wire_16mm",
+    "count": 1
+  }
+}

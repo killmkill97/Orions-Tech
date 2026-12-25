@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 40,
+  "item_inputs": [
+    {
+      "item": "orionstech:chromoly_steel_plate",
+      "count": 3
+    },
+    {
+      "item": "orionstech:chromoly_steel_rod",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:chromoly_steel_pipe",
+      "count": 1
+    }
+  ]
+}

@@ -35,7 +35,7 @@ public final class VoidFluidStorageMenu extends AbstractContainerMenu {
     public void viewer(ServerPlayer player){viewer=player;}
     @Override public void broadcastChanges(){super.broadcastChanges();if(viewer!=null&&viewer.containerMenu==this&&stillValid(viewer))sync.send(viewer,this,block.inventory(),epoch,row,viewer.level().getGameTime());}
     public void action(ServerPlayer player,long requested,int requestedRow,int relative,int button,boolean shift,long keyVersion){
-        if(!stillValid(player)||requested!=epoch||requestedRow!=row||relative<0||relative>=120||(button!=0&&button!=1))return;
+        if(player.isSpectator()||!stillValid(player)||requested!=epoch||requestedRow!=row||relative<0||relative>=120||(button!=0&&button!=1))return;
         long tick=player.level().getGameTime();if(tick!=actionTick){actionTick=tick;actions=0;}if(++actions>8)return;
         var inv=block.inventory();int slot=row*12+relative;
         synchronized(inv){

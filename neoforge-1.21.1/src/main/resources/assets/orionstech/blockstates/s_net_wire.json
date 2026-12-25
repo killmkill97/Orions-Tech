@@ -7,38 +7,10 @@
     },
     {
       "when": {
-        "north": "true"
+        "down": "true"
       },
       "apply": {
-        "model": "orionstech:block/s_net_wire_arm",
-        "y": 0
-      }
-    },
-    {
-      "when": {
-        "east": "true"
-      },
-      "apply": {
-        "model": "orionstech:block/s_net_wire_arm",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "south": "true"
-      },
-      "apply": {
-        "model": "orionstech:block/s_net_wire_arm",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "west": "true"
-      },
-      "apply": {
-        "model": "orionstech:block/s_net_wire_arm",
-        "y": 270
+        "model": "orionstech:block/s_net_wire_down"
       }
     },
     {
@@ -46,17 +18,39 @@
         "up": "true"
       },
       "apply": {
-        "model": "orionstech:block/s_net_wire_arm",
-        "x": 270
+        "model": "orionstech:block/s_net_wire_up"
       }
     },
     {
       "when": {
-        "down": "true"
+        "north": "true"
       },
       "apply": {
-        "model": "orionstech:block/s_net_wire_arm",
-        "x": 90
+        "model": "orionstech:block/s_net_wire_north"
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/s_net_wire_south"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/s_net_wire_west"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "orionstech:block/s_net_wire_east"
       }
     }
   ]

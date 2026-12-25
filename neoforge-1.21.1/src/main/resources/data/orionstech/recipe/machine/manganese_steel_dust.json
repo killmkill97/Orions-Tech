@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:steel_dust",
+      "count": 7
+    },
+    {
+      "item": "orionstech:manganese_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:manganese_steel_dust",
+      "count": 8
+    }
+  ],
+  "energy_per_tick": 800,
+  "duration_ticks": 150
+}

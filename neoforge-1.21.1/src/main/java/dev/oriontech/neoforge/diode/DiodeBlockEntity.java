@@ -19,6 +19,7 @@ public final class DiodeBlockEntity extends BlockEntity implements InternalPower
 
     public Direction input() { return getBlockState().getValue(DiodeBlock.FACING); }
     public Direction output() { return input().getOpposite(); }
+    public boolean leakEnergy() { return buffer.leakEnergy(); }
     public long capacity() { return getOutputVoltage() * 16 * 32; }
     private long tick() { return level == null ? 0 : level.getGameTime(); }
     private boolean usable() { return !isRemoved() && level != null && !TransformerBlock.adjacent(level, worldPosition); }
@@ -59,7 +60,10 @@ public final class DiodeBlockEntity extends BlockEntity implements InternalPower
             return 0;
         }
         long accepted = buffer.receive(tick(), amount, Long.MAX_VALUE, capacity(), simulate);
-        if (!simulate && accepted > 0) setChanged();
+        if (!simulate && accepted > 0) {
+            setChanged();
+            dev.oriontech.neoforge.machine.MachineHazards.received(this, accepted, voltage);
+        }
         return accepted;
     }
 

@@ -68,7 +68,7 @@ public final class CasingCamouflageModel extends BakedModelWrapper<BakedModel> {
         if (renderType != null && !super.getRenderTypes(state, random, data).contains(renderType)) return quads;
         for (BakedQuad quad : super.getQuads(state, side, random, data, renderType)) {
             String sprite = quad.getSprite().contents().name().getPath();
-            if (sprite.startsWith("block/machine_front/") || sprite.startsWith("block/laser_emitter") || sprite.startsWith("block/laser_receiver")) {
+            if (sprite.equals("block/rotor_holder") || sprite.startsWith("block/machine_front/") || sprite.startsWith("block/laser_emitter") || sprite.startsWith("block/laser_receiver")) {
                 quads.add(quad);
             }
         }
@@ -88,11 +88,14 @@ public final class CasingCamouflageModel extends BakedModelWrapper<BakedModel> {
     private record CamoView(BlockAndTintGetter level) implements BlockAndTintGetter {
         @Override public BlockState getBlockState(BlockPos pos) {
             BlockState state = level.getBlockState(pos);
-            if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof CasingCamouflagedHatchBlockEntity hatch) {
-                BlockState casing = hatch.multiblockCasingState();
-                if (casing != null) return casing;
+            if (!state.hasBlockEntity()) return state;
+            if (state.is(dev.spacedcore.registry.NFContent.DATA_HATCH.get())) {
+                return dev.spacedcore.registry.NFContent.ASTRONOMICAL_CASING.get().defaultBlockState();
             }
-            return state;
+            var entity = level.getBlockEntity(pos);
+            BlockState casing = entity instanceof CasingCamouflagedHatchBlockEntity hatch ? hatch.multiblockCasingState()
+                    : entity instanceof dev.oriontech.neoforge.me.MeDeviceEntity device ? device.multiblockCasingState() : null;
+            return casing == null ? state : casing;
         }
         @Override public BlockEntity getBlockEntity(BlockPos pos) { return level.getBlockEntity(pos); }
         @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }

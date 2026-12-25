@@ -63,6 +63,7 @@ public final class SuperChestScreen extends AbstractContainerScreen<SuperChestMe
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         if (hoveringStorageSlot(mouseX, mouseY)) {
+            if (SlotFilterClient.showsEmptyTooltip(this, menu.getSlot(0))) return;
             var item = menu.storedItem();
             if (item.isEmpty()) graphics.renderComponentTooltip(font,
                     List.of(Component.translatable("gui.orionstech.super_storage.empty")), mouseX, mouseY);

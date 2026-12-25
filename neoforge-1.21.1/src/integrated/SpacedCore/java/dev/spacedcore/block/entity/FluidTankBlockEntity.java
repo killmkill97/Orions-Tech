@@ -96,7 +96,7 @@ public final class FluidTankBlockEntity extends BlockEntity implements MenuProvi
     }
 
     @Override
-    public Component getDisplayName() { return Component.translatable("block.spaced_core.fluid_tank"); }
+    public Component getDisplayName() { return getBlockState().getBlock().getName(); }
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {

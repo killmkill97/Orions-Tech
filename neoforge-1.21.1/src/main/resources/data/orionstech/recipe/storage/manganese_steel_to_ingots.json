@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "result": {
+    "count": 9,
+    "id": "orionstech:manganese_steel_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:manganese_steel_block"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,6 +1,6 @@
 package dev.oriontech.neoforge.battery;
 
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -14,19 +14,20 @@ final class BatteryDischarge {
 
     private BatteryDischarge() {}
 
-    static void tick(Inventory inventory, int slot, ItemStack battery) {
-        // NeoForge gives inventoryTick a global slot index, including armor and the offhand.
-        int size = inventory.getContainerSize();
-        if (slot < 0 || slot >= size || inventory.getItem(slot) != battery) return;
-        for (int i = 0; i < slot; i++) {
-            if (EnergyBatteryItem.enabled(inventory.getItem(i))) return;
-        }
-
-        // Only the first enabled battery runs the shared pass, even if it was emptied this tick.
+    static void tick(ServerPlayer player, ItemStack battery) {
+        // Curios calls inventoryTick with slot -1. Identify the first enabled source by stack identity
+        // so both inventories share one pass, even if the first battery was emptied this tick.
+        var inventory = new BatteryInventory(player);
+        int size = inventory.size();
+        int first = -1;
         long available = 0;
-        for (int i = slot; i < size; i++) {
-            ItemStack source = inventory.getItem(i);
+        for (int i = 0; i < size; i++) {
+            ItemStack source = inventory.get(i);
             if (source.getCount() == 1 && EnergyBatteryItem.enabled(source)) {
+                if (first < 0) {
+                    if (source != battery) return;
+                    first = i;
+                }
                 available += Math.min(Integer.MAX_VALUE, EnergyBatteryItem.stored(source));
             }
         }
@@ -35,7 +36,7 @@ final class BatteryDischarge {
         ArrayList<Target> targets = null;
         int offer = (int) Math.min(available, Integer.MAX_VALUE);
         for (int i = 0; i < size; i++) {
-            ItemStack stack = inventory.getItem(i);
+            ItemStack stack = inventory.get(i);
             if (stack.isEmpty() || stack.getItem() instanceof EnergyBatteryItem) continue;
             IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
             if (storage == null || !storage.canReceive()) continue;
@@ -57,12 +58,12 @@ final class BatteryDischarge {
 
         long transferred = available - remaining;
         if (transferred == 0) return;
-        for (int i = slot; i < size && transferred > 0; i++) {
-            ItemStack source = inventory.getItem(i);
+        for (int i = first; i < size && transferred > 0; i++) {
+            ItemStack source = inventory.get(i);
             if (source.getCount() != 1 || !EnergyBatteryItem.enabled(source)) continue;
             IEnergyStorage storage = source.getCapability(Capabilities.EnergyStorage.ITEM);
             transferred -= storage.extractEnergy((int) Math.min(transferred, Integer.MAX_VALUE), false);
         }
-        inventory.setChanged();
+        player.getInventory().setChanged();
     }
 }

@@ -23,6 +23,26 @@ public final class GeneratorBlock extends BaseEntityBlock {
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(OUTPUT, Direction.SOUTH).setValue(ACTIVE, false));
     }
     public PowerTier tier() { return tier; }
+    private dev.oriontech.neoforge.redstone.Control port(BlockGetter level,BlockPos pos,Direction side){
+        return side!=null && level.getBlockEntity(pos) instanceof GeneratorBlockEntity generator
+                ?generator.control(side.getOpposite()):null;
+    }
+    @Override protected boolean isSignalSource(BlockState state){return true;}
+    @Override public boolean canConnectRedstone(BlockState state,BlockGetter level,BlockPos pos,Direction side){
+        return port(level,pos,side)!=null;
+    }
+    @Override protected int getSignal(BlockState state,BlockGetter level,BlockPos pos,Direction side){
+        var control=port(level,pos,side);
+        return control==null?0:control.strength();
+    }
+    @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving){
+        if(!state.is(next.getBlock()) && level instanceof ServerLevel && level.getBlockEntity(pos) instanceof GeneratorBlockEntity generator
+                && generator.moduleCount()>0){
+            popResource(level,pos,new net.minecraft.world.item.ItemStack(
+                    dev.oriontech.neoforge.registry.ModItems.REDSTONE_CONTROLLER_MODULE.get(),generator.moduleCount()));
+        }
+        super.onRemove(state,level,pos,next,moving);
+    }
     public net.minecraft.resources.ResourceLocation kind() { return kind; }
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(properties -> new GeneratorBlock(properties, tier, kind)); }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

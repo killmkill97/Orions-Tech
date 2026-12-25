@@ -1,0 +1,20 @@
+{
+  "multiblock": "orionstech:distillation_tower",
+  "category": "ev_fractionation",
+  "fluid_inputs": [
+    { "fluid": "orionstech:crude_oil", "amount": 2400 }
+  ],
+  "fluid_outputs": [
+    { "fluid": "orionstech:heavy_oil", "amount": 400 },
+    { "fluid": "orionstech:light_oil", "amount": 800 },
+    { "fluid": "orionstech:kerosene", "amount": 200 },
+    { "fluid": "orionstech:naphtha", "amount": 200 },
+    { "fluid": "orionstech:refinery_gas", "amount": 800 }
+  ],
+  "duration_ticks": 120,
+  "energy_per_tick": 768,
+  "hooks": {
+    "on_start": "orionstech:tower/start",
+    "on_processing_tick": "orionstech:tower/tick"
+  }
+}

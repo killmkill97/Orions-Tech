@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:space_casing",
+      "count": 1
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 2
+    },
+    {
+      "item": "orionstech:steel_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:rocket_seat",
+      "count": 1
+    }
+  ]
+}

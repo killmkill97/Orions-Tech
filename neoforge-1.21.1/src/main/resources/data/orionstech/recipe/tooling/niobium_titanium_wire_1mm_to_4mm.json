@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    {
+      "item": "orionstech:niobium_titanium_wire"
+    },
+    {
+      "item": "orionstech:niobium_titanium_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:niobium_titanium_wire_4mm",
+    "count": 1
+  }
+}

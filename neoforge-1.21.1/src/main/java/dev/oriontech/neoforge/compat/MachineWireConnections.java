@@ -17,12 +17,15 @@ public final class MachineWireConnections {
     }
     public static boolean supportsInput(BlockEntity machine,Direction side){
         if(machine==null||machine.isRemoved()||side==null)return false;
+        if(machine instanceof dev.spacedcore.rocket.RocketEnergyLoader)return true;
         if(machine instanceof dev.oriontech.neoforge.grid.GridController.Node)return true;
         if(machine instanceof dev.oriontech.neoforge.grid.OvercurrentFuse.Box)return true;
+        if(machine instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity buffer)return buffer.connects(side);
         if(machine.getBlockState().getBlock() instanceof dev.oriontech.neoforge.laser.LaserPorts.Optical)return false;
         if(machine instanceof SingleMachineBlockEntity||machine instanceof EnergyInputHatchBlockEntity
                 || machine instanceof EnergyOutputHatchBlockEntity)return true;
         if(machine instanceof dev.oriontech.neoforge.diode.DiodeBlockEntity diode)return diode.connects(side);
+        if(machine instanceof dev.oriontech.neoforge.grid.PrecisionEnergyRegulator.Unit unit)return unit.connects(side);
         if(machine instanceof TransformerBlockEntity transformer)return !transformer.adjacentTransformer()
                 &&side==transformer.input()&&transformer.input()!=transformer.output();
         return false;

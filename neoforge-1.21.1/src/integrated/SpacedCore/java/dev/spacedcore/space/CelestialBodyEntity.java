@@ -108,6 +108,7 @@ public final class CelestialBodyEntity extends Entity {
     public boolean shouldRenderAtSqrDistance(double distance) {
         // The normal renderer still applies frustum culling, but does not
         // discard bodies solely because their astronomical orbit is distant.
-        return distance < 4.0E16D;
+        // Ignore old compressed solar models even before the first catalog update.
+        return distance < 4.0E16D && !SpaceTravelCelestialManager.renderedInSky(bodyId());
     }
 }

@@ -82,8 +82,8 @@ public final class ItemBusMenu extends AbstractContainerMenu implements HatchAut
         this.gridSideLength = Math.max(1, layout.gridSideLength());
         this.visibleSideLength = Math.max(1, Math.min(MAX_VISIBLE_SIDE, this.gridSideLength));
         this.visibleSlotCount = Math.max(1, Math.min(this.actualSlotCount, this.visibleSideLength * this.visibleSideLength));
-        this.busStartX = (176 - this.visibleSideLength * SLOT_SIZE) / 2;
-        this.inventoryStartY = BUS_START_Y + this.visibleSideLength * SLOT_SIZE + 16;
+        this.busStartX = (176 - this.visibleSideLength * SLOT_SIZE) / 2 + 1;
+        this.inventoryStartY = busStartY() + this.visibleSideLength * SLOT_SIZE + 16;
         checkContainerSize(container, this.visibleSlotCount);
         this.container = container;
         this.itemBus = itemBus;
@@ -102,7 +102,7 @@ public final class ItemBusMenu extends AbstractContainerMenu implements HatchAut
                         this,
                         slotIndex,
                         this.busStartX + column * SLOT_SIZE,
-                        BUS_START_Y + row * SLOT_SIZE
+                        busStartY() + row * SLOT_SIZE
                 ));
             }
         }
@@ -247,7 +247,7 @@ public final class ItemBusMenu extends AbstractContainerMenu implements HatchAut
     }
 
     public int busStartY() {
-        return BUS_START_Y;
+        return pageCount() > 1 ? BUS_START_Y + 22 : BUS_START_Y;
     }
 
     public int inventoryStartY() {
@@ -255,7 +255,7 @@ public final class ItemBusMenu extends AbstractContainerMenu implements HatchAut
     }
 
     public int imageHeight() {
-        return this.inventoryStartY + 94;
+        return this.inventoryStartY + 83;
     }
 
     private static BusLayout readLayout(@Nullable RegistryFriendlyByteBuf data) {
@@ -295,7 +295,16 @@ public final class ItemBusMenu extends AbstractContainerMenu implements HatchAut
         }
 
         @Override
-        public boolean mayPlace(ItemStack stack) { return !menu.automation.output() && super.mayPlace(stack); }
+        public int getMaxStackSize() {
+            return menu.actualSlotCount == 1 ? 1 : super.getMaxStackSize();
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            if (menu.automation.output()) return false;
+            if (menu.actualSlotCount == 1 && !dev.oriontech.neoforge.api.rdu.RduCapabilities.isMedium(stack)) return false;
+            return container.canPlaceItem(mappedSlot(), stack);
+        }
 
         @Override
         public ItemStack getItem() {

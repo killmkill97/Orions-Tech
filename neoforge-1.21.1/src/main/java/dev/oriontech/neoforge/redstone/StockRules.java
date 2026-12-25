@@ -21,11 +21,14 @@ public final class StockRules {
             if(size==0 || slot< -1 || slot>=size || start<0 || stop<0 || (reverse?start>stop:start<stop))return false;
             return id==null || (fluid ? BuiltInRegistries.FLUID.get(id)!=Fluids.EMPTY : BuiltInRegistries.ITEM.get(id)!=Items.AIR);
         }
+        // Equal thresholds are the original single-limit representation in saved worlds.
+        public boolean hysteresis(){return start!=stop;}
         public boolean test(long value,boolean previous){
-            if(!previous || start==stop)return reverse?value<=start:value>=start;
+            if(!previous || !hysteresis())return reverse?value<=start:value>=start;
             return reverse?value<stop:value>stop;
         }
         long count(BlockEntity host){
+            if(host instanceof ControlHatch.Entity hatch)return hatch.buses.count(this);
             if(host instanceof SuperChestBlockEntity chest)
                 return !fluid && (id==null || chest.stores(BuiltInRegistries.ITEM.get(id)))?chest.storedCount():0;
             if(host instanceof SuperTankBlockEntity tank)
@@ -77,7 +80,8 @@ public final class StockRules {
             if(rule==null)continue;
             int bit=1<<i;
             used|=bit;
-            if(rule.test(rule.count(host),(latched&bit)!=0))latched|=bit;
+            long count=rule.count(host);
+            if(count>=0 && rule.test(count,(latched&bit)!=0))latched|=bit;
             else latched&=~bit;
         }
         return used!=0 && (all?latched==used:latched!=0);

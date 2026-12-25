@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "orionstech:block/integrated_metal_manipulation_casing"
+    },
+    "lit=true": {
+      "model": "orionstech:block/integrated_metal_manipulation_casing_active"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:magnalium_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:magnalium_ring",
+      "count": 4
+    },
+    {
+      "item": "orionstech:steel_plate",
+      "count": 64
+    },
+    {
+      "item": "orionstech:steel_rod",
+      "count": 16
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:steel_large_rotor",
+      "count": 1
+    }
+  ]
+}

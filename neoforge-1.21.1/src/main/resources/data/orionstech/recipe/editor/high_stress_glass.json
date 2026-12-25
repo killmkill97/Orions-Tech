@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 1024,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_stress_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:glass_plate",
+      "count": 4
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:high_stress_glass",
+      "count": 2
+    }
+  ]
+}

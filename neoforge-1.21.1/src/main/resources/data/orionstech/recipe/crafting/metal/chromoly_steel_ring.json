@@ -1,0 +1,21 @@
+{
+  "key": {
+    "E": {
+      "item": "orionstech:chromoly_steel_rod"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " E ",
+    "   "
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:chromoly_steel_ring"
+  }
+}

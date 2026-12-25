@@ -30,7 +30,7 @@ public final class MeDeviceScreen extends AbstractContainerScreen<MeDeviceMenu> 
         }else{
             pageFilters=addRenderableWidget(Button.builder(text("page_filters"),b->{menu.page=0;send(0,5,0,null);}).bounds(leftPos+8,topPos+100,80,18).build());
             pageBuffer=addRenderableWidget(Button.builder(text("page_buffer"),b->{menu.page=1;send(0,5,1,null);}).bounds(leftPos+90,topPos+100,80,18).build());
-            if(menu.kind.input()){
+            if(menu.kind.input() && !SlotFilterClient.readOnly()){
                 amount=new EditBox(font,leftPos+8,topPos+122,88,18,text("target"));
                 amount.setFilter(v->v.length()<7&&(v.isEmpty()||v.chars().allMatch(Character::isDigit)));
                 amount.setValue("1");addRenderableWidget(amount);
@@ -39,6 +39,8 @@ public final class MeDeviceScreen extends AbstractContainerScreen<MeDeviceMenu> 
         }
     }
 
+    boolean showingFilters() { return menu.kind != MeHatches.Kind.PATTERN && menu.page == 0; }
+    void clearFilters() { send(0, MeDevicePackets.CLEAR_FILTERS, 0, null); }
     private int filterHit(double x,double y){
         if(menu.kind==MeHatches.Kind.PATTERN||menu.page!=0)return -1;
         for(int i=0;i<MeBuffer.TYPES;i++){int sx=leftPos+8+i%9*18,sy=topPos+25+i/9*18;if(x>=sx&&x<sx+16&&y>=sy&&y<sy+16)return i;}
@@ -46,9 +48,10 @@ public final class MeDeviceScreen extends AbstractContainerScreen<MeDeviceMenu> 
     }
     private int patternHit(double x,double y){for(int i=0;i<18;i++){int sx=leftPos+8+i%9*18,sy=topPos+27+i/9*24;if(x>=sx&&x<sx+16&&y>=sy&&y<sy+16)return i;}return -1;}
 
-    public boolean dropGhost(MeKey key,int x,int y){int slot=filterHit(x,y);if(slot<0||key==null||key.isFluid()!=menu.kind.fluid())return false;send(slot,0,0,key);return true;}
+    public boolean dropGhost(MeKey key,int x,int y){int slot=filterHit(x,y);if(SlotFilterClient.readOnly()||slot<0||key==null||key.isFluid()!=menu.kind.fluid())return false;send(slot,0,0,key);return true;}
 
     @Override public boolean mouseClicked(double x,double y,int button){
+        if (SlotFilterClient.readOnly()) return super.mouseClicked(x, y, button);
         if(menu.kind==MeHatches.Kind.PATTERN){int slot=patternHit(x,y);if(slot>=0)menu.selected=slot;return super.mouseClicked(x,y,button);}
         if(menu.page==0){int slot=filterHit(x,y);if(slot>=0){menu.selected=slot;if(button<=1){if(hasShiftDown()){send(slot,0,0,null);return true;}var carried=menu.getCarried();MeKey key=menu.kind.fluid()?MeKey.of(FluidUtil.getFluidContained(carried).orElse(FluidStack.EMPTY)):MeKey.of(carried);if(key!=null)send(slot,0,0,key);if(amount!=null)amount.setValue(Long.toString(menu.views[slot].getLong("target")));return true;}}
         }else if(menu.kind.fluid()){
@@ -76,7 +79,7 @@ public final class MeDeviceScreen extends AbstractContainerScreen<MeDeviceMenu> 
             }else if(menu.page==1&&fluid&&tag.contains("stored_key")&&tag.getLong("stored")>0){
                 var key=MeKey.load(tag.getCompound("stored_key"),minecraft.level.registryAccess());if(key!=null&&key.isFluid()){var stored=key.fluid().copyWithAmount((int)Math.min(Integer.MAX_VALUE,tag.getLong("stored")));FluidTankScreen.drawFluid(g,stored,x+1,y+1,14,14,1);String amountText=stored.getAmount()>=1000?(stored.getAmount()/1000)+"B":Integer.toString(stored.getAmount());g.drawString(font,amountText,x+1,y+8,0xFFFFFFFF,true);}
             }
-            if(i==menu.selected && menu.page==0)SlotFilterClient.outline(g,x,y,0,true);
+            if(!SlotFilterClient.readOnly() && i==menu.selected && menu.page==0)SlotFilterClient.outline(g,x,y,0,true);
         }
     }
 
@@ -89,7 +92,7 @@ public final class MeDeviceScreen extends AbstractContainerScreen<MeDeviceMenu> 
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
-        if(absorb!=null){absorb.active=!menu.fixed;absorb.setTooltip(menu.fixed?Tooltip.create(text("fixed_outputs")):null);absorb.setMessage(Component.empty().append(text("absorb")).append(": ").append(text(menu.absorb?"on":"off")));}
+        if(absorb!=null){absorb.active=!menu.fixed&&!SlotFilterClient.readOnly();absorb.setTooltip(menu.fixed?Tooltip.create(text("fixed_outputs")):null);absorb.setMessage(Component.empty().append(text("absorb")).append(": ").append(text(menu.absorb?"on":"off")));}
         if(pageFilters!=null){pageFilters.active=menu.page!=0;pageBuffer.active=menu.page!=1;}
         super.render(g,mx,my,partial);
         int slot=menu.kind==MeHatches.Kind.PATTERN?patternHit(mx,my):menu.page==0?filterHit(mx,my):slotHit(mx,my);

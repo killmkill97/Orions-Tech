@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:astronomical_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_motor",
+      "count": 1
+    },
+    {
+      "item": "orionstech:inconel_718_rod",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:precision_motion_casing",
+      "count": 2
+    }
+  ]
+}

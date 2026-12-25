@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:washed_zirconium_ore"
+  },
+  "result": {
+    "count": 4,
+    "id": "orionstech:zirconium_ingot"
+  },
+  "category": "misc"
+}

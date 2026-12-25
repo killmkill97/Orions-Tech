@@ -53,11 +53,16 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
     private static final EmiStack STEEL_BOILER = EmiStack.of(dev.oriontech.neoforge.registry.ModBoilers.STEEL_ITEM.get());
     private static final EmiRecipeCategory STEEL_BOILER_CATEGORY = new EmiRecipeCategory(ResourceLocation.parse("orionstech:steel_boiler"),STEEL_BOILER);
 
+    @Override public void initialize(dev.emi.emi.api.EmiInitRegistry registry) { AsteroidEmi.initialize(registry); }
+
     @Override
     public void register(EmiRegistry registry) { registry.removeRecipes(recipe->recipe instanceof dev.emi.emi.recipe.EmiCookingRecipe&&recipe.getInputs().stream().flatMap(i->i.getEmiStacks().stream()).anyMatch(stack->dev.oriontech.neoforge.recipe.MetalDustSmelting.blocked(stack.getItemStack(),true)));
+        MachineFillHandler.register(registry);
         registry.addGenericExclusionArea((screen, add) -> {
             var lock = SlotFilterClient.filterBounds(screen);
             if (lock != null) add.accept(new Bounds(lock.left()-1, lock.top()-1, lock.width()+2, lock.height()+2));
+            var clear = SlotFilterClient.clearBounds(screen);
+            if (clear != null) add.accept(new Bounds(clear.left()-1, clear.top()-1, clear.width()+2, clear.height()+2));
             if (screen instanceof VoltageMachineScreen<?> machine) {
                 var panel = machine.voltageBounds();
                 add.accept(new Bounds(panel.left()-1, panel.top()-1, panel.width()+2, panel.height()+2));
@@ -164,9 +169,14 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
         var ebfIcon=EmiStack.of(ModItems.ELECTRIC_BLAST_FURNACE_CONTROLLER.get());
         var ebfCategory=new EmiRecipeCategory(ResourceLocation.parse("orionstech:electric_blast_furnace"),ebfIcon);
         registry.addCategory(ebfCategory);registry.addWorkstation(ebfCategory,ebfIcon);
-        for(var display:dev.oriontech.neoforge.ebf.EbfData.displayRecipes())registry.addRecipe(new EbfDisplay(ebfCategory,display));
+        var tmcIcon=EmiStack.of(ModItems.TMC_CONTROLLER.get());
+        var tmcCategory=new EmiRecipeCategory(EbfRuntime.TMC,tmcIcon);
+        registry.addCategory(tmcCategory);registry.addWorkstation(tmcCategory,tmcIcon);
+        for(var display:dev.oriontech.neoforge.ebf.EbfData.displayRecipes())
+            registry.addRecipe(new EbfDisplay(EbfRuntime.TMC.equals(display.recipe().multiblockId())?tmcCategory:ebfCategory,display));
+        AsteroidEmi.register(registry);
         StructureEmi.register(registry);
-        LargeFurnaceEmi.register(registry); TowerEmi.register(registry); LargeChemicalReactorEmi.register(registry); PrecisionLaserEngraverEmi.register(registry); dev.oriontech.neoforge.compat.emi.VacuumCoolerEmi.register(registry);
+        LargeFurnaceEmi.register(registry); TowerEmi.register(registry); LargeChemicalReactorEmi.register(registry); registerMetalForming(registry); PrecisionLaserEngraverEmi.register(registry); dev.oriontech.neoforge.compat.emi.VacuumCoolerEmi.register(registry);
         registry.addCategory(CATEGORY);
         registry.addWorkstation(CATEGORY, CONTROLLER);
         for(var holder:registry.getRecipeManager().getAllRecipesFor(dev.oriontech.neoforge.registry.ModGenerators.STEAM_FURNACE_TYPE.get()))
@@ -234,10 +244,10 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
 
     private record EbfDisplay(EmiRecipeCategory category,dev.oriontech.neoforge.ebf.EbfData.Display display) implements EmiRecipe {
         @Override public EmiRecipeCategory getCategory(){return category;}
-        @Override public ResourceLocation getId(){var id=display.recipe().id();return ResourceLocation.fromNamespaceAndPath("orionstech","/ebf/"+id.getNamespace()+"/"+id.getPath());}
+        @Override public ResourceLocation getId(){var id=display.recipe().id();return ResourceLocation.fromNamespaceAndPath("orionstech",(EbfRuntime.TMC.equals(display.recipe().multiblockId())?"/tmc/":"/ebf/")+id.getNamespace()+"/"+id.getPath());}
         @Override public List<EmiIngredient> getInputs(){var list=new java.util.ArrayList<EmiIngredient>();for(var input:display.recipe().itemInputs())list.add(EmiStack.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(input.itemId()),input.count()));for(var input:display.recipe().fluidInputs())list.add(EmiStack.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.get(input.fluidId()),input.amountMb()));return list;}
         @Override public List<EmiStack> getOutputs(){var list=new java.util.ArrayList<EmiStack>();for(var output:display.recipe().itemOutputs())list.add(EmiStack.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(output.itemId()),output.count()));for(var output:display.recipe().fluidOutputs())list.add(EmiStack.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.get(output.fluidId()),output.amountMb()));return list;}
-        @Override public int getDisplayWidth(){return 176;}@Override public int getDisplayHeight(){return 116+Math.max(getInputs().size(),getOutputs().size())/3*18;}
+        @Override public int getDisplayWidth(){return 176;}@Override public int getDisplayHeight(){return 116+Math.max(getInputs().size(),getOutputs().size())/3*18+(display.recipe().pressure()==null?0:12)+(EbfRuntime.TMC.equals(display.recipe().multiblockId())?12:0);}
         @Override public void addWidgets(WidgetHolder widgets){
             var r=display.recipe();int rows=(Math.max(getInputs().size(),getOutputs().size())+2)/3;int info=32+rows*18+8;
             widgets.addDrawable(0,0,176,getDisplayHeight(),(g,mx,my,delta)->ModGuiStyle.panel(g,0,0,176,getDisplayHeight()));
@@ -271,7 +281,23 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
                 var cycle=EbfRuntime.cycle(r,tier,extra);
                 consumption.put(RecipeTierWidget.Tier.valueOf(dev.oriontech.neoforge.machine.PowerTier.values()[tier].label()),new RecipeEnergyWidget.Usage(cycle.power(),cycle.duration()));
             }
+            if (r.pressure() != null) {
+                var rule = r.pressure();
+                String key = rule.perSecond() == 0 ? "emi.orionstech.pressure" : "emi.orionstech.pressure_consumed";
+                widgets.addText(Component.translatable(key, rule.label(), rule.perSecond())
+                        .append(rule.perSecond() > 0 && EbfRuntime.TMC.equals(r.multiblockId()) ? r.parallelCosts().pressureMark() : ""), 8, info, 0xFF404040, false);
+                info += 12;
+            }
             var energy=widgets.add(new RecipeEnergyWidget(info,consumption));
+            if (EbfRuntime.TMC.equals(r.multiblockId())) {
+                widgets.addDrawable(8,info+36,160,12,(g,x,y,delta)-> {
+                    double waste = r.microHuPerTick() >= 0 ? r.microHuPerTick() / 1e6
+                            : energy.selectedUsage().fePerTick() * (Math.max(0, r.microHuPerFe()) / 1e6);
+                    var label=Component.translatable("heat.orionstech.waste",
+                            dev.oriontech.neoforge.heat.HeatScreen.fmt(waste)).append(r.parallelCosts().heatMark());
+                    g.drawString(net.minecraft.client.Minecraft.getInstance().font,label,0,0,0xff404040,false);
+                });
+            }
             if(display.options().size()>1) widgets.addTooltip((x,y)->display.options().stream().map(coil->{
                 var cycle=EbfRuntime.cycle(r,energy.selectedTier().ordinal(),coil.grade()-display.grade());
                 var name=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(coil.block()).getName();
@@ -281,11 +307,7 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
         }
     }
     /** 연료별 증기량은 예열/잔열에 따라 달라지므로 고정 연료→증기 비율을 만들지 않는다. */
-    private static final class BoilingRecipe implements EmiRecipe {
-        private final EmiRecipeCategory category;
-        private final String id;
-        private final int rate;
-        private BoilingRecipe(EmiRecipeCategory category,String id,int rate){this.category=category;this.id=id;this.rate=rate;}
+    record BoilingRecipe(EmiRecipeCategory category, String id, int rate) implements EmiRecipe {
         @Override public EmiRecipeCategory getCategory() { return category; }
         @Override public ResourceLocation getId() { return ResourceLocation.fromNamespaceAndPath("orionstech", "/"+id+"/water_to_steam"); }
         @Override public List<EmiIngredient> getInputs() { return List.of(EmiStack.of(net.minecraft.world.level.material.Fluids.WATER,
@@ -310,17 +332,30 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
         }
     }
 
+    private static void registerMetalForming(EmiRegistry registry) {
+        var icon = EmiStack.of(dev.oriontech.neoforge.registry.ModMetalForming.ITEM.get());
+        var category = new EmiRecipeCategory(dev.oriontech.neoforge.registry.ModMetalForming.ID, icon);
+        registry.addCategory(category);
+        registry.addWorkstation(category, icon);
+        for (var mode : dev.oriontech.neoforge.multiblock.MetalForming.MODES) {
+            for (var source : dev.oriontech.neoforge.machine.ProcessingRecipes.forMachine(mode, registry.getRecipeManager(), true)) {
+                var entry = dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.forming(source, mode);
+                registry.addRecipe(new ProcessingDisplay(category, mode, source, entry));
+            }
+        }
+    }
+
     record ProcessingDisplay(EmiRecipeCategory category, MachineKind kind, ProcessingRecipe recipe,
-                             MultiblockRecipe largeReactor) implements EmiRecipe {
+                             MultiblockRecipe inheritedRecipe) implements EmiRecipe {
         ProcessingDisplay(EmiRecipeCategory category, MachineKind kind, ProcessingRecipe recipe) {
             this(category, kind, recipe, null);
         }
 
         RecipeEnergyWidget.Usage usage(int tier) {
-            if (largeReactor != null) {
-                int speed = RecipeMultiblockOverclockRuntime.speed(largeReactor, tier);
-                return new RecipeEnergyWidget.Usage(RecipeMultiblockOverclockRuntime.power(largeReactor, tier),
-                        RecipeMultiblockOverclockRuntime.effectiveDuration(largeReactor, 1, speed));
+            if (inheritedRecipe != null) {
+                int speed = RecipeMultiblockOverclockRuntime.speed(inheritedRecipe, tier);
+                return new RecipeEnergyWidget.Usage(RecipeMultiblockOverclockRuntime.power(inheritedRecipe, tier),
+                        RecipeMultiblockOverclockRuntime.effectiveDuration(inheritedRecipe, 1, speed));
             }
             int steps = kind == MachineKind.DISASSEMBLER ? 0 : tier - recipe.tier().ordinal();
             return new RecipeEnergyWidget.Usage((long)recipe.fePerTick() << (2 * steps), Math.ceilDiv(recipe.duration(), 1 << steps));
@@ -329,7 +364,7 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
             if (kind == MachineKind.ROCK_GENERATOR)
                 return new dev.oriontech.neoforge.machine.MachineLayout(kind, recipe.itemsIn().size(), 1,
                         recipe.fluidIngredients().size(), 0);
-            if (largeReactor == null) return new dev.oriontech.neoforge.machine.MachineLayout(kind);
+            if (inheritedRecipe == null) return new dev.oriontech.neoforge.machine.MachineLayout(kind);
             return new dev.oriontech.neoforge.machine.MachineLayout(kind,
                     Math.max(kind.itemInputs(), recipe.itemsIn().size()),
                     Math.max(kind.itemOutputs(), recipe.itemsOut().size() + recipe.chanceOutputs().size()),
@@ -337,7 +372,7 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
                     Math.max(kind.fluidOutputs(), recipe.fluidsOut().size() + recipe.chanceFluids().size()));
         }
         @Override public EmiRecipeCategory getCategory(){return category;}
-        @Override public ResourceLocation getId(){if (largeReactor != null) return largeReactor.id().withPrefix("/"); return ResourceLocation.fromNamespaceAndPath("orionstech","/processing/"+kind.id()+"/"+recipe.id());}
+        @Override public ResourceLocation getId(){if (inheritedRecipe != null) return inheritedRecipe.id().withPrefix("/"); return ResourceLocation.fromNamespaceAndPath("orionstech","/processing/"+kind.id()+"/"+recipe.id());}
         @Override public List<EmiIngredient> getInputs(){
             var inputs=new java.util.ArrayList<EmiIngredient>();
             for(var input:recipe.itemsIn()){
@@ -363,7 +398,10 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
             return outputs;
         }
         @Override public int getDisplayWidth(){return 176;}
-        @Override public int getDisplayHeight(){return layout().infoY()+48+(largeReactor == null ? 0 : 12)+(recipe.chanceOutputs().isEmpty()?0:14)+((Math.max(0,recipe.itemsOut().size()+recipe.chanceOutputs().size()-layout().itemOutputs())+7)/8)*20;}
+        private boolean forming() {
+            return inheritedRecipe != null && dev.oriontech.neoforge.registry.ModMetalForming.ID.equals(inheritedRecipe.multiblockId());
+        }
+        @Override public int getDisplayHeight(){return layout().infoY()+48+(inheritedRecipe == null ? 0 : forming() ? 24 : 12)+(recipe.chanceOutputs().isEmpty()?0:14)+((Math.max(0,recipe.itemsOut().size()+recipe.chanceOutputs().size()-layout().itemOutputs())+7)/8)*20;}
         private void addItemOutput(WidgetHolder widgets,EmiStack stack,int index){
             var layout=layout();
             if(index<layout.itemOutputs()){
@@ -418,10 +456,14 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
                 consumption.put(RecipeTierWidget.Tier.valueOf(dev.oriontech.neoforge.machine.PowerTier.values()[tier].label()),
                         usage(tier));
             }
-            if (largeReactor != null)
+            if (forming()) {
+                widgets.addText(Component.translatable("container.orionstech." + kind.id()), 8, getDisplayHeight()-24, 0xFF404040, false);
+                widgets.addText(Component.translatable("emi.orionstech.forming.stats",
+                        inheritedRecipe.parallelCosts().pressureMark(), inheritedRecipe.parallelCosts().heatMark()), 8, getDisplayHeight()-12, 0xFF404040, false);
+            } else if (inheritedRecipe != null)
                 widgets.addText(Component.translatable("emi.orionstech.lcr.base_coil"), 8, getDisplayHeight()-12, 0xFF404040, false);
             var energyWidget=new RecipeEnergyWidget(layout.infoY(),consumption);widgets.add(energyWidget);
-            if (largeReactor == null) {
+            if (inheritedRecipe == null) {
                 addMachineProgress(widgets, kind, layout.arrowX(), layout.arrowY(), energyWidget);
             } else {
                 var arrows = new java.util.HashMap<RecipeEnergyWidget.Usage, dev.emi.emi.api.widget.FillingArrowWidget>();
@@ -441,15 +483,7 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
         });
     }
 
-    private static final class PoweredRecipe implements EmiRecipe {
-        private final EmiRecipeCategory category;
-        private final MachineKind machine;
-        private final MachineRecipe recipe;
-        private PoweredRecipe(EmiRecipeCategory category, MachineKind machine, MachineRecipe recipe) {
-            this.category = category;
-            this.machine = machine;
-            this.recipe = recipe;
-        }
+    record PoweredRecipe(EmiRecipeCategory category, MachineKind machine, MachineRecipe recipe) implements EmiRecipe {
         @Override public EmiRecipeCategory getCategory() { return category; }
         @Override public ResourceLocation getId() {
             String input = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(recipe.input()).getPath();

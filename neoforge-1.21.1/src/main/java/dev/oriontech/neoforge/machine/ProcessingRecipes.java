@@ -50,7 +50,7 @@ public final class ProcessingRecipes {
         if(!matchesMoldSlot(kind,slot,stack))return false;
         return forMachine(kind,client).stream().anyMatch(r->r.itemsIn().stream().anyMatch(i->r.matchesItem(i,stack)));
     }
-    private static boolean matchesMoldSlot(MachineKind kind,int slot,ItemStack stack){
+    static boolean matchesMoldSlot(MachineKind kind,int slot,ItemStack stack){
         if(kind.moldSlot()<0)return true;
         if(ModMolds.isPipeMold(stack))return kind==MachineKind.EXTRUDER && slot==kind.moldSlot();
         boolean mold=ModMolds.FORMS.stream().anyMatch(form->stack.is(form.mold().get()));

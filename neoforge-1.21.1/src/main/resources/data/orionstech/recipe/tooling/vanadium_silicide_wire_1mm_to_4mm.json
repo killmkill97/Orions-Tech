@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    {
+      "item": "orionstech:vanadium_silicide_wire"
+    },
+    {
+      "item": "orionstech:vanadium_silicide_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:vanadium_silicide_wire_4mm",
+    "count": 1
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:pressure_resistant_casing",
+    "count": 2
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:chromoly_steel_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "C": {
+      "item": "orionstech:chromoly_steel_plate"
+    },
+    "D": {
+      "item": "orionstech:chromoly_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:chromoly_steel_frame"
+    },
+    "F": {
+      "item": "orionstech:chromoly_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:chromoly_steel_plate"
+    },
+    "H": {
+      "tag": "orionstech:tools/wrench"
+    },
+    "I": {
+      "item": "orionstech:chromoly_steel_plate"
+    }
+  }
+}

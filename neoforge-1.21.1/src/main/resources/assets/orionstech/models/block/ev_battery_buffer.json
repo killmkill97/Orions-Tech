@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/battery_buffer",
+  "textures": {
+    "casing": "orionstech:block/ev_casing"
+  }
+}

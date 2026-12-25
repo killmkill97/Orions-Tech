@@ -4,7 +4,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.oriontech.neoforge.battery.BatteryPayload;
-import dev.oriontech.neoforge.battery.EnergyBatteryItem;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -80,16 +79,9 @@ public final class BatteryClient {
         load();
         UUID id = KEYS.get(key);
         if (id == null) return false;
-        var inventory = mc.player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            var stack = inventory.getItem(i);
-            if (stack.getItem() instanceof EnergyBatteryItem
-                    && (id.equals(BatteryPayload.Toggle.ALL) || id.equals(EnergyBatteryItem.id(stack)))) {
-                PacketDistributor.sendToServer(new BatteryPayload.Toggle(id));
-                return true;
-            }
-        }
-        return false;
+        if (!BatteryPayload.hasTarget(mc.player, id)) return false;
+        PacketDistributor.sendToServer(new BatteryPayload.Toggle(id));
+        return true;
     }
 
     @SubscribeEvent public static void key(InputEvent.Key event) {

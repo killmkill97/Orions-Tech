@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 80,
+  "item_inputs": [
+    {
+      "item": "minecraft:glass",
+      "count": 8
+    },
+    {
+      "item": "orionstech:redstone_cable",
+      "count": 8
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:s_net_wire",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:styrene_butadiene_rubber",
+      "amount": 200
+    }
+  ]
+}

@@ -34,12 +34,17 @@ public final class RocketItemLoaderBlockEntity extends BlockEntity implements Co
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final IItemHandler itemHandler = new LoaderItemHandler();
     private boolean transferring;
+    private boolean refreshPipes = true;
 
     public RocketItemLoaderBlockEntity(BlockPos pos, BlockState state) {
         super(NFContent.ROCKET_ITEM_LOADER_BLOCK_ENTITY.get(), pos, state);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RocketItemLoaderBlockEntity loader) {
+        if (loader.refreshPipes && level instanceof ServerLevel server) {
+            loader.refreshPipes = false;
+            RocketLoaderBlock.refreshPipes(server, pos, true);
+        }
         loader.transferItems();
     }
 
@@ -95,14 +100,11 @@ public final class RocketItemLoaderBlockEntity extends BlockEntity implements Co
     }
 
     private void transferInput(RocketEntity rocket) {
-        IItemHandler rocketHandler = rocket.cargoItemHandler(true);
         boolean changed = false;
         for (int localSlot = 0; localSlot < SLOT_COUNT; localSlot++) {
             ItemStack remaining = items.get(localSlot);
             if (remaining.isEmpty()) continue;
-            for (int rocketSlot = 0; rocketSlot < rocketHandler.getSlots() && !remaining.isEmpty(); rocketSlot++) {
-                remaining = rocketHandler.insertItem(rocketSlot, remaining, false);
-            }
+            remaining = rocket.loadCargo(remaining, false);
             if (!ItemStack.matches(items.get(localSlot), remaining)) {
                 items.set(localSlot, remaining.isEmpty() ? ItemStack.EMPTY : remaining.copy());
                 changed = true;
@@ -218,7 +220,7 @@ public final class RocketItemLoaderBlockEntity extends BlockEntity implements Co
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.spaced_core.rocket_item_loader");
+        return getBlockState().getBlock().getName();
     }
 
     @Override
@@ -247,15 +249,10 @@ public final class RocketItemLoaderBlockEntity extends BlockEntity implements Co
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (!loading() || stack.isEmpty() || slot < 0 || slot >= SLOT_COUNT || !hasTargetRocket()) return stack;
+            if (!loading() || stack.isEmpty() || slot < 0 || slot >= SLOT_COUNT) return stack;
             RocketEntity rocket = dockedRocket();
             if (rocket == null) return stack;
-            IItemHandler rocketHandler = rocket.cargoItemHandler(true);
-            ItemStack remaining = stack;
-            for (int rocketSlot = 0; rocketSlot < rocketHandler.getSlots() && !remaining.isEmpty(); rocketSlot++) {
-                remaining = rocketHandler.insertItem(rocketSlot, remaining, simulate);
-            }
-            return remaining;
+            return rocket.loadCargo(stack, simulate);
         }
 
         @Override

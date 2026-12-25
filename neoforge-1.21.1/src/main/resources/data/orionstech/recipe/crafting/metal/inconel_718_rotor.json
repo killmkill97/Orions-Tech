@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:inconel_718_plate"
+    },
+    "C": {
+      "item": "orionstech:inconel_718_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:inconel_718_plate"
+    },
+    "G": {
+      "item": "orionstech:inconel_718_plate"
+    },
+    "E": {
+      "item": "orionstech:inconel_718_ring"
+    },
+    "D": {
+      "item": "orionstech:inconel_718_rod"
+    },
+    "F": {
+      "item": "orionstech:inconel_718_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:inconel_718_rotor"
+  }
+}

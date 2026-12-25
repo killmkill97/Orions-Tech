@@ -239,7 +239,7 @@ public final class RocketSealedSpace {
     }
 
     private static BlockState displayedState(RocketStructure.Part part, HolderLookup<Block> blocksRegistry) {
-        if (blocksRegistry != null && part.state().is(NFContent.ROCKET_FUEL_TANK.get())) {
+        if (blocksRegistry != null && NFContent.isRocketTank(part.state())) {
             return RocketFuelTankBlockEntity.readDisplayedState(part.state(), part.blockEntityData(), blocksRegistry);
         }
         return part.state();

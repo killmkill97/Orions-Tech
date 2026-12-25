@@ -22,12 +22,21 @@ public final class SingleMachineMenu extends AbstractContainerMenu implements de
     private final SingleMachineBlockEntity machine;
     private final MachineKind kind;
     private final MachineLayout layout;
-    public SingleMachineMenu(int id,Inventory inventory,RegistryFriendlyByteBuf buffer){this(id,inventory,buffer.readBlockPos());}
-    private SingleMachineMenu(int id,Inventory inventory,BlockPos pos){this(id,inventory,pos,inventory.player.level().getBlockEntity(pos));}
+    public SingleMachineMenu(int id,Inventory inventory,RegistryFriendlyByteBuf buffer){
+        this(id,inventory,buffer.readBlockPos(),buffer.isReadable()?buffer.readEnum(MachineKind.class):null);
+    }
+    private SingleMachineMenu(int id,Inventory inventory,BlockPos pos,MachineKind syncedKind){
+        this(id,inventory,pos,inventory.player.level().getBlockEntity(pos),syncedKind);
+    }
     public SingleMachineMenu(int id,Inventory inventory,BlockPos pos,BlockEntity blockEntity){
+        this(id,inventory,pos,blockEntity,null);
+    }
+    private SingleMachineMenu(int id,Inventory inventory,BlockPos pos,BlockEntity blockEntity,MachineKind syncedKind){
         super(ModMenus.SINGLE_MACHINE.get(),id);
-        this.pos=pos;machine=blockEntity instanceof SingleMachineBlockEntity single?single:null;
-        kind=machine!=null?machine.kind():inventory.player.level().getBlockState(pos).getBlock() instanceof SingleMachineBlock block?block.kind():MachineKind.BENDER;
+        this.pos=pos;
+        // The menu can arrive before the block update. Its slot counts must match the server immediately.
+        machine=blockEntity instanceof SingleMachineBlockEntity single && (syncedKind==null||single.kind()==syncedKind)?single:null;
+        kind=syncedKind!=null?syncedKind:machine!=null?machine.kind():inventory.player.level().getBlockState(pos).getBlock() instanceof SingleMachineBlock block?block.kind():MachineKind.BENDER;
         layout=new MachineLayout(kind);
         boolean remote=inventory.player.level().isClientSide;
         machineInventory=machine==null||remote?new SimpleContainer(kind.itemSlots()):machine;
@@ -44,6 +53,7 @@ public final class SingleMachineMenu extends AbstractContainerMenu implements de
     }
     public boolean hasModule(){return machine!=null && machine.module()!=null;}
     public MachineKind kind(){return kind;}
+    public SingleMachineBlockEntity machine(){return machine;}
     public MachineLayout layout(){return layout;}
     public FluidStack fluid(int tank){
         if(tank<0||tank>=kind.fluidSlots())return FluidStack.EMPTY;

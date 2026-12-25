@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 1024,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_stress_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_robot_arm",
+      "count": 1
+    },
+    {
+      "item": "orionstech:duralumin_plate",
+      "count": 4
+    },
+    {
+      "item": "orionstech:duralumin_ring",
+      "count": 1
+    },
+    {
+      "item": "orionstech:duralumin_rod",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:integrated_metal_manipulation_casing",
+      "count": 2
+    }
+  ]
+}

@@ -38,6 +38,19 @@ public abstract class RocketLoaderBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
+    // Re-evaluate saved pipe arms on the first server tick, after capabilities are available.
+    public static void refreshPipes(net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean items) {
+        for (var side : net.minecraft.core.Direction.values()) {
+            var neighbor = pos.relative(side);
+            if (!level.hasChunkAt(neighbor)) continue;
+            var block = level.getBlockState(neighbor).getBlock();
+            if (items ? block instanceof dev.oriontech.neoforge.itempipe.ItemPipeBlock
+                    : block instanceof dev.oriontech.neoforge.pipe.PipeBlock) {
+                level.scheduleTick(neighbor, block, 1);
+            }
+        }
+    }
+
     public static boolean isLoading(BlockState state) {
         return state.hasProperty(LOADING) && state.getValue(LOADING);
     }

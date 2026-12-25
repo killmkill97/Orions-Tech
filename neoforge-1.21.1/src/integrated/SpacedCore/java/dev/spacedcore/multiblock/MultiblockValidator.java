@@ -20,6 +20,12 @@ public final class MultiblockValidator {
 
     public static MultiblockScanResult validate(ServerLevel level, BlockPos controllerPos,
                                                 Direction facing, MachineDefinition definition) {
+        return scan(level, controllerPos, facing, definition, false);
+    }
+
+    // Construction must find existing compatible hatches even beyond the first missing block.
+    static MultiblockScanResult scan(ServerLevel level, BlockPos controllerPos, Direction facing,
+                                    MachineDefinition definition, boolean collectAllParts) {
         List<Component> errors = new ArrayList<>();
         List<BlockPos> parts = new ArrayList<>();
         Map<PartRole, Integer> counts = new EnumMap<>(PartRole.class);
@@ -32,7 +38,9 @@ public final class MultiblockValidator {
                     BlockPos pos = toWorldPos(controllerPos, facing, definition.controllerOffset(), x, y, z);
                     if (kd == null) { errors.add(Component.literal("Undefined pattern key '" + key + "'")); continue; }
                     if (!level.hasChunkAt(pos) || !matches(level, pos, key, kd, definition, parts, counts)) {
-                        errors.add(Component.literal("Invalid block at " + formatPos(pos) + " for key '" + key + "'"));
+                        Component error = Component.literal("Invalid block at " + formatPos(pos) + " for key '" + key + "'");
+                        if (!collectAllParts) return MultiblockScanResult.missing(definition.id(), error);
+                        errors.add(error);
                     }
                 }
             }
@@ -50,6 +58,11 @@ public final class MultiblockValidator {
                 Map.copyOf(counts), List.copyOf(errors));
     }
 
+    public static PartRole itemRole(dev.kmutliblock.block.entity.ItemBusBlockEntity bus) {
+        return bus.role() == dev.kmutliblock.multiblock.PartRole.ITEM_INPUT
+                ? PartRole.ITEM_INPUT : PartRole.ITEM_OUTPUT;
+    }
+
     private static boolean matches(ServerLevel level, BlockPos pos, char key, KeyDefinition kd,
                                    MachineDefinition definition, List<BlockPos> parts,
                                    Map<PartRole, Integer> counts) {
@@ -60,30 +73,30 @@ public final class MultiblockValidator {
             if (definition.id().equals(NFContent.CELESTIAL_CONTROL_TOWER_ID)) return state.is(NFContent.CELESTIAL_CONTROL_TOWER.get());
             return false;
         }
-        BlockEntity be = level.getBlockEntity(pos);
-        if (state.getBlock() instanceof dev.oriontech.neoforge.laser.LaserPorts.Input input
-                && be instanceof dev.kmutliblock.block.entity.EnergyInputHatchBlockEntity && definition.replaceableKeys().contains(key)) {
-            PartRole role = PartRole.ENERGY_INPUT;
+        BlockEntity be = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+        if (definition.replaceableKeys().contains(key) && be != null) {
+            PartRole role = null;
+            dev.spacedcore.voltage.NFVoltageTier tier = null;
+            if (be instanceof dev.kmutliblock.block.entity.ItemBusBlockEntity bus && bus.isAvailableForMultiblock()) {
+                role = itemRole(bus);
+                tier = dev.spacedcore.voltage.NFVoltageTier.values()[bus.tier().ordinal()];
+            } else if (be instanceof dev.kmutliblock.block.entity.EnergyInputHatchBlockEntity input
+                    && input.isAvailableForMultiblock()) {
+                role = PartRole.ENERGY_INPUT;
+                tier = dev.spacedcore.voltage.NFVoltageTier.values()[input.tier().ordinal()];
+            } else if (be instanceof MultiblockPart part && part.isAvailableForMultiblock()) {
+                role = part.role();
+                tier = part.tier();
+            }
             var allowed = definition.keyAllowedParts().get(key);
             var range = definition.keyVoltageRanges().get(key);
-            var tier = dev.spacedcore.voltage.NFVoltageTier.values()[input.tier().ordinal()];
-            if ((definition.allowedParts().isEmpty() || definition.allowedParts().contains(role))
+            if (role != null && (definition.allowedParts().isEmpty() || definition.allowedParts().contains(role))
                     && (allowed == null || allowed.isEmpty() || allowed.contains(role))
                     && (range == null || range.contains(tier))) {
                 parts.add(pos.immutable());
                 counts.merge(role, 1, Integer::sum);
                 return true;
             }
-        }
-        SetPart:
-        if (definition.replaceableKeys().contains(key) && be instanceof MultiblockPart part
-                && part.isAvailableForMultiblock()) {
-            if (!definition.allowedParts().isEmpty() && !definition.allowedParts().contains(part.role())) break SetPart;
-            java.util.Set<PartRole> allowed = definition.keyAllowedParts().get(key);
-            if (allowed != null && !allowed.isEmpty() && !allowed.contains(part.role())) break SetPart;
-            VoltageTierRange range = definition.keyVoltageRanges().get(key);
-            if (range != null && !range.contains(part.tier())) break SetPart;
-            parts.add(pos.immutable()); counts.merge(part.role(), 1, Integer::sum); return true;
         }
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return kd.blocks().contains(id) || kd.tags().stream().anyMatch(state::is);

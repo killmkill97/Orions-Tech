@@ -2,6 +2,13 @@ package dev.kmutliblock.block;
 
 import com.mojang.serialization.MapCodec;
 import dev.kmutliblock.block.entity.EnergyOutputHatchBlockEntity;
+import dev.kmutliblock.menu.EnergyInputHatchMenu;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import dev.kmutliblock.voltage.NFVoltageTier;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -76,6 +83,16 @@ public class EnergyOutputHatchBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new EnergyOutputHatchBlockEntity(pos, state);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof EnergyOutputHatchBlockEntity hatch) || hatch.isLaserOutput())
+            return InteractionResult.PASS;
+        if (player instanceof ServerPlayer server)
+            server.openMenu(new SimpleMenuProvider((id, inv, p) -> new EnergyInputHatchMenu(id, inv, hatch), getName()),
+                    buf -> { buf.writeVarInt(tier.ordinal()); buf.writeBoolean(false); });
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

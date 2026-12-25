@@ -1,5 +1,6 @@
 package dev.kmutliblock.multiblock;
 
+import dev.oriontech.neoforge.pressure.PressureRequirement;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,13 @@ public final class MachineDefinition {
     private final Map<String, VariableDefinition> variables;
     private final ResourceLocation machineFrontTexture;
     private final ResourceLocation machineBaseTexture;
+    private final PressureRequirement pressure;
+    private final long microHuPerFe;
+    private final int heatCapacity;
+    public long microHuPerFe() { return microHuPerFe; }
+    public int heatCapacity() { return heatCapacity; }
+
+    public PressureRequirement pressure() { return pressure; }
 
     public MachineDefinition(ResourceLocation id, ResourceLocation controllerMachineId, Component displayName,
             Map<String, StructureDefinition> structures, Map<String, VariableDefinition> variables) {
@@ -24,6 +32,17 @@ public final class MachineDefinition {
     public MachineDefinition(ResourceLocation id, ResourceLocation controllerMachineId, Component displayName,
             Map<String, StructureDefinition> structures, Map<String, VariableDefinition> variables,
             ResourceLocation machineFrontTexture, ResourceLocation machineBaseTexture) {
+        this(id, controllerMachineId, displayName, structures, variables, machineFrontTexture, machineBaseTexture, null, 0, 0);
+    }
+
+    public MachineDefinition(ResourceLocation id, ResourceLocation controllerMachineId, Component displayName,
+            Map<String, StructureDefinition> structures, Map<String, VariableDefinition> variables,
+            ResourceLocation machineFrontTexture, ResourceLocation machineBaseTexture, PressureRequirement pressure,
+            int heatCapacity, long microHuPerFe) {
+        if (heatCapacity < 0 || microHuPerFe < 0) throw new IllegalArgumentException("Invalid thermal parameters");
+        this.heatCapacity = heatCapacity;
+        this.microHuPerFe = microHuPerFe;
+        this.pressure = pressure;
         if (structures.isEmpty()) throw new IllegalArgumentException("A multiblock needs at least one structure");
         this.id = id;
         this.controllerMachineId = controllerMachineId;

@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import dev.oriontech.neoforge.registry.ModSuperStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.item.component.CustomData;
 
 import java.util.List;
 
@@ -65,12 +63,8 @@ public final class SuperChestBlock extends SuperStorageBlock {
     @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         ItemStack drop = new ItemStack(this);
         if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof SuperChestBlockEntity chest) {
-            if (chest.storedCount() > 0) {
-                CompoundTag contents = new CompoundTag();
-                contents.put("Key", chest.storedItem().save(params.getLevel().registryAccess()));
-                contents.putInt("Count", chest.storedCount());
-                drop.set(ModSuperStorage.CHEST_CONTENT.get(), CustomData.of(contents));
-            }
+            var contents = chest.storedContents();
+            if (!contents.isEmpty()) drop.set(ModSuperStorage.CHEST_CONTENT.get(), contents);
             if (chest.voidMode()) drop.set(ModSuperStorage.CHEST_VOID_MODE.get(), true);
         }
         return List.of(drop);

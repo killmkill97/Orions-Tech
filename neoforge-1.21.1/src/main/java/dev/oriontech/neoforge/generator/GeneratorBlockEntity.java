@@ -3,6 +3,9 @@ package dev.oriontech.neoforge.generator;
 import dev.gridengineering.energy.*;
 import dev.oriontech.neoforge.machine.PowerTier;
 import dev.oriontech.neoforge.registry.ModGenerators;
+import dev.oriontech.neoforge.redstone.*;
+import dev.oriontech.neoforge.tool.MachineWorkControl;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,7 +21,31 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import java.util.*;
 
-public final class GeneratorBlockEntity extends BlockEntity implements InternalPowerEndpoint, ConfiguredPowerSource, MenuProvider {
+public final class GeneratorBlockEntity extends BlockEntity implements InternalPowerEndpoint, ConfiguredPowerSource, MenuProvider, ControlHost {
+    private ControlFaces controls;
+    @Override public Control control(Direction side){return controls==null?null:controls.get(side);}
+    @Override public void setControl(Direction side,Control port){
+        if(controls==null)controls=new ControlFaces(this);
+        controls.set(side,port);
+        if(controls.mask()==0)controls=null;
+        setChanged();
+        if(level instanceof ServerLevel server){
+            server.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
+            server.updateNeighborsAt(worldPosition,getBlockState().getBlock());
+        }
+    }
+    int moduleCount(){return controls==null?0:Integer.bitCount(controls.mask());}
+    public boolean redstonePaused(){return controls!=null && controls.paused;}
+    private void publish(){
+        if(controls==null)return;
+        var reason=switch(status){
+            case 3 -> Control.Reason.OUTPUT_FULL;
+            case 6 -> MachineWorkControl.manual(this)?Control.Reason.MANUAL:Control.Reason.REDSTONE;
+            default -> null;
+        };
+        int watts=Math.toIntExact(buffer.generated());
+        controls.publish(new Control.Sample(watts>0,reason,0,0,0,0,buffer.energy(),watts));
+    }
     public static final int FUEL_CAPACITY = 8000;
     private final GeneratorBuffer buffer = new GeneratorBuffer();
     private long deliveryLimit;
@@ -63,9 +90,12 @@ public final class GeneratorBlockEntity extends BlockEntity implements InternalP
         return found;
     }
     public static void tick(ServerLevel level, BlockPos pos, BlockState state, GeneratorBlockEntity generator) {
+        if(generator.controls!=null)generator.controls.sampleInput();
         if(dev.oriontech.neoforge.tool.MachineWorkControl.paused(generator)){
             generator.buffer.generate(0,1,1,generator.tier.voltage(),generator.capacity());
-            generator.status=6;dev.oriontech.neoforge.tool.MachineWorkControl.deactivate(generator);return;
+            generator.status=6;MachineWorkControl.deactivate(generator);
+            generator.publish();
+            return;
         }
         var found = generator.recipe(generator.fuel.getFluid().getFluid());
         int used=0;
@@ -97,6 +127,7 @@ public final class GeneratorBlockEntity extends BlockEntity implements InternalP
                 : generator.fuel.getFluidAmount() < found.value().fluidAmount() ? 4 : 5;
         if (state.getValue(GeneratorBlock.ACTIVE) != active) level.setBlock(pos, state.setValue(GeneratorBlock.ACTIVE, active), 3);
         if (active) generator.setChanged();
+        generator.publish();
     }
     private long tick() { return level == null ? 0 : level.getGameTime(); }
     @Override public long receiveInternalPower(Direction side, long amount, boolean simulate) { return 0; }
@@ -115,10 +146,29 @@ public final class GeneratorBlockEntity extends BlockEntity implements InternalP
     @Override public Component getDisplayName() { return Component.translatable(getBlockState().getBlock().getDescriptionId()); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new GeneratorMenu(id, inventory, worldPosition); }
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        if(controls!=null)tag.put("ControlFaces",controls.save());
         super.saveAdditional(tag, registries); tag.putLong("DeliveryLimit",deliveryLimit); tag.putLong("BurnRemaining",burn.remaining());tag.putLong("BurnRate",burn.perTick());tag.putInt("BurnParallels",burn.parallels());tag.putLong("Energy", buffer.energy()); tag.put("Fuel", fuel.writeToNBT(registries, new CompoundTag()));
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        controls=tag.contains("ControlFaces")?ControlFaces.load(this,tag.getCompound("ControlFaces")):null;
         super.loadAdditional(tag, registries); deliveryLimit=Math.clamp(tag.getLong("DeliveryLimit"),tier.voltage(),Integer.MAX_VALUE); buffer.restore(tag.getLong("Energy"), capacity());burn.restore(tag.getLong("BurnRemaining"),tag.getLong("BurnRate"),tag.getInt("BurnParallels")); fuel.readFromNBT(registries, tag.getCompound("Fuel")); recipeCache.clear();
+    }
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){
+        var tag=new CompoundTag();
+        tag.putInt("ModuleMask",controls==null?0:controls.mask());
+        return tag;
+    }
+    @Override public void handleUpdateTag(CompoundTag tag,HolderLookup.Provider lookup){
+        int mask=tag.getInt("ModuleMask");
+        if(mask==(controls==null?0:controls.mask()))return;
+        controls=mask==0?null:new ControlFaces(this);
+        if(controls!=null)controls.restoreMask(mask);
+        requestModelDataUpdate();
+        if(level!=null && level.isClientSide)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),8);
+    }
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}
+    @Override public void onDataPacket(net.minecraft.network.Connection connection,ClientboundBlockEntityDataPacket packet,HolderLookup.Provider lookup){
+        handleUpdateTag(packet.getTag(),lookup);
     }
 }
 

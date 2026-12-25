@@ -41,6 +41,9 @@ public final class ModOreProcessing {
     public static final DeferredItem<Item> RAW_COAL=ModItems.ITEMS.registerSimpleItem("raw_coal");
     public static final DeferredItem<Item> RAW_SULFUR=ModItems.ITEMS.registerSimpleItem("raw_sulfur");
     public static final DeferredItem<Item> RAW_REDSTONE=ModItems.ITEMS.registerSimpleItem("raw_redstone");
+    public static final DeferredItem<Item> RAW_MAGNESIUM=ModItems.ITEMS.registerSimpleItem("raw_magnesium");
+    public static final DeferredItem<Item> RAW_PLATINUM=ModItems.ITEMS.registerSimpleItem("raw_platinum");
+    public static final DeferredItem<Item> RAW_ZIRCONIUM=ModItems.ITEMS.registerSimpleItem("raw_zirconium");
     public static final List<Source> SOURCES=sources();
     private static List<Source> sources(){
         var result=new ArrayList<Source>();for(var ore:ModOres.ORES)result.add(new Source(ore.metal(),ore.tint(),()->ore.raw().get(),ore.crushed(),false));
@@ -48,7 +51,10 @@ public final class ModOreProcessing {
         result.add(extra("neodymium",MetalTints.NEODYMIUM,()->ModItems.RAW_NEODYMIUM.get()));
         result.add(byproduct("chromium",MetalTints.CHROMIUM));result.add(byproduct("manganese",MetalTints.MANGANESE));result.add(byproduct("molybdenum",MetalTints.MOLYBDENUM));
         result.add(byproduct("lithium",MetalTints.LITHIUM));
-        result.add(byproduct("magnesium",MetalTints.MAGNESIUM));
+        // Keep the existing magnesium byproduct yields when processing asteroid ore.
+        result.add(new Source("magnesium",MetalTints.MAGNESIUM,RAW_MAGNESIUM,ModItems.ITEMS.registerSimpleItem("crushed_raw_magnesium"),true));
+        result.add(extra("platinum",MetalTints.PLATINUM,RAW_PLATINUM));
+        result.add(extra("zirconium",MetalTints.ZIRCONIUM,RAW_ZIRCONIUM));
         result.add(byproduct("antimony",MetalTints.ANTIMONY));
         result.add(byproduct("bismuth",MetalTints.BISMUTH));
         result.add(byproduct("niobium",MetalTints.NIOBIUM));

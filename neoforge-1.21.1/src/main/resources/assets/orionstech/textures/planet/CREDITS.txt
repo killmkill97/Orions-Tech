@@ -1,0 +1,9 @@
+Planetary maps by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+2K Mercury, Venus Atmosphere, Earth Day Map, Earth Night Map, Earth Clouds,
+Moon, Mars, Jupiter, Saturn, Saturn Ring Alpha, Uranus, Neptune and Stars Milky Way.
+The JPEG maps were converted to PNG for Minecraft. The renderer applies
+rotation, illumination, atmospheric shading and cloud animation at runtime.

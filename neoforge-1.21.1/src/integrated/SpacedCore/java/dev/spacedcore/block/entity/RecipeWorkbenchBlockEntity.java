@@ -38,7 +38,7 @@ public final class RecipeWorkbenchBlockEntity extends BlockEntity implements Con
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.spaced_core.recipe_workbench");
+        return getBlockState().getBlock().getName();
     }
 
     @Nullable

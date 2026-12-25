@@ -12,6 +12,8 @@ public abstract class TransformerCurrentMixin {
   var source = level.getBlockEntity(pos);
   ((WireSourceView)result.getReturnValue()).orionstech$demandLimited(source instanceof TransformerBlockEntity
           || source instanceof dev.oriontech.neoforge.diode.DiodeBlockEntity
+          || source instanceof dev.oriontech.neoforge.grid.PrecisionEnergyRegulator.Unit
+          || source instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity
           || source instanceof dev.kmutliblock.block.entity.EnergyOutputHatchBlockEntity
                             || source instanceof dev.oriontech.neoforge.generator.GeneratorBlockEntity generator && generator.usesFractionalOutput());
  }

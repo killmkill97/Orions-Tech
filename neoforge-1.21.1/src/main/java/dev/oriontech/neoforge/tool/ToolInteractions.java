@@ -23,15 +23,17 @@ public final class ToolInteractions {
     public static boolean wrenchTarget(BlockState state){
         var block=state.getBlock();
         if(block instanceof dev.gridengineering.block.WireBlock)return false;
-        return state.is(WRENCH_BLOCKS)||block instanceof SingleMachineBlock||block instanceof dev.oriontech.neoforge.pump.Pump.PumpBlock||block instanceof BoilerBlock||block instanceof GeneratorBlock
+        return state.is(WRENCH_BLOCKS)||block instanceof dev.oriontech.neoforge.heat.CoolingFan || block instanceof SingleMachineBlock||block instanceof dev.oriontech.neoforge.pump.Pump.PumpBlock||block instanceof BoilerBlock||block instanceof GeneratorBlock
             ||block instanceof dev.oriontech.neoforge.pipe.PipeBlock||block instanceof dev.oriontech.neoforge.itempipe.ItemPipeBlock||block instanceof dev.spacedcore.block.FluidPipeBlock
             ||block instanceof dev.oriontech.neoforge.tank.FluidTankBlock||block instanceof dev.oriontech.neoforge.superstorage.SuperTankBlock||block instanceof dev.oriontech.neoforge.superstorage.SuperChestBlock||block instanceof dev.spacedcore.block.FluidTankBlock||block instanceof dev.oriontech.neoforge.me.MeHatches.MeBlock||block instanceof dev.oriontech.neoforge.voidstorage.VoidStorage.StorageBlock||block instanceof dev.oriontech.neoforge.voidfluidstorage.VoidFluidStorage.StorageBlock
             ||block instanceof dev.spacedcore.block.CreativeFluidTankBlock
             ||block instanceof dev.kmutliblock.block.ItemBusBlock||block instanceof dev.kmutliblock.block.FluidHatchBlock
             ||block instanceof dev.kmutliblock.block.EnergyInputHatchBlock||block instanceof dev.kmutliblock.block.EnergyOutputHatchBlock
+            ||block instanceof dev.oriontech.neoforge.databank.DataAccessHatch || block instanceof dev.spacedcore.snet.SNetHatch
+            ||block instanceof dev.oriontech.neoforge.heat.HeatHatch || block instanceof dev.oriontech.neoforge.pressure.PressureHatch||block instanceof dev.oriontech.neoforge.pipe.NetworkPipe
             ||block instanceof dev.kmutliblock.block.ParallelHatchBlock
             ||block instanceof dev.spacedcore.block.ItemBusBlock||block instanceof dev.spacedcore.block.FluidHatchBlock
-            ||block instanceof dev.spacedcore.block.EnergyInputHatchBlock;
+            ||block instanceof dev.spacedcore.block.EnergyInputHatchBlock||block instanceof dev.spacedcore.block.RoomBridgeBlock;
     }
     public static void hammer(PlayerInteractEvent.RightClickBlock event){
         var stack=event.getItemStack();var player=event.getEntity();
@@ -50,6 +52,16 @@ public final class ToolInteractions {
     public static void drops(BlockDropsEvent event){
         if(!(event.getTool().getItem() instanceof MachineToolItem tool)||tool.kind()!=MachineToolItem.Kind.WRENCH||!wrenchTarget(event.getState()))return;
         var be=event.getBlockEntity();
+        // The block carries its reserve and onRemove drops the cells separately.
+        if (be instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity) return;
+        // The native bus drop stores bulk counts separately. Keep it intact instead of spawning
+        // oversized item entities or thousands of loose stacks, and never drop the contents twice.
+        if (be instanceof dev.kmutliblock.block.entity.ItemBusBlockEntity bus && bus.bulkCapacity() > 0) {
+            for (var entry : bus.storedItems()) {
+                var stack = entry.getValue();
+                if (stack.getCount() > stack.getMaxStackSize()) return;
+            }
+        }
         // 외부 해치/버스는 원래 내용물을 블록 아이템 NBT에 싣는다. 이번 철거는 빈 기계와 별도 아이템만 반환한다.
         // 일반 유체 탱크는 유체를 tank_fluid 아이템 컴포넌트로 보존하므로 이 초기화 대상에서 제외한다.
         boolean preserveTankContents=event.getState().getBlock() instanceof dev.oriontech.neoforge.me.MeHatches.MeBlock||event.getState().getBlock() instanceof dev.oriontech.neoforge.tank.FluidTankBlock||event.getState().getBlock() instanceof dev.oriontech.neoforge.superstorage.SuperTankBlock||event.getState().getBlock() instanceof dev.oriontech.neoforge.superstorage.SuperChestBlock||event.getState().getBlock() instanceof dev.oriontech.neoforge.voidstorage.VoidStorage.StorageBlock||event.getState().getBlock() instanceof dev.oriontech.neoforge.voidfluidstorage.VoidFluidStorage.StorageBlock;

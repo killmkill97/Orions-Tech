@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:titanium_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:inconel_718_plate",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:space_casing",
+      "count": 2
+    }
+  ]
+}

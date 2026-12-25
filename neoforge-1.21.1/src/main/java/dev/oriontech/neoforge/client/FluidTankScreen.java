@@ -63,7 +63,8 @@ public final class FluidTankScreen extends AbstractContainerScreen<FluidTankMenu
     private void updateButtons() {
         if(previous==null) return;
         previous.active=page>0;next.active=page+1<pages();
-        sourceMode.active=menu.trash();trashMode.active=!menu.trash();
+        sourceMode.active=!SlotFilterClient.readOnly() && menu.trash();
+        trashMode.active=!SlotFilterClient.readOnly() && !menu.trash();
     }
     @Override protected void containerTick() {super.containerTick();updateButtons();}
     private int rowAt(double x,double y) {
@@ -78,14 +79,14 @@ public final class FluidTankScreen extends AbstractContainerScreen<FluidTankMenu
         return x>=fluidSlotX() && x<fluidSlotX()+16 && y>=fluidSlotY() && y<fluidSlotY()+16;
     }
     @Override public boolean mouseClicked(double x,double y,int button) {
-        if(menu.creative()&&button==0) {
+        if(menu.creative()&&button==0&&!SlotFilterClient.readOnly()) {
             int index=rowAt(x,y);
             if(index>=0) {
                 PacketDistributor.sendToServer(new SelectTankFluidPayload(menu.containerId,BuiltInRegistries.FLUID.getKey(filtered.get(index))));
                 return true;
             }
         }
-        if((button==0||button==1)&&overFluidSlot(x,y)) {
+        if(!SlotFilterClient.readOnly()&&(button==0||button==1)&&overFluidSlot(x,y)) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId,2);return true;
         }
         return super.mouseClicked(x,y,button);

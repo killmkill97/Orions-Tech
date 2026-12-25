@@ -1,7 +1,6 @@
 #version 150
 
 // 화면 왜곡 렌즈 (웜홀 + 공허 거품 리디자인)
-// 유니폼은 기존 void_distortion.json과 같다. 이 파일만 교체하면 된다.
 // wormholeLens는 이전 리디자인 그대로이고, 공허 거품(Wormhole < 0.5)은 bubbleLens로 바뀌었다.
 
 uniform sampler2D Scene;
@@ -10,6 +9,7 @@ uniform vec2 Center;
 uniform vec2 Radius;
 uniform float Time;
 uniform float Wormhole;
+uniform float SlotIcon;
 uniform float InnerRadius;
 uniform float DepthTest;
 uniform float CenterDepth;
@@ -86,8 +86,10 @@ vec4 wormholeLens(vec2 p, float r, float holeEdge) {
     vec3 col = sceneAt(rotate(dir, twist) * rs);
     col *= 1.0 - 0.8 * (1.0 - smoothstep(0.0, 0.55, r));
 
-    float ring = exp(-pow(abs(r - 0.66) / 0.04, 2.0));
-    float halo = exp(-pow(abs(r - 0.66) / 0.20, 2.0));
+    // Keep the bright rim just inside the 20 px icon, with one pixel for the halo.
+    float ringRadius = mix(0.66, 0.90, SlotIcon);
+    float ring = exp(-pow(abs(r - ringRadius) / mix(0.04, 0.055, SlotIcon), 2.0));
+    float halo = exp(-pow(abs(r - ringRadius) / mix(0.20, 0.10, SlotIcon), 2.0));
     col += tint * (ring + halo * 0.15) + vec3(0.85, 0.93, 1.00) * ring * 0.6;
     return vec4(col, clamp(max(influence, max(ring, halo * 0.4)), 0.0, 1.0));
 }
@@ -95,7 +97,7 @@ vec4 wormholeLens(vec2 p, float r, float holeEdge) {
 // 공허 거품 렌즈 (리디자인): 비눗방울처럼 맑고 가벼운 워프 거품.
 // 웜홀이 "어두운 중심 + 고리"라면, 거품은 "투명한 구 + 간섭색 막"으로 구분한다.
 vec4 bubbleLens(vec2 p, float r) {
-    const float EDGE = 0.84;                       // 거품 표면 반지름 (바깥은 광휘 영역)
+    float EDGE = mix(0.84, 0.94, SlotIcon);
     float u = r / EDGE;                            // 표면 = 1
     float uc = min(u, 1.0);
     float ang = r > 0.00001 ? atan(p.y, p.x) : 0.0;
@@ -135,7 +137,7 @@ vec4 bubbleLens(vec2 p, float r) {
               + 0.05 * sin(ang * 4.0 + TAU * Time / 8.0);
     vec3 tint = mix(vec3(0.85, 0.93, 1.00), film(hue), 0.75);
     float fres = pow(uc, 5.0);
-    float band = exp(-pow(abs(u - 0.955) / 0.04, 2.0));
+    float band = exp(-pow(abs(u - 0.955) / mix(0.04, 0.055, SlotIcon), 2.0));
     col += tint * (fres * 0.30 + band * 0.65);
 
     // 비눗방울의 반사광: 왼쪽 위의 주된 하이라이트와 오른쪽 아래의 옅은 보조 반사

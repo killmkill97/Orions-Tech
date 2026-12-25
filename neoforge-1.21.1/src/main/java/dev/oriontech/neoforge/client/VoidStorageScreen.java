@@ -20,7 +20,7 @@ public final class VoidStorageScreen extends AbstractContainerScreen<VoidStorage
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button==0&&x>=leftPos+226&&x<leftPos+238&&y>=topPos+22&&y<topPos+202){dragging=true;drag(y);return true;}
         int slot=at(x,y);if(slot>=0){
-            if((button==0||button==1)&&menu.view.loaded[slot])PacketDistributor.sendToServer(new StoragePackets.Request(menu.containerId,menu.session,menu.view.epoch,menu.view.row,slot,button,hasShiftDown(),menu.view.keyVersions[slot]));
+            if(!SlotFilterClient.readOnly()&&(button==0||button==1)&&menu.view.loaded[slot])PacketDistributor.sendToServer(new StoragePackets.Request(menu.containerId,menu.session,menu.view.epoch,menu.view.row,slot,button,hasShiftDown(),menu.view.keyVersions[slot]));
             return true;
         }return super.mouseClicked(x,y,button);
     }

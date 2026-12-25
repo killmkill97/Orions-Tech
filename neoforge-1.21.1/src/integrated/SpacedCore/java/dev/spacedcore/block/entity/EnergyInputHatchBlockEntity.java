@@ -27,7 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** Standalone FE input hatch used by Spaced Core. */
 public final class EnergyInputHatchBlockEntity extends BlockEntity
-        implements dev.oriontech.neoforge.laser.StoredHatchPower, MultiblockPart, MenuProvider, IMenuProviderExtension, IEnergyStorage {
+        implements dev.oriontech.neoforge.laser.StoredHatchPower, MultiblockPart, MenuProvider, IMenuProviderExtension, IEnergyStorage,
+        dev.gridengineering.energy.InternalPowerEndpoint, dev.gridengineering.energy.VoltageAwarePowerSink {
     public static final int CAPACITY = 262_140;
     private static final String STORED_TAG = "StoredEnergy";
     private int storedEnergy;
@@ -114,7 +115,9 @@ public final class EnergyInputHatchBlockEntity extends BlockEntity
         return receiveEnergy((int) Math.min(Integer.MAX_VALUE, Math.max(0, amount)), simulate);
     }
     public long receiveInternalPower(Direction side, long amount, long voltage, boolean simulate) {
-        return receiveInternalPower(side, amount, simulate);
+        long accepted = receiveInternalPower(side, amount, simulate);
+        if (!simulate && accepted > 0) dev.oriontech.neoforge.machine.MachineHazards.received(this, accepted, voltage);
+        return accepted;
     }
     public long extractInternalPower(Direction side, long amount, boolean simulate) {
         return extractEnergy((int) Math.min(Integer.MAX_VALUE, Math.max(0, amount)), simulate);

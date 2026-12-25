@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:copper_zinc_alumina_catalyst",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:kerosene",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:hydrogen",
+      "amount": 200
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:refined_kerosene",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 200
+}

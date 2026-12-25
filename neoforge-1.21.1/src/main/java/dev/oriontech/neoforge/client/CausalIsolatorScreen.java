@@ -18,6 +18,7 @@ public final class CausalIsolatorScreen extends AbstractContainerScreen<Menu> {
     private final List<Row> all = new ArrayList<>();
     private List<Row> rows = List.of();
     private EditBox search;
+    private Button mode;
     private int first;
     private boolean dragging, selectedOnly;
 
@@ -51,11 +52,17 @@ public final class CausalIsolatorScreen extends AbstractContainerScreen<Menu> {
             b.setMessage(viewText());
             filter(true);
         }).bounds(leftPos + 172, topPos + 25, 72, 19).build());
-        addRenderableWidget(Button.builder(modeText(), b -> {
+        mode = addRenderableWidget(Button.builder(modeText(), b -> {
             edit(Menu.MODE);
             b.setMessage(modeText());
         }).bounds(leftPos + 8, topPos + 199, 100, 19)
                 .tooltip(Tooltip.create(text("mode_hint"))).build());
+    }
+
+    void clearFilters() {
+        edit(Menu.CLEAR_FILTERS);
+        mode.setMessage(modeText());
+        filter(true);
     }
 
     private Component viewText() { return text(selectedOnly ? "selected" : "all"); }

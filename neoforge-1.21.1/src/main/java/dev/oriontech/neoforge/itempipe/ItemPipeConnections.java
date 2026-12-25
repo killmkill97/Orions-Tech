@@ -1,5 +1,6 @@
 package dev.oriontech.neoforge.itempipe;
 import dev.oriontech.neoforge.pipe.PipePort;
+import dev.oriontech.neoforge.pipe.PrecisionValve;
 
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
@@ -12,11 +13,15 @@ public final class ItemPipeConnections {
     public enum Action { CUT,RESTORED,EXTENDED,RETRACTED }
     public static boolean hasTarget(Level level,BlockPos pos,Direction d){
         var other=pos.relative(d);return level.hasChunkAt(other)&&(dev.oriontech.neoforge.wormhole.WormholeLinks.surface(level,other,d.getOpposite())||level.getBlockState(other).getBlock() instanceof ItemPipeBlock
+            ||PrecisionValve.itemPort(level.getBlockState(other),d)
             ||level.getCapability(Capabilities.ItemHandler.BLOCK,other,d.getOpposite())!=null);
     }
     public static boolean linked(BlockState from,BlockState to,Direction d){
-        return from.getBlock() instanceof ItemPipeBlock&&to.getBlock() instanceof ItemPipeBlock
-            &&ItemPipeBlock.port(from,d)!=PipePort.NONE&&ItemPipeBlock.port(to,d.getOpposite())!=PipePort.NONE;
+        return open(from,d)&&open(to,d.getOpposite());
+    }
+    private static boolean open(BlockState state,Direction side){
+        return state.getBlock() instanceof ItemPipeBlock ? ItemPipeBlock.port(state,side)!=PipePort.NONE
+                : PrecisionValve.itemPort(state,side);
     }
     public static PipePort visible(ServerLevel level,BlockPos pos,BlockState state,Direction d){
         var own=ItemPipeConnectionData.get(level).at(pos);
@@ -26,13 +31,21 @@ public final class ItemPipeConnections {
             var neighbor=level.getBlockState(next).getBlock();
             if(neighbor instanceof ItemPipeBlock&&ItemPipeConnectionData.get(level).at(next).cut(d.getOpposite()))return PipePort.NONE;
         }
-        var mode=own.mode(d,ItemPipeBlock.port(state,d));
-        boolean legacyArm=!own.known(d)&&(ItemPipeBlock.port(state,d)==PipePort.INPUT||ItemPipeBlock.port(state,d)==PipePort.OUTPUT);
-        return hasTarget(level,pos,d)||own.extended(d)||legacyArm?mode:PipePort.NONE;
+        return hasTarget(level,pos,d) || own.extended(d) ? own.mode(d,PipePort.AUTO) : PipePort.NONE;
+    }
+    public static PipePort mode(ServerLevel level, BlockPos pos, BlockState state, Direction face) {
+        return ItemPipeBlock.port(state, face) == PipePort.NONE ? PipePort.NONE
+                : ItemPipeConnectionData.get(level).at(pos).mode(face, PipePort.AUTO);
     }
     public static BlockState refreshed(ServerLevel level,BlockPos pos,BlockState state){
-        for(var d:Direction.values())state=state.setValue(ItemPipeBlock.PORTS[d.ordinal()],visible(level,pos,state,d));
-        return state;
+        boolean source = false;
+        for (var d : Direction.values()) {
+            var mode = visible(level, pos, state, d);
+            source |= mode == PipePort.INPUT;
+            state = state.setValue(ItemPipeBlock.PORTS[d.ordinal()], mode == PipePort.NONE ? PipePort.NONE : PipePort.AUTO);
+        }
+        boolean retained = level.getBlockEntity(pos) instanceof ItemPipeBlockEntity be && (be.hasArms() || be.hasRecovery());
+        return state.setValue(ItemPipeBlock.CONTROL, source || retained);
     }
     public static void apply(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos)||!(level.getBlockState(pos).getBlock() instanceof ItemPipeBlock pipe))return;
@@ -61,7 +74,9 @@ public final class ItemPipeConnections {
     public static PipePort cycleMode(ServerLevel level,BlockPos pos,Direction d){
         var data=ItemPipeConnectionData.get(level);var own=data.at(pos);var next=own.mode(d,ItemPipeBlock.port(level.getBlockState(pos),d)).next();
         own=own.withMode(d,next);if(!hasTarget(level,pos,d)&&!own.cut(d))own=own.extended(d,true);
-        data.put(pos,own);apply(level,pos);ItemPipeNetworks.changed(level,pos);return next;
+        data.put(pos,own);apply(level,pos);
+        dev.oriontech.neoforge.pipe.PipePortSync.changed(level, pos, own.modes());
+        ItemPipeNetworks.changed(level,pos);return next;
     }
     private ItemPipeConnections(){}
 }

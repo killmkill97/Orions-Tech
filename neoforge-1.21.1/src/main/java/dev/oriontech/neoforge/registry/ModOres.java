@@ -16,6 +16,7 @@ public final class ModOres {
         register("tin",MetalTints.TIN,1,-32,96,12,9),
         register("nickel",MetalTints.NICKEL,2,-64,32,6,6),
         register("silver",MetalTints.SILVER,1,-64,32,4,5),
+        register("palladium",MetalTints.PALLADIUM,1,-64,32,4,5),
         register("aluminum",MetalTints.ALUMINUM,2,-16,128,8,8),
         register("zinc",MetalTints.ZINC,1,-32,80,8,7),
         register("lead",MetalTints.LEAD,2,-48,48,8,7),

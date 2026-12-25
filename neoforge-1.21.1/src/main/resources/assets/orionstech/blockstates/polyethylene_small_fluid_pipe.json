@@ -7,7 +7,7 @@
     },
     {
       "when": {
-        "down": "auto|input|output"
+        "down": "auto"
       },
       "apply": {
         "model": "orionstech:block/pipe/polyethylene/small_down"
@@ -15,23 +15,7 @@
     },
     {
       "when": {
-        "down": "input"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_down_input"
-      }
-    },
-    {
-      "when": {
-        "down": "output"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_down_output"
-      }
-    },
-    {
-      "when": {
-        "up": "auto|input|output"
+        "up": "auto"
       },
       "apply": {
         "model": "orionstech:block/pipe/polyethylene/small_up"
@@ -39,23 +23,7 @@
     },
     {
       "when": {
-        "up": "input"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_up_input"
-      }
-    },
-    {
-      "when": {
-        "up": "output"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_up_output"
-      }
-    },
-    {
-      "when": {
-        "north": "auto|input|output"
+        "north": "auto"
       },
       "apply": {
         "model": "orionstech:block/pipe/polyethylene/small_north"
@@ -63,23 +31,7 @@
     },
     {
       "when": {
-        "north": "input"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_north_input"
-      }
-    },
-    {
-      "when": {
-        "north": "output"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_north_output"
-      }
-    },
-    {
-      "when": {
-        "south": "auto|input|output"
+        "south": "auto"
       },
       "apply": {
         "model": "orionstech:block/pipe/polyethylene/small_south"
@@ -87,23 +39,7 @@
     },
     {
       "when": {
-        "south": "input"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_south_input"
-      }
-    },
-    {
-      "when": {
-        "south": "output"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_south_output"
-      }
-    },
-    {
-      "when": {
-        "west": "auto|input|output"
+        "west": "auto"
       },
       "apply": {
         "model": "orionstech:block/pipe/polyethylene/small_west"
@@ -111,42 +47,10 @@
     },
     {
       "when": {
-        "west": "input"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_west_input"
-      }
-    },
-    {
-      "when": {
-        "west": "output"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_west_output"
-      }
-    },
-    {
-      "when": {
-        "east": "auto|input|output"
+        "east": "auto"
       },
       "apply": {
         "model": "orionstech:block/pipe/polyethylene/small_east"
-      }
-    },
-    {
-      "when": {
-        "east": "input"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_east_input"
-      }
-    },
-    {
-      "when": {
-        "east": "output"
-      },
-      "apply": {
-        "model": "orionstech:block/pipe/polyethylene/small_east_output"
       }
     }
   ]

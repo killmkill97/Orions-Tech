@@ -1,6 +1,9 @@
 package dev.spacedcore.space;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParser;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.StandardCopyOption;
 import dev.spacedcore.SpacedCore;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -42,22 +45,54 @@ public record AsteroidConfig(int maxAsteroids, int travelTicks, int miningTicks,
 
     public record Size(String id, int weight, int min, int max) { }
 
+    private static String bundled(String path) throws IOException {
+        try (var in = Objects.requireNonNull(AsteroidConfig.class.getResourceAsStream(path), path)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    static AsteroidConfig previousDefaults() throws IOException {
+        return GSON.fromJson(bundled("/migration/orionstech/asteroids-v1.json"), AsteroidConfig.class);
+    }
+
     public static void load() {
         var file = FMLPaths.CONFIGDIR.get().resolve("orionstech/asteroids.json");
         current = null;
         try {
-            if (Files.notExists(file)) {
+            boolean fresh = Files.notExists(file);
+            var json = JsonParser.parseString(fresh ? bundled("/defaults/orionstech/asteroids.json") : Files.readString(file));
+            // Replace only the unmodified stock table. Keep custom timing, sizes and extra fields.
+            boolean legacy = !fresh && GSON.toJsonTree(previousDefaults().types()).equals(json.getAsJsonObject().get("types"));
+            var previousTypes = JsonParser.parseString(bundled("/migration/orionstech/asteroids-v2.json")).getAsJsonObject().get("types");
+            boolean upgrade = legacy || !fresh && previousTypes.equals(json.getAsJsonObject().get("types"));
+            if (upgrade) {
+                var defaults = JsonParser.parseString(bundled("/defaults/orionstech/asteroids.json")).getAsJsonObject();
+                json.getAsJsonObject().add("types", defaults.get("types"));
+            }
+            var config = GSON.fromJson(json, AsteroidConfig.class);
+            config.validate();
+            if (fresh || upgrade) {
                 Files.createDirectories(file.getParent());
-                try (var defaults = AsteroidConfig.class.getResourceAsStream("/defaults/orionstech/asteroids.json")) {
-                    Files.copy(Objects.requireNonNull(defaults), file);
+                var backup = file.resolveSibling(legacy ? "asteroids-v1.json.bak" : "asteroids-v2.json.bak");
+                if (upgrade && Files.notExists(backup)) Files.copy(file, backup);
+                var temp = Files.createTempFile(file.getParent(), "asteroids-", ".tmp");
+                try {
+                    Files.writeString(temp, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(json) + "\n");
+                    Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+                } finally {
+                    Files.deleteIfExists(temp);
                 }
             }
-            var config = GSON.fromJson(Files.readString(file), AsteroidConfig.class);
-            config.validate();
             current = config;
         } catch (IOException | RuntimeException error) {
             SpacedCore.LOGGER.error("Cannot load {}. New asteroid discoveries disabled. File left unchanged.", file, error);
         }
+    }
+
+    public static List<Type> configuredTypes() { return current == null ? List.of() : List.copyOf(current.types); }
+    public static List<Type> defaultTypes() {
+        try { return List.copyOf(GSON.fromJson(bundled("/defaults/orionstech/asteroids.json"), AsteroidConfig.class).types); }
+        catch (IOException | RuntimeException error) { SpacedCore.LOGGER.error("Cannot read bundled asteroid display table", error); return List.of(); }
     }
 
     public static int limit() { return current == null ? 0 : current.maxAsteroids; }

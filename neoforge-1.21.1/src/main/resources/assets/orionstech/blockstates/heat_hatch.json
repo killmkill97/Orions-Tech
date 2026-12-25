@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/heat_hatch"
+    },
+    "facing=east": {
+      "model": "orionstech:block/heat_hatch",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/heat_hatch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/heat_hatch",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "orionstech:block/heat_hatch",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "orionstech:block/heat_hatch",
+      "x": 90
+    }
+  }
+}

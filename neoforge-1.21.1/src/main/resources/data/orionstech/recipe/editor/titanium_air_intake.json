@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 80,
+  "item_inputs": [
+    {
+      "item": "orionstech:combustion_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:titanium_rotor",
+      "count": 2
+    },
+    {
+      "item": "orionstech:titanium_ring",
+      "count": 4
+    },
+    {
+      "item": "orionstech:titanium_rod",
+      "count": 1
+    },
+    {
+      "item": "orionstech:air_intake",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:titanium_air_intake",
+      "count": 2
+    }
+  ]
+}

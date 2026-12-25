@@ -1,0 +1,16 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "orionstech:block/radio_reflector"
+  },
+  "connections": {
+    "type": "fusion:match_block",
+    "blocks": [
+      "orionstech:radio_reflector",
+      "orionstech:deep_space_transceiver"
+    ]
+  }
+}

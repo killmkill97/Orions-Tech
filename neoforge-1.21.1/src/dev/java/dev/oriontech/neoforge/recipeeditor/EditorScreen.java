@@ -77,6 +77,22 @@ public final class EditorScreen extends AbstractContainerScreen<EditorMenu> {
                 button(107,4,70,"기존 레시피",()->attempt(this::browse));
                 button(180,4,41,"새로",()->{reset(draft.type,null);open(Page.SLOTS);});
                 button(224,4,50,"JSON",()->attempt(()->{syncSamples();commitTime();raw=RecipeSources.JSON.toJson(draft.encode());open(Page.JSON);}));
+                if (draft.type.equals(RecipeForm.TMC)) {
+                    var heatHint = Component.translatable(draft.heatPerTick ? "editor.orionstech.heat_tick" : "editor.orionstech.heat");
+                    addRenderableWidget(Button.builder(Component.literal(draft.heatPerTick ? "HU/t" : "HU/FE"), b -> {
+                        draft.heatPerTick = !draft.heatPerTick;
+                        rebuildWidgets();
+                    }).bounds(leftPos+201,topPos+81,46,12).tooltip(Tooltip.create(heatHint)).build());
+                    field(201,94,46,draft.heatAmount,s->draft.heatAmount=s,heatHint.getString());
+                    field(201,38,71,draft.pressureRange,s->draft.pressureRange=s,
+                            Component.translatable("editor.orionstech.pressure_range_hint").getString());
+                    field(201,66,46,draft.pressureRate,s->draft.pressureRate=s,
+                            Component.translatable("editor.orionstech.pressure_rate_hint").getString());
+                }
+                if (draft.supportsParallelCosts()) {
+                    parallelButton(false,65);
+                    parallelButton(true,93);
+                }
                 if(draft.machine())field(185,127,87,draft.power,s->draft.power=s,"소비 전력 (FE/t)");
                 if(draft.type.equals(RecipeForm.FURNACE))field(185,127,87,draft.experience,s->draft.experience=s,"경험치");
                 if(timed()){
@@ -297,6 +313,22 @@ public final class EditorScreen extends AbstractContainerScreen<EditorMenu> {
     private void open(Page next){page=next;status="";list=null;rebuildWidgets();}
     private interface Action{void run()throws Exception;}
     private void attempt(Action action){try{action.run();}catch(Exception e){status=Objects.toString(e.getMessage(),"입력값을 확인하세요.");}}
+    private void parallelButton(boolean heat, int y) {
+        boolean compact = draft.type.equals(RecipeForm.TMC);
+        boolean enabled = heat ? draft.parallelHeat : draft.parallelPressure;
+        String key = "editor.orionstech.parallel.";
+        var label = Component.translatable(key + (heat ? "heat" : "pressure"));
+        String mark = enabled ? "*" : "×1";
+        var button = Button.builder(compact ? Component.literal(mark) : label.copy().append(" " + mark), b -> {
+            if (heat) draft.parallelHeat = !draft.parallelHeat;
+            else draft.parallelPressure = !draft.parallelPressure;
+            rebuildWidgets();
+        }).bounds(leftPos + (compact ? 250 : 201),topPos + y,compact ? 23 : 72,16);
+        String target = compact || draft.type.equals(RecipeForm.EBF) ? "tmc" : "forming";
+        button.tooltip(Tooltip.create(Component.translatable(key + (enabled ? "scaled" : "fixed"),
+                Component.translatable(key + target), label)));
+        addRenderableWidget(button.build());
+    }
     private void button(int x,int y,int w,String label,Runnable run){
         addRenderableWidget(Button.builder(Component.literal(font.plainSubstrByWidth(label,w-4)),b->run.run()).bounds(leftPos+x,topPos+y,w,16)
                 .tooltip(Tooltip.create(Component.literal(label))).build());
@@ -309,6 +341,8 @@ public final class EditorScreen extends AbstractContainerScreen<EditorMenu> {
         return switch(id){case RecipeForm.SHAPED->"제작대 · 정형";case RecipeForm.SHAPELESS->"제작대 · 비정형";case RecipeForm.FURNACE->"화로";
             case RecipeForm.TOWER->Component.translatable("block.orionstech.distillation_tower_controller").getString();
             case RecipeForm.EBF->Component.translatable("block.orionstech.electric_blast_furnace_controller").getString();
+            case RecipeForm.TMC->Component.translatable("block.orionstech.thermobaric_metallurgical_complex_controller").getString();
+            case RecipeForm.VACUUM->Component.translatable("block.orionstech.vacuum_cooler_controller").getString();
             case "large_chemical_reactor"->Component.translatable("block.orionstech.hv_large_chemical_reactor").getString();
             default->Component.translatableWithFallback("block.orionstech.lv_"+id,id).getString();};
     }
@@ -331,6 +365,13 @@ public final class EditorScreen extends AbstractContainerScreen<EditorMenu> {
                 label(g,environment()?"인접 블록":"아이템 입력",8,26);label(g,"아이템 출력",104,26);
                 if(draft.machine()){label(g,environment()?"인접 원천":"유체 입력",8,90);if(!environment())label(g,"유체 출력",104,90);}
                 label(g,"인벤토리",8,121);
+                if (draft.type.equals(RecipeForm.TMC)) {
+                    label(g,Component.translatable("editor.orionstech.pressure_range").getString(),201,26);
+                    label(g,Component.translatable("editor.orionstech.pressure_rate").getString(),201,55);
+                } else if (draft.supportsParallelCosts()) {
+                    label(g,Component.translatable("editor.orionstech.parallel." +
+                            (draft.type.equals(RecipeForm.EBF) ? "tmc" : "forming")).getString(),201,50);
+                }
                 if(timed()){label(g,draft.machine()?"소비 전력 (FE/t)":"화로 경험치",185,116);label(g,"처리 시간",185,162);}
                 if(draft.machine()){
                     try{long n=Long.parseLong(draft.power);

@@ -2,6 +2,7 @@ package dev.oriontech.neoforge.wormhole;
 
 import dev.oriontech.neoforge.registry.ModWormholes;
 import dev.oriontech.neoforge.bubble.BubbleRuntime;
+import dev.spacedcore.space.OrbitDimensions;
 import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -325,11 +326,22 @@ public final class WormholeRuntime {
         be.topology(ready, mask);
     }
 
+    // Only an actual view or transit may open a dormant orbit. Network probes stay load-free.
+    static ServerLevel openDestination(ServerLevel source, WormholeData.End peer) {
+        var server = source.getServer();
+        var key = ResourceKey.create(Registries.DIMENSION, peer.address().dimension());
+        var target = server.getLevel(key);
+        if (target == null && OrbitDimensions.isOrbit(key)) target = OrbitDimensions.ensure(server, key);
+        if (target == null) return null;
+        var center = peer.address().center();
+        target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(center), 2, center);
+        return target;
+    }
+
     private static void travel(ServerLevel source, Entity root, WormholeData.End from, WormholeData.End to) {
-        var target = source.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, to.address().dimension()));
+        var target = openDestination(source, to);
         if (target == null) return;
         var center = to.address().center();
-        target.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(center), 2, center);
         target.getChunk(center);
         if (!WormholeLinks.loaded(target, to)) return;
         var origin = Vec3.atCenterOf(from.address().center());

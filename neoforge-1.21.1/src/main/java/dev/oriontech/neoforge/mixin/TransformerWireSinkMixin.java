@@ -6,4 +6,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(targets="dev.gridengineering.energy.WireEnergyTransfer$EnergyEndpoint",remap=false)
 public interface TransformerWireSinkMixin extends WireSinkView {
  @Accessor("storage") PowerEndpoint orionstech$endpoint();
+ @Accessor("pos") net.minecraft.core.BlockPos orionstech$pos();
 }

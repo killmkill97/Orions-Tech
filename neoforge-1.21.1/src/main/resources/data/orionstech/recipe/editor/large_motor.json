@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 100,
+  "item_inputs": [
+    {
+      "item": "orionstech:titanium_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ev_motor",
+      "count": 4
+    },
+    {
+      "item": "orionstech:hv_motor",
+      "count": 8
+    },
+    {
+      "item": "gridengineering:copper_wire_4mm",
+      "count": 4
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:large_motor",
+      "count": 1
+    }
+  ]
+}

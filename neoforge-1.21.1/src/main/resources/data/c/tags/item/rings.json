@@ -4,6 +4,7 @@
     "#c:rings/niobium",
     "#c:rings/rhodium_platinum",
     "#c:rings/platinum",
+    "#c:rings/palladium",
     "#c:rings/rhodium",
     "#c:rings/q_ball",
     "#c:rings/nickel",
@@ -24,6 +25,16 @@
     "#c:rings/lithium",
     "#c:rings/magnesium",
     "#c:rings/osmiridium",
+    "#c:rings/magnalium",
+    "#c:rings/nickel_aluminide",
+    "#c:rings/duralumin",
+    "#c:rings/titanium_palladium",
+    "#c:rings/aluminum_bronze",
+    "#c:rings/silumin",
+    "#c:rings/naval_brass",
+    "#c:rings/manganese_steel",
+    "#c:rings/chromoly_steel",
+    "#c:rings/inconel_718",
     "#c:rings/nichrome"
   ]
 }

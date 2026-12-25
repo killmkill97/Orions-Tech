@@ -17,7 +17,7 @@ public final class ItemPipeConnectionData extends SavedData {
         public boolean cut(Direction d){return (cut&(1<<d.ordinal()))!=0;}
         public boolean extended(Direction d){return (extended&(1<<d.ordinal()))!=0;}
         public PipePort mode(Direction d,PipePort fallback){
-            var result=known(d)?PipePort.values()[(modes>>(d.ordinal()*2))&3]:fallback;
+            var result=known(d)?PipePort.decode(modes,d):fallback;
             return result==PipePort.NONE?PipePort.AUTO:result;
         }
         public Settings withMode(Direction d,PipePort value){
@@ -33,11 +33,15 @@ public final class ItemPipeConnectionData extends SavedData {
     }
     public static ItemPipeConnectionData get(ServerLevel level){return level.getDataStorage().computeIfAbsent(FACTORY,"orionstech_item_pipe_connections");}
     public Settings at(BlockPos pos){return settings.getOrDefault(pos.asLong(),Settings.EMPTY);}
+    private final dev.oriontech.neoforge.pipe.PipePortIndex markers = new dev.oriontech.neoforge.pipe.PipePortIndex();
+    public Map<Long,Integer> markers(long chunk) {
+        return markers.get(chunk, settings, Settings::modes);
+    }
     public void put(BlockPos pos,Settings value){
         value=value.compact();if(value.known()==0&&value.cut()==0&&value.extended()==0){remove(pos);return;}
-        if(!value.equals(settings.put(pos.asLong(),value)))setDirty();
+        if(!value.equals(settings.put(pos.asLong(),value))){markers.update(pos,value.modes());setDirty();}
     }
-    public void remove(BlockPos pos){if(settings.remove(pos.asLong())!=null)setDirty();}
+    public void remove(BlockPos pos){if(settings.remove(pos.asLong())!=null){markers.update(pos,0);setDirty();}}
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider registries){
         var list=new ListTag();settings.forEach((pos,s)->{var entry=new CompoundTag();entry.putLong("Pos",pos);entry.putInt("Known",s.known());entry.putInt("Cut",s.cut());entry.putInt("Extended",s.extended());entry.putInt("Modes",s.modes());list.add(entry);});tag.put("Pipes",list);return tag;
     }

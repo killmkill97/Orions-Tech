@@ -10,12 +10,19 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 public final class PipeConnections {
     public enum Action { CUT,RESTORED,EXTENDED,RETRACTED }
     public static boolean hasTarget(Level level,BlockPos pos,Direction d){
-        var other=pos.relative(d);return level.hasChunkAt(other)&&(dev.oriontech.neoforge.wormhole.WormholeLinks.surface(level,other,d.getOpposite())||level.getBlockState(other).getBlock() instanceof PipeBlock
-            ||level.getCapability(Capabilities.FluidHandler.BLOCK,other,d.getOpposite())!=null);
+        var other=pos.relative(d);
+        if(!level.hasChunkAt(other))return false;
+        var state=level.getBlockState(other);
+        return state.getBlock() instanceof PipeBlock || PrecisionValve.port(state,d)
+                || dev.oriontech.neoforge.wormhole.WormholeLinks.surface(level,other,d.getOpposite())
+                || level.getCapability(Capabilities.FluidHandler.BLOCK,other,d.getOpposite())!=null;
     }
     public static boolean linked(BlockState from,BlockState to,Direction d){
-        return from.getBlock() instanceof PipeBlock&&to.getBlock() instanceof PipeBlock
-            &&PipeBlock.port(from,d)!=PipePort.NONE&&PipeBlock.port(to,d.getOpposite())!=PipePort.NONE;
+        return open(from,d) && open(to,d.getOpposite());
+    }
+    private static boolean open(BlockState state,Direction face){
+        return state.getBlock() instanceof PipeBlock ? PipeBlock.port(state,face)!=PipePort.NONE
+                : PrecisionValve.port(state,face);
     }
     public static PipePort visible(ServerLevel level,BlockPos pos,BlockState state,Direction d){
         var own=PipeConnectionData.get(level).at(pos);
@@ -25,15 +32,21 @@ public final class PipeConnections {
             var neighbor=level.getBlockState(next).getBlock();
             if(neighbor instanceof PipeBlock&&PipeConnectionData.get(level).at(next).cut(d.getOpposite()))return PipePort.NONE;
         }
-        var mode=own.mode(d,PipeBlock.port(state,d));
-        boolean legacyArm=!own.known(d)&&(PipeBlock.port(state,d)==PipePort.INPUT||PipeBlock.port(state,d)==PipePort.OUTPUT);
-        return hasTarget(level,pos,d)||own.extended(d)||legacyArm?mode:PipePort.NONE;
+        return hasTarget(level,pos,d) || own.extended(d) ? own.mode(d,PipePort.AUTO) : PipePort.NONE;
+    }
+    public static PipePort mode(ServerLevel level, BlockPos pos, BlockState state, Direction face) {
+        return PipeBlock.port(state, face) == PipePort.NONE ? PipePort.NONE
+                : PipeConnectionData.get(level).at(pos).mode(face, PipePort.AUTO);
     }
     public static BlockState refreshed(ServerLevel level,BlockPos pos,BlockState state){
-        for(var d:Direction.values())state=state.setValue(PipeBlock.PORTS[d.ordinal()],visible(level,pos,state,d));
-        boolean residual=state.getValue(PipeBlock.BUFFERED)
-                || level.getBlockEntity(pos) instanceof PipeBlockEntity be && (be.hasPumps()||!be.fluid().isEmpty());
-        return state.setValue(PipeBlock.BUFFERED,residual&&!PipeBlock.extracting(state));
+        boolean source = false;
+        for (var d : Direction.values()) {
+            var mode = visible(level, pos, state, d);
+            source |= mode == PipePort.INPUT;
+            state = state.setValue(PipeBlock.PORTS[d.ordinal()], mode == PipePort.NONE ? PipePort.NONE : PipePort.AUTO);
+        }
+        boolean retained = level.getBlockEntity(pos) instanceof PipeBlockEntity be && (be.hasPumps() || !be.fluid().isEmpty());
+        return state.setValue(PipeBlock.BUFFERED, source || retained);
     }
     public static void apply(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos)||!(level.getBlockState(pos).getBlock() instanceof PipeBlock pipe))return;
@@ -41,6 +54,7 @@ public final class PipeConnections {
         if(old!=next)level.setBlock(pos,next,3);
         if(!pipe.needsBlockEntity(next)){if(level.getBlockEntity(pos) instanceof PipeBlockEntity)level.removeBlockEntity(pos);}
         else if(level.getBlockEntity(pos)==null)level.setBlockEntity(new PipeBlockEntity(pos,next));
+        if (level.getBlockEntity(pos) instanceof PipeBlockEntity be) be.extracting = PipeBlock.extracting(level,pos,next);
         PipeNetworks.changed(level,pos);
     }
     public static Action toggle(ServerLevel level,BlockPos pos,Direction d){
@@ -61,8 +75,9 @@ public final class PipeConnections {
     public static PipePort cycleMode(ServerLevel level,BlockPos pos,Direction d){
         var data=PipeConnectionData.get(level);var own=data.at(pos);var next=own.mode(d,PipeBlock.port(level.getBlockState(pos),d)).next();
         own=own.withMode(d,next);if(!hasTarget(level,pos,d)&&!own.cut(d))own=own.extended(d,true);
-        data.put(pos,own);apply(level,pos);return next;
+        data.put(pos,own);apply(level,pos);
+        dev.oriontech.neoforge.pipe.PipePortSync.changed(level, pos, own.modes());
+        return next;
     }
     private PipeConnections(){}
 }
-

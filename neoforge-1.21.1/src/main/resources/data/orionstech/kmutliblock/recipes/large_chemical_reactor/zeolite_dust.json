@@ -1,0 +1,36 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:silicon_dust",
+      "count": 4
+    },
+    {
+      "item": "orionstech:alumina_dust",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:oxygen",
+      "amount": 400
+    },
+    {
+      "fluid": "orionstech:distilled_water",
+      "amount": 1000
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:zeolite_dust",
+      "count": 6
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 300
+}

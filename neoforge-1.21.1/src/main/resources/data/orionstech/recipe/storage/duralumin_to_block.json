@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:duralumin_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    },
+    {
+      "tag": "c:ingots/duralumin"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

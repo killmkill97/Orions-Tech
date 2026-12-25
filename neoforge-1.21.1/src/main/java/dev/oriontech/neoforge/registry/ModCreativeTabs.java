@@ -41,8 +41,14 @@ public final class ModCreativeTabs {
                 for(var form:ModMolds.FORMS)output.accept(form.mold().get());
                 for(var mold:ModMolds.PIPE_MOLDS)output.accept(mold.get());
                 for(var metal:ModMoltenMetals.METALS)output.accept(metal.bucket().get());
+                output.accept(ModPipes.VALVE_ITEM.get());
+                output.accept(ModPipes.ITEM_VALVE_ITEM.get());
+                output.accept(ModPipes.ENERGY_REGULATOR_ITEM.get());
                 for (var pump : ModPipes.PUMPS) output.accept(pump.get());
-                for (var item : ModPipes.ITEMS) output.accept(item.get()); output.accept(dev.oriontech.neoforge.pump.Pump.ITEM.get());output.accept(ModSulfurOre.STONE_ITEM.get());output.accept(ModSulfurOre.DEEPSLATE_ITEM.get());
+                for (var item : ModPipes.ITEMS) output.accept(item.get());
+                output.accept(dev.oriontech.neoforge.pump.Pump.ITEM.get());
+                output.accept(dev.oriontech.neoforge.pump.Pump.STEEL_ITEM.get());
+                output.accept(ModSulfurOre.STONE_ITEM.get());output.accept(ModSulfurOre.DEEPSLATE_ITEM.get());
                 for (var pipe : ModItemPipes.PIPES) output.accept(pipe.item().get());
                 for (var item : ModTanks.ITEMS) output.accept(item.get());
                 for (var tank : ModSuperStorage.TANKS) output.accept(tank.item().get());
@@ -57,6 +63,7 @@ public final class ModCreativeTabs {
                 dev.oriontech.neoforge.grid.OvercurrentFuse.BLOCKS.values().forEach(block -> output.accept(block.get()));
                 ModDiodes.BLOCKS.values().forEach(block -> output.accept(block.get()));
                 ModTurboChargers.BLOCKS.values().forEach(block -> output.accept(block.get()));
+                ModBatteryBuffers.BLOCKS.values().forEach(block -> output.accept(block.get()));
                 output.accept(ModGenerators.ITEM.get());
                 output.accept(ModGenerators.MV_ITEM.get());output.accept(ModGenerators.MV_GAS_ITEM.get());output.accept(ModGenerators.MV_COMBUSTION_ITEM.get());
                 output.accept(ModMvMachines.CASING_ITEM.get());output.accept(ModMvMachines.HULL_ITEM.get());
@@ -69,16 +76,31 @@ public final class ModCreativeTabs {
                 for(var casing:ModUpperTiers.CASINGS){output.accept(casing.item().get());output.accept(casing.hullItem().get());}
                 for(var machine:ModUpperTiers.MACHINES)output.accept(machine.item().get());
                 for(var part:ModUpperTiers.PARTS)output.accept(part.item().get());
-                for(var generator:ModUpperTiers.GENERATORS)output.accept(generator.item().get());
                 for(var wire:ModAdvancedWires.WIRES)output.accept(wire.item().get());
                 output.accept(ModNeodymium.ORE_ITEM.get());output.accept(ModNeodymium.DEEPSLATE_ITEM.get());
                 output.accept(ModNoiseMaterials.ITEM.get());
                 for(var item:ModRubberTrees.ITEMS)output.accept(item.get());
                 for(var metal:ModMetalStorage.METALS)output.accept(metal.item().get());
                 for(var frame:ModFrames.FRAMES)output.accept(frame.item().get());
+                output.accept(dev.oriontech.neoforge.heat.Heat.PIPE.get());
+                output.accept(dev.oriontech.neoforge.optical.OpticalDataCable.BLOCK.get());
+                output.accept(dev.oriontech.neoforge.creative.CreativeRegulator.COMPRESSOR.get());
+                output.accept(dev.oriontech.neoforge.creative.CreativeRegulator.THERMOSTAT.get());
+                output.accept(dev.oriontech.neoforge.heat.Heat.HATCH.get());
+                dev.oriontech.neoforge.heat.Heat.FANS.values().forEach(block -> output.accept(block.get()));
+                output.accept(dev.oriontech.neoforge.pressure.Pressure.PIPE_ITEM.get());
+                for(var port:dev.oriontech.neoforge.pressure.Pressure.PORTS)output.accept(port.item().get());
+                output.accept(ModAirCompressor.ITEM.get());
+                output.accept(ModDataBank.ITEM.get());
+                output.accept(ModDataBank.INPUT.get());
+                output.accept(ModDataBank.OUTPUT.get());
+                output.accept(ModLargeGasTurbine.ITEM.get());
+                output.accept(ModLargeCombustionTurbine.ITEM.get());
+                ModRotors.HOLDERS.values().forEach(holder -> output.accept(holder.get()));
+                ModRotors.ROTORS.values().forEach(rotor -> output.accept(rotor.get()));
                 output.accept(ModDronePort.ITEM.get());
                 output.accept(ModDronePort.HATCH_ITEM.get());
-                output.accept(ModFluidDrill.ITEM.get());output.accept(ModTower.ITEM.get());output.accept(ModPrecisionLaserEngraver.ITEM.get());output.accept(ModVacuumCooler.ITEM.get());output.accept(ModS7Entities.ITEM.get());output.accept(ModCnc.ITEM.get());output.accept(ModLargeChemicalReactor.ITEM.get()); for(var fluid:ModPetroleum.PRODUCTS)output.accept(fluid.bucket().get());
+                output.accept(ModFluidDrill.ITEM.get());output.accept(ModTower.ITEM.get());output.accept(ModPrecisionLaserEngraver.ITEM.get());output.accept(ModVacuumCooler.ITEM.get());output.accept(ModS7Entities.ITEM.get());output.accept(ModCnc.ITEM.get());output.accept(ModLargeChemicalReactor.ITEM.get());output.accept(ModMetalForming.ITEM.get()); for(var fluid:ModPetroleum.PRODUCTS)output.accept(fluid.bucket().get());
                 for(var casing:ModSolidCasings.CASINGS)output.accept(casing.item().get());
                 output.accept(ModLaserPrecisionBlocks.LASER_SAFETY_GLASS_ITEM.get());
                 output.accept(ModLaserPrecisionBlocks.PRECISION_LASER_EMITTER_ITEM.get());
@@ -89,6 +111,9 @@ public final class ModCreativeTabs {
                 for(var hatch:ModBronzeHatches.HATCHES)output.accept(hatch.item().get());
                 output.accept(ModOreProcessing.RAW_COAL.get());output.accept(ModOreProcessing.RAW_SULFUR.get());
                 output.accept(ModOreProcessing.RAW_REDSTONE.get());
+                output.accept(ModOreProcessing.RAW_MAGNESIUM.get());
+                output.accept(ModOreProcessing.RAW_PLATINUM.get());
+                output.accept(ModOreProcessing.RAW_ZIRCONIUM.get());
                 for(var ore:ModOres.ORES){
                     output.accept(ore.stoneItem().get());output.accept(ore.deepslateItem().get());output.accept(ore.raw().get());
                 }
@@ -101,15 +126,3 @@ public final class ModCreativeTabs {
     private ModCreativeTabs() {
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-

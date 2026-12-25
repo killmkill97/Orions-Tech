@@ -1,5 +1,6 @@
 package dev.oriontech.neoforge.superstorage;
 
+import dev.oriontech.neoforge.filter.FilterInventory;
 import dev.oriontech.neoforge.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -84,6 +85,8 @@ public final class SuperChestMenu extends AbstractContainerMenu {
             if (button < 0 || button > 8 && button != 40) return;
             ItemStack hotbar = player.getInventory().getItem(button);
             ItemStack key = chest.storedItem();
+            // A hotbar swap extracts the old contents first. Reject a blocked replacement before either side changes.
+            if (!hotbar.isEmpty() && !chest.matchesFilter(hotbar)) return;
             if (hotbar.isEmpty()) {
                 int taken = (int)chest.extractAmount(key, key.getMaxStackSize(), false);
                 if (taken > 0) player.getInventory().setItem(button, key.copyWithCount(taken));
@@ -110,9 +113,15 @@ public final class SuperChestMenu extends AbstractContainerMenu {
         }
     }
 
+    /** Bind the server display slot to the chest without exposing the bulk count as a vanilla stack. */
+    private final class StorageDisplay extends SimpleContainer implements FilterInventory {
+        StorageDisplay() { super(1); }
+        @Override public SuperChestBlockEntity filterOwner() { return chest; }
+    }
+
     /** Standard slot interactions operate on a bounded display; only deltas touch the bulk store. */
     private final class StorageSlot extends Slot {
-        StorageSlot() { super(new SimpleContainer(1), 0, 80, 35); }
+        StorageSlot() { super(new StorageDisplay(), 0, 80, 35); }
         @Override public ItemStack getItem() { return chest.handler().extractItem(0, Integer.MAX_VALUE, true); }
         @Override public boolean mayPlace(ItemStack stack) { return chest.handler().isItemValid(0, stack); }
         @Override public int getMaxStackSize() { return 64; }

@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.kmutliblock.block.MachineControllerBlock;
+import dev.kmutliblock.block.MultiblockController;
 import dev.kmutliblock.multiblock.MultiblockPart;
 import dev.kmutliblock.multiblock.PartRole;
 import dev.kmutliblock.voltage.NFVoltageTier;
@@ -59,8 +60,8 @@ public final class MultiblockPatternToolItem extends Item {
         }
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide()) {
-                if (level.getBlockState(pos).getBlock() instanceof MachineControllerBlock && player instanceof ServerPlayer serverPlayer) {
-                    exportPattern(serverPlayer, level, pos);
+                if (level.getBlockState(pos).getBlock() instanceof MultiblockController controller && player instanceof ServerPlayer serverPlayer) {
+                    exportPattern(serverPlayer, level, pos, controller.machineId());
                 } else {
                     player.sendSystemMessage(Component.translatable("message.kmutliblock.pattern.not_controller").withStyle(ChatFormatting.RED));
                 }
@@ -94,7 +95,7 @@ public final class MultiblockPatternToolItem extends Item {
         return MultiblockSelection.positions(player, dimension);
     }
 
-    private static void exportPattern(ServerPlayer player, Level level, BlockPos controllerPos) {
+    private static void exportPattern(ServerPlayer player, Level level, BlockPos controllerPos, ResourceLocation machineId) {
         if (MultiblockSelection.busy(player)) return;
         Set<BlockPos> selected = MultiblockSelection.serverPositions(player, level);
         if (selected.isEmpty()) {
@@ -102,11 +103,7 @@ public final class MultiblockPatternToolItem extends Item {
             return;
         }
         BlockState controllerState = level.getBlockState(controllerPos);
-        if (!controllerState.hasProperty(MachineControllerBlock.FACING)) {
-            player.sendSystemMessage(Component.translatable("message.kmutliblock.pattern.not_controller").withStyle(ChatFormatting.RED));
-            return;
-        }
-        Direction facing = controllerState.getValue(MachineControllerBlock.FACING);
+        Direction facing = controllerState.getOptionalValue(MachineControllerBlock.FACING).orElse(Direction.NORTH);
         Map<BlockPos, LocalPos> localPositions = new LinkedHashMap<>();
         int minX = 0, maxX = 0, minY = 0, maxY = 0, minZ = 0, maxZ = 0;
         for (BlockPos pos : selected) {
@@ -168,8 +165,7 @@ public final class MultiblockPatternToolItem extends Item {
             }
             layers.add(rows);
         }
-        byte[] json = createJson(minX, minY, minZ, layers, keys, partCounts,
-                ((MachineControllerBlock) controllerState.getBlock()).machineId()).getBytes(StandardCharsets.UTF_8);
+        byte[] json = createJson(minX, minY, minZ, layers, keys, partCounts, machineId).getBytes(StandardCharsets.UTF_8);
         if (json.length > PatternCopyPayload.MAX_BYTES) {
             tooLarge(player);
             return;

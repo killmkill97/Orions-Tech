@@ -28,7 +28,12 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Controller for the GE energy storage multiblock.
  */
-public class SubstationControllerBlock extends BaseEntityBlock {
+public class SubstationControllerBlock extends BaseEntityBlock implements dev.kmutliblock.block.MultiblockController {
+    @Override
+    public net.minecraft.resources.ResourceLocation machineId() {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this);
+    }
+
     public static final MapCodec<SubstationControllerBlock> CODEC = simpleCodec(SubstationControllerBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 

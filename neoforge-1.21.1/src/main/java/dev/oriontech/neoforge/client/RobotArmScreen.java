@@ -19,6 +19,8 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
     private int unit,editing=-1;
     private EditBox time,amount;
     private Button filter,compare,route,toggle,units;
+    private Button fallback;
+    private boolean hasOutlet;
 
     public RobotArmScreen(RobotArmMenu menu,Inventory inventory,Component title){
         super(menu,inventory,title);
@@ -44,6 +46,7 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
     private int read(EditBox field){return field.getValue().isEmpty()?-1:Integer.parseInt(field.getValue());}
     @Override protected void init(){super.init();build();}
     private boolean stock(){return advanced&&!export;}
+    boolean showingFilters() { return !advanced && menu.settings() != null; }
     private void build(){
         clearWidgets();setFocused(null);
         time=amount=null;filter=compare=route=toggle=units=null;
@@ -51,6 +54,7 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
         export=menu.exporting();
         if(!stock()){draft=null;editing=-1;}
         if(draft!=null){buildRule();return;}
+        if(menu.valve!=null){buildValve();return;}
         command(240,4,56,text("detach"),7);
         button(8,22,142,text(export?"send":"receive"),()->{advanced=false;build();}).active=advanced;
         button(154,22,142,text(export?"period":"limit"),()->{advanced=true;build();}).active=!advanced;
@@ -61,6 +65,46 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
             else for(int i=0;i<4;i++)command(47+i*54,111,48,Component.literal(new String[]{"−10","−1","+1","+10"}[i]),3+i);
         }else if(export)buildTimer(s.transfer);
         refresh();
+    }
+    private void buildValve(){
+        hasOutlet=menu.storage();
+        if(advanced){
+            button(8,22,288,text("back_to_profile",menu.profile()),()->{advanced=false;build();});
+            return;
+        }
+        for(int i=0;i<9;i++){
+            int index=i;
+            button(9+21*i,22,19,16,Component.literal(Integer.toString(i)),()->{
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId,RobotArmMenu.PROFILE+index);
+                menu.select(index);
+                build();
+            });
+        }
+        toggle=command(203,22,92,Component.empty(),RobotArmMenu.ENABLE);
+        filter=command(47,72,103,Component.empty(),0);
+        compare=command(154,72,103,Component.empty(),1);
+        var p=menu.valve.profiles[menu.profile()];
+        time=number(69,96,29,p.min,"signal_min");
+        amount=number(113,96,29,p.max,"signal_max");
+        time.setMaxLength(2);
+        amount.setMaxLength(2);
+        time.setResponder(v->rangeChanged());
+        amount.setResponder(v->rangeChanged());
+        fallback=command(151,94,144,Component.empty(),RobotArmMenu.FALLBACK);
+        if(hasOutlet){
+            for(int i=0;i<4;i++)command(9+i*27+(i>=2?88:0),118,25,
+                    Component.literal(new String[]{"−10","−1","+1","+10"}[i]),3+i);
+            button(211,118,84,text("maintain"),()->{advanced=true;build();});
+        }
+        refresh();
+    }
+    private void rangeChanged(){
+        int low=read(time),high=read(amount);
+        boolean valid=low>=0 && low<=high && high<=15;
+        time.setTextColor(valid?0xFFE0E0E0:0xFFFF5555);
+        amount.setTextColor(valid?0xFFE0E0E0:0xFFFF5555);
+        if(!valid)return;
+        send(RobotArmMenu.RANGE,ItemStack.EMPTY,FluidStack.EMPTY,low,high,0,false,-1,false);
     }
     private void buildTimer(TransferSettings t){
         unit=t.unit;exact=t.exact;enabled=t.ticks>0;
@@ -134,6 +178,10 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
         var settings=menu.settings();
         if(settings==null)return;
         if(!advanced){
+            if(menu.valve!=null){
+                toggle.setMessage(text(menu.valve.profiles[menu.profile()].enabled?"enabled":"disabled"));
+                fallback.setMessage(text(menu.valve.defaultOpen?"fallback_open":"fallback_closed"));
+            }
             if(filter!=null){
                 filter.setMessage(text(settings.whitelist?"whitelist":"blacklist"));
                 compare.setMessage(text(settings.matchData?"with_data":"item_only"));
@@ -152,7 +200,7 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
     @Override protected void containerTick(){
         super.containerTick();
         if(menu.settings()==null)return;
-        if(export!=menu.exporting()||children().isEmpty()){advanced=false;build();}
+        if(export!=menu.exporting()||children().isEmpty()||menu.valve!=null&&hasOutlet!=menu.storage()){advanced=false;build();}
         else if(!advanced)refresh();
     }
     private void send(int slot,ItemStack stack,FluidStack liquid,int index,int count,int period,boolean flag,int key,boolean active){
@@ -259,6 +307,23 @@ public final class RobotArmScreen extends AbstractContainerScreen<RobotArmMenu> 
             return;
         }
         g.drawString(font,title,8,8,INK,false);
+        if(menu.valve!=null){
+            int active=menu.valve.active(menu.signal());
+            var status=text("signal_status",menu.signal(),active<0?"–":"#"+active);
+            g.drawString(font,status,295-font.width(status),8,INK,false);
+            if(!advanced){
+                if(active>=0)g.renderOutline(8+active*21,21,21,18,0xFF21D675);
+                g.renderOutline(7+menu.profile()*21,20,23,20,0xFFFFD744);
+                g.drawString(font,text("signal_range"),9,99,INK,false);
+                g.drawString(font,"~",102,99,INK,false);
+                if(hasOutlet){
+                    var label=text("priority",s.priority);
+                    g.drawString(font,label,106-font.width(label)/2,123,INK,false);
+                }
+                else g.drawString(font,text("outlet_hint"),9,122,INK,false);
+                return;
+            }
+        }
         if(!advanced){
             g.drawString(font,export?text("distribution"):text("priority",s.priority),47,97,INK,false);
         }else if(export){

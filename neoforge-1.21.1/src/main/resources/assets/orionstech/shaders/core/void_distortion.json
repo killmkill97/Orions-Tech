@@ -8,6 +8,7 @@
     {"name":"Radius","type":"float","count":2,"values":[0.04,0.04]},
     {"name":"Time","type":"float","count":1,"values":[0]},
     {"name":"Wormhole","type":"float","count":1,"values":[0]},
+    {"name":"SlotIcon","type":"float","count":1,"values":[0]},
     {"name":"InnerRadius","type":"float","count":1,"values":[0]},
     {"name":"DepthTest","type":"float","count":1,"values":[0]},
     {"name":"CenterDepth","type":"float","count":1,"values":[0]},

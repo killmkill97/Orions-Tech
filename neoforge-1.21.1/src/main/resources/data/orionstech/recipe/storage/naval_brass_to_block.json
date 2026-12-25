@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:naval_brass_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    },
+    {
+      "tag": "c:ingots/naval_brass"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

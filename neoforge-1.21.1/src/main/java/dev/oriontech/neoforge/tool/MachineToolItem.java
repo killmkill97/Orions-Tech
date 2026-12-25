@@ -34,6 +34,7 @@ public final class MachineToolItem extends Item {
         return switch(kind){
             case WRENCH -> ToolInteractions.wrenchTarget(state);
             case WIRE_CUTTER -> state.getBlock() instanceof dev.gridengineering.block.WireBlock
+                    || state.getBlock() instanceof dev.oriontech.neoforge.optical.OpticalDataCable
                     || state.is(dev.gridengineering.registry.ModTags.WIRES);
             case HAMMER -> false;
         };
@@ -55,6 +56,7 @@ public final class MachineToolItem extends Item {
             case HAMMER -> "tooltip.orionstech.tool.hammer";
             case WIRE_CUTTER -> "tooltip.orionstech.tool.wire_cutter";
         }));
+        if(kind==Kind.WRENCH)lines.add(Component.translatable("tooltip.orionstech.tool.wrench_hatch"));
         lines.add(Component.translatable("tooltip.orionstech.tool.crafting"));
     }
 }

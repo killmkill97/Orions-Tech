@@ -1,0 +1,13 @@
+{
+  "category": "misc",
+  "result": {
+    "count": 9,
+    "id": "orionstech:duralumin_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "orionstech:duralumin_block"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

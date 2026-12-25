@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-public final class RocketFacilityBlockEntity extends BlockEntity implements MenuProvider {
+public class RocketFacilityBlockEntity extends BlockEntity implements MenuProvider {
     public static final int MAX_STATION_NAME_LENGTH = SpaceDisplayName.MAX_LENGTH;
     private RocketStructure.Scan scan;
     private RocketStructure.Status status = RocketStructure.Status.NO_PAD;
@@ -31,11 +31,20 @@ public final class RocketFacilityBlockEntity extends BlockEntity implements Menu
     private long lastScan = Long.MIN_VALUE;
     private String stationName = "";
     private int fluidOutputSides;
+    private int configuredFluidSides;
+    private boolean refreshPipes = true;
     private final FluidTank tank = new FluidTank(RocketFlight.LOADER_CAPACITY,
             stack -> fluidLoader() || stack.is(NFContent.ROCKET_FUEL.fluid().get())) {
         @Override
         protected void onContentsChanged() { setChanged(); }
     };
+
+    public static RocketFacilityBlockEntity create(BlockPos pos, BlockState state) {
+        var tier = ((RocketFacilityBlock)state.getBlock()).powerTier;
+        return tier == null ? new RocketFacilityBlockEntity(pos, state) : new RocketEnergyLoader(pos, state, tier.voltage());
+    }
+
+    RocketEntity docked() { return hasDockedRocket() ? target : null; }
 
     public RocketFacilityBlockEntity(BlockPos pos, BlockState state) {
         super(NFContent.ROCKET_FACILITY_BLOCK_ENTITY.get(), pos, state);
@@ -50,27 +59,36 @@ public final class RocketFacilityBlockEntity extends BlockEntity implements Menu
     public boolean loading() {
         return RocketLoaderBlock.isLoading(getBlockState());
     }
-    public IFluidHandler fluidHandler() { return loader() ? new LoaderTankHandler() : null; }
+    public IFluidHandler fluidHandler() { return loader() && !(this instanceof RocketEnergyLoader) ? new LoaderTankHandler() : null; }
     public IFluidHandler fluidHandler(@org.jetbrains.annotations.Nullable Direction side) {
-        if (!loader()) return null;
+        if (!loader() || this instanceof RocketEnergyLoader) return null;
         IFluidHandler handler = new LoaderTankHandler();
         return side == null ? handler : new SidedLoaderTankHandler(side, handler);
     }
     public FluidSideMode toggleFluidOutput(Direction side) {
-        fluidOutputSides ^= 1 << side.ordinal();
+        int bit = 1 << side.ordinal();
+        FluidSideMode next = fluidSideMode(side).toggle();
+        if (next == FluidSideMode.OUTPUT) fluidOutputSides |= bit;
+        else fluidOutputSides &= ~bit;
+        configuredFluidSides |= bit;
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         return fluidSideMode(side);
     }
     private FluidSideMode fluidSideMode(Direction side) {
-        return (fluidOutputSides & (1 << side.ordinal())) == 0 ? FluidSideMode.INPUT : FluidSideMode.OUTPUT;
+        int bit = 1 << side.ordinal();
+        if ((configuredFluidSides & bit) == 0) return loading() ? FluidSideMode.INPUT : FluidSideMode.OUTPUT;
+        return (fluidOutputSides & bit) == 0 ? FluidSideMode.INPUT : FluidSideMode.OUTPUT;
     }
     public int storedFuel() { return tank.getFluidAmount(); }
+    net.minecraft.world.level.material.Fluid storedFluid() { return tank.getFluid().getFluid(); }
+    boolean hasDockedRocket() { return target != null && target.isAlive() && target.dockedAt(loaderPad); }
     public String stationName() { return stationName; }
     public boolean setStationName(String value) {
         String normalized = sanitizeStationName(value);
         if (stationName.equals(normalized)) return false;
         stationName = normalized;
+        if (level instanceof ServerLevel server && !loader()) OrbitalStations.registerDock(server, worldPosition, stationName);
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -123,6 +141,7 @@ public final class RocketFacilityBlockEntity extends BlockEntity implements Menu
 
     @Override public void onLoad() {
         super.onLoad();
+        if (level instanceof ServerLevel server && !loader()) OrbitalStations.registerDock(server, worldPosition, stationName);
         dev.spacedcore.snet.SNet.changed(level, worldPosition);
     }
 
@@ -133,6 +152,10 @@ public final class RocketFacilityBlockEntity extends BlockEntity implements Menu
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RocketFacilityBlockEntity facility) {
         if (!facility.loader()) return;
+        if (facility.refreshPipes && level instanceof ServerLevel server) {
+            facility.refreshPipes = false;
+            RocketLoaderBlock.refreshPipes(server, pos, false);
+        }
         if (level.getGameTime() % 20 == 0) {
             RocketStructure.PadResult result = RocketStructure.findPad(level, pos, true);
             facility.loaderPad = result.pad();
@@ -145,7 +168,7 @@ public final class RocketFacilityBlockEntity extends BlockEntity implements Menu
             }
         }
         RocketEntity rocket = facility.target;
-        if (rocket == null || !rocket.isAlive() || !rocket.dockedAt(facility.loaderPad)) return;
+        if (facility instanceof RocketEnergyLoader || !facility.hasDockedRocket()) return;
         if (facility.fluidLoader()) {
             if (facility.loading() && !facility.tank.isEmpty()) {
                 net.neoforged.neoforge.fluids.FluidStack supplied = facility.tank.getFluid();
@@ -188,25 +211,27 @@ public final class RocketFacilityBlockEntity extends BlockEntity implements Menu
         tag.putString("StationName", stationName);
         tag.put("Fuel", tank.writeToNBT(registries, new CompoundTag()));
         tag.putInt("FluidOutputSides", fluidOutputSides);
+        tag.putInt("ConfiguredFluidSides", configuredFluidSides);
     }
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         stationName = sanitizeStationName(tag.getString("StationName"));
         fluidOutputSides = tag.getInt("FluidOutputSides") & 0b11_1111;
+        // Legacy saves only distinguished explicitly selected outputs from the input default.
+        configuredFluidSides = tag.contains("ConfiguredFluidSides")
+                ? tag.getInt("ConfiguredFluidSides") & 0b11_1111 : fluidOutputSides;
         tank.readFromNBT(registries, tag.getCompound("Fuel"));
         if (!tank.isEmpty() && !tank.isFluidValid(tank.getFluid())) tank.setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
     }
     @Override
     public Component getDisplayName() {
-        return Component.translatable(
-                loader()
-                        ? (fluidLoader() ? "block.spaced_core.rocket_fluid_loader" : "block.spaced_core.rocket_fuel_loader")
-                        : "block.spaced_core.rocket_assembler"
-        );
+        return getBlockState().getBlock().getName();
     }
     @Override
-    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new RocketFacilityMenu(id, inventory, this); }
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return loader() ? new RocketFluidLoaderMenu(id, inventory, this) : new RocketFacilityMenu(id, inventory, this);
+    }
 
     private static String sanitizeStationName(String value) {
         return SpaceDisplayName.sanitize(value);

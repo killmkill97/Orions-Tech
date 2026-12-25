@@ -2,7 +2,9 @@ package dev.spacedcore.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.oriontech.neoforge.mixin.GameRendererAccess;
 import dev.spacedcore.SpacedCore;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
@@ -45,8 +47,24 @@ public final class SpaceTravelEffects extends DimensionSpecialEffects {
         RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
         RenderSystem.clear(16_384, false);
         setupFog.run();
-        SpaceTravelSkyRenderer.render(level, partialTick, modelViewMatrix, projectionMatrix);
+        SpaceTravelHud.clearTarget();
+        projectionMatrix = skyProjection(camera, projectionMatrix);
+        if (!OrbitSkyRenderer.render(level, partialTick, modelViewMatrix, camera, projectionMatrix)) {
+            SpaceTravelSkyRenderer.render(level, partialTick, modelViewMatrix, projectionMatrix);
+        }
         return true;
+    }
+
+    static Matrix4f skyProjection(Camera camera, Matrix4f projection) {
+        var mc = Minecraft.getInstance();
+        if (!mc.options.bobView().get() || !(camera.getEntity() instanceof net.minecraft.world.entity.player.Player player)
+                || (player.oBob == 0 && player.bob == 0)) return projection;
+
+        // GameRenderer appends walking sway to the projection, not the view.
+        // Undo exactly that transform on a copy so the station and hand still bob.
+        PoseStack sway = new PoseStack();
+        ((GameRendererAccess) mc.gameRenderer).orionstech$bobView(sway, camera.getPartialTickTime());
+        return new Matrix4f(projection).mul(sway.last().pose().invert());
     }
 
     @Override

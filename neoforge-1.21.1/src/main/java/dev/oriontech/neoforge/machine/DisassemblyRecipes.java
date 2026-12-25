@@ -1,11 +1,8 @@
 package dev.oriontech.neoforge.machine;
 
-import dev.kmutliblock.block.MachineControllerBlock;
+import dev.kmutliblock.block.MultiblockController;
 import dev.oriontech.neoforge.block.SingleMachineBlock;
 import dev.oriontech.neoforge.registry.ModCircuits;
-import dev.oriontech.neoforge.substation.block.SubstationControllerBlock;
-import dev.spacedcore.block.ObservatoryBlock;
-import dev.spacedcore.block.RoomControllerBlock;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.*;
@@ -24,7 +21,7 @@ import java.util.stream.Stream;
 @EventBusSubscriber(modid="orionstech")
 public final class DisassemblyRecipes {
     public static final int POWER = 2048, TICKS = 200;
-    private static final Set<String> PARTS = Set.of("motor","piston","robot_arm","conveyor","emitter");
+    private static final Set<String> PARTS = Set.of("motor","piston","robot_arm","conveyor","emitter","hull","casing");
     private static final Map<RecipeManager,List<ProcessingRecipe>> CACHE = new WeakHashMap<>();
 
     @SubscribeEvent
@@ -37,11 +34,9 @@ public final class DisassemblyRecipes {
     static boolean eligible(Item item) {
         var id = BuiltInRegistries.ITEM.getKey(item);
         if (!id.getNamespace().equals("orionstech")) return false;
-        if (item instanceof BlockItem block) {
-            return block.getBlock() instanceof SingleMachineBlock || block.getBlock() instanceof MachineControllerBlock
-                    || block.getBlock() instanceof SubstationControllerBlock || block.getBlock() instanceof RoomControllerBlock
-                    || block.getBlock() instanceof ObservatoryBlock;
-        }
+        if (item instanceof BlockItem block && (block.getBlock() instanceof SingleMachineBlock
+                || block.getBlock() instanceof MultiblockController)) return true;
+        // Tiered hulls and casings are block items too. Only accept exact <tier>_<part> IDs.
         int split = id.getPath().indexOf('_');
         if (split < 0 || !PARTS.contains(id.getPath().substring(split + 1))) return false;
         String prefix = id.getPath().substring(0, split);

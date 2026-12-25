@@ -235,6 +235,9 @@ public final class ApiContent {
     public static ItemStack controllerStack(net.minecraft.resources.ResourceLocation definitionId) {
         java.util.function.Supplier<ItemStack> dedicated = DEDICATED_CONTROLLERS.get(definitionId);
         if (dedicated != null) return dedicated.get().copy();
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(definitionId);
+        if (block instanceof dev.kmutliblock.block.MultiblockController controller
+                && definitionId.equals(controller.machineId())) return new ItemStack(block);
         ItemStack stack = new ItemStack(MACHINE_CONTROLLER.get());
         CompoundTag blockEntityData = new CompoundTag();
         blockEntityData.putString("SelectedDefinition", definitionId.toString());
@@ -338,7 +341,7 @@ public final class ApiContent {
         }
         registerTierBlock("fluid_input_hatch_" + tier.id(), p -> new FluidHatchBlock(p, tier, PartRole.FLUID_INPUT), FLUID_INPUT_HATCHES, tier);
         registerTierBlock("fluid_output_hatch_" + tier.id(), p -> new FluidHatchBlock(p, tier, PartRole.FLUID_OUTPUT), FLUID_OUTPUT_HATCHES, tier);
-        if (tier.ordinal() >= NFVoltageTier.IV.ordinal()) {
+        if (ParallelHatchBlock.maxCoresForTier(tier) > 0) {
             DeferredBlock<ParallelHatchBlock> hatch = BLOCKS.registerBlock(
                     "parallel_hatch_" + tier.id(), p -> new ParallelHatchBlock(p, tier), machineProperties());
             PARALLEL_HATCHES.put(tier, hatch);

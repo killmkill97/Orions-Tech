@@ -31,15 +31,6 @@ public final class MultiblockCamouflage {
         TRACKED.put(controller,new Tracked(structure,fixedCasing));
     }
 
-    /** 구조 검사 직후 커스텀 ME 파트에도 같은 케이싱을 적용한다. */
-    public static void synchronizeMeParts(ApiMachineControllerBlockEntity controller,
-            net.minecraft.server.level.ServerLevel level,StructureDefinition structure,
-            java.util.List<BlockPos> positions){
-        var tracked=TRACKED.get(controller);
-        var casing=select(controller,tracked==null?new Tracked(structure,null):tracked);
-        for(var pos:positions)if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof dev.oriontech.neoforge.me.MeDeviceEntity device)device.setMultiblockCasing(casing);
-    }
-
     /** 구조 검사와 주기 갱신이 동일한 카모를 사용하도록 원본 해치 갱신을 대체한다.
      * 빈 새 부품 목록은 해체/검증 실패이므로 원본 해제 처리를 그대로 실행한다. */
     public static boolean synchronize(ApiMachineControllerBlockEntity controller,

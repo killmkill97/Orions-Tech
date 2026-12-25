@@ -1,0 +1,21 @@
+{
+  "category": "building",
+  "result": {
+    "count": 2,
+    "id": "orionstech:aluminum_bronze_frame"
+  },
+  "pattern": [
+    "RRR",
+    "RWR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "orionstech:aluminum_bronze_rod"
+    },
+    "W": {
+      "tag": "orionstech:tools/wrench"
+    }
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -51,6 +51,7 @@ public final class OrionTechNeoForge {
         dev.oriontech.neoforge.isolator.CausalIsolator.initialize();
         dev.oriontech.neoforge.voidfluidstorage.VoidFluidStorage.initialize(modEventBus);
         modEventBus.addListener(dev.oriontech.neoforge.superstorage.SuperChestInteractions::register);
+        modEventBus.addListener(dev.oriontech.neoforge.tool.MachineRotation::register);
         dev.oriontech.neoforge.rash.SurrealRash.initialize(modEventBus);
         dev.oriontech.neoforge.registry.ModTanks.COMPONENTS.register(modEventBus);
         dev.oriontech.neoforge.registry.ModSuperStorage.COMPONENTS.register(modEventBus);
@@ -58,6 +59,7 @@ public final class OrionTechNeoForge {
         modEventBus.addListener(dev.oriontech.neoforge.battery.EnergyBatteryItem::capabilities);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, dev.oriontech.neoforge.material.NoiseSettings.SPEC, "orionstech-noise-client.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, dev.oriontech.neoforge.material.LifeSettings.SPEC, "orionstech-life-client.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, dev.oriontech.neoforge.machine.MachineHazardConfig.SPEC, "orionstech-hazards-server.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, dev.oriontech.neoforge.machine.MachineGuiConfig.SPEC, "orionstech-machines-client.toml");
         dev.oriontech.neoforge.vfx.ModParticles.PARTICLES.register(modEventBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, dev.oriontech.neoforge.vfx.FogConfig.SPEC, "orionstech-utility-fog-client.toml");
@@ -84,6 +86,7 @@ public final class OrionTechNeoForge {
         dev.oriontech.neoforge.registry.ModBoilers.initialize();
         dev.oriontech.neoforge.trash.TrashCan.initialize();
         modEventBus.addListener(dev.oriontech.neoforge.trash.TrashCan::capabilities);
+        modEventBus.addListener(dev.oriontech.neoforge.pipe.PipePortSync::register);
         modEventBus.addListener(dev.oriontech.neoforge.trash.TrashFilterPayload::register);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.trash.TrashCan::interact);
         dev.oriontech.neoforge.registry.ModGenerators.initialize();dev.oriontech.neoforge.registry.ModTransformers.initialize();
@@ -93,12 +96,26 @@ public final class OrionTechNeoForge {
         modEventBus.addListener(dev.oriontech.neoforge.grid.OvercurrentFuse::capabilities);
         dev.oriontech.neoforge.registry.ModTurboChargers.initialize();
         modEventBus.addListener(dev.oriontech.neoforge.registry.ModTurboChargers::capabilities);
+        dev.oriontech.neoforge.registry.ModBatteryBuffers.initialize();
+        modEventBus.addListener(dev.oriontech.neoforge.registry.ModBatteryBuffers::capabilities);
         dev.oriontech.neoforge.registry.ModMetalStorage.initialize();
         dev.oriontech.neoforge.registry.ModFrames.initialize();
         dev.oriontech.neoforge.registry.ModS7Entities.initialize();
         dev.oriontech.neoforge.registry.ModCnc.initialize();
+        dev.oriontech.neoforge.pressure.Pressure.initialize();
+        dev.oriontech.neoforge.heat.Heat.initialize();
+        dev.oriontech.neoforge.optical.OpticalDataCable.initialize();
+        dev.oriontech.neoforge.creative.CreativeRegulator.initialize();
+        dev.oriontech.neoforge.registry.ModRotors.initialize();
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent event) ->
+                event.addListener(new dev.oriontech.neoforge.heat.Coolants()));
+        dev.oriontech.neoforge.registry.ModAirCompressor.initialize();
+        dev.oriontech.neoforge.registry.ModDataBank.initialize();
+        dev.oriontech.neoforge.registry.ModLargeGasTurbine.initialize();
+        dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.initialize();
         dev.oriontech.neoforge.registry.ModDronePort.initialize();
-        dev.oriontech.neoforge.registry.ModSolidCasings.initialize(); dev.oriontech.neoforge.registry.ModLaserPrecisionBlocks.initialize(); dev.oriontech.neoforge.registry.ModPrecisionLaserEngraver.initialize(); dev.oriontech.neoforge.registry.ModVacuumCooler.initialize(); dev.oriontech.neoforge.registry.ModLargeChemicalReactor.initialize(); dev.oriontech.neoforge.registry.ModTower.initialize(); dev.oriontech.neoforge.registry.ModPetroleum.initialize();
+        dev.oriontech.neoforge.registry.ModSolidCasings.initialize(); dev.oriontech.neoforge.registry.ModLaserPrecisionBlocks.initialize(); dev.oriontech.neoforge.registry.ModPrecisionLaserEngraver.initialize(); dev.oriontech.neoforge.registry.ModVacuumCooler.initialize(); dev.oriontech.neoforge.registry.ModLargeChemicalReactor.initialize();
+            dev.oriontech.neoforge.registry.ModMetalForming.initialize(); dev.oriontech.neoforge.registry.ModTower.initialize(); dev.oriontech.neoforge.registry.ModPetroleum.initialize();
         dev.oriontech.neoforge.registry.ModMineralDrills.initialize(); dev.oriontech.neoforge.registry.ModFluidDrill.initialize();
         dev.oriontech.neoforge.registry.ModWires.initialize();
         dev.oriontech.neoforge.registry.ModBronzeHatches.initialize();
@@ -140,6 +157,10 @@ public final class OrionTechNeoForge {
         modEventBus.addListener(dev.oriontech.neoforge.itempipe.SetArmFilterPayload::register);modEventBus.addListener(dev.oriontech.neoforge.filter.FilterPackets::register);
         modEventBus.addListener(dev.oriontech.neoforge.clipboard.ClipboardNotes::register);
         modEventBus.addListener(dev.oriontech.neoforge.drill.VeinFinderSync::register);
+        modEventBus.addListener(dev.oriontech.neoforge.databank.DataBankMenu::register);
+        modEventBus.addListener(dev.oriontech.neoforge.heat.HeatMonitor::register);
+        modEventBus.addListener(dev.oriontech.neoforge.creative.RegulatorMenu::register);
+        modEventBus.addListener(dev.oriontech.neoforge.grid.EnergyRegulatorMenu::register);
         modEventBus.addListener(dev.oriontech.neoforge.wormhole.WormholeView::register);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.wormhole.WormholePower::neighbor);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.itempipe.ItemPipeBlock::interact);
@@ -155,9 +176,9 @@ public final class OrionTechNeoForge {
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.ebf.EbfGasRecipes::rebuild);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) ->
-                dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes.rebuild(e.getServer().getRecipeManager()));
+                dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.rebuild(e.getServer().getRecipeManager()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent e) -> {
-            if (e.getPlayer() == null) dev.oriontech.neoforge.multiblock.ChemicalReactorRecipes.rebuild(e.getPlayerList().getServer().getRecipeManager());
+            if (e.getPlayer() == null) dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.rebuild(e.getPlayerList().getServer().getRecipeManager());
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent event)->{event.addListener(dev.oriontech.neoforge.filter.ChanceMultiblockOutputs.listener());event.addListener(dev.oriontech.neoforge.ebf.EbfData.coilListener());event.addListener(dev.oriontech.neoforge.ebf.EbfData.recipeListener());});
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.recipe.OreCookingRecipes::registerDustRoutes);
@@ -170,6 +191,7 @@ public final class OrionTechNeoForge {
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.pipe.PipeNetworks::tick);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.machine.DustMeltingRules::tick);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.pipe.PipeBlock::wrenchInteraction);
+        NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.optical.OpticalDataCable::interact);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.pipe.PipeNetworks::chunkLoad);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.pipe.PipeNetworks::chunkUnload);
         NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.pipe.PipeNetworks::unload);
@@ -203,10 +225,19 @@ public final class OrionTechNeoForge {
                     () -> dev.oriontech.neoforge.registry.ModS7Entities.ITEM.get().getDefaultInstance());
             dev.kmutliblock.registry.ApiContent.registerDedicatedController(dev.oriontech.neoforge.registry.ModCnc.ID,
                     () -> dev.oriontech.neoforge.registry.ModCnc.ITEM.get().getDefaultInstance());
+            dev.kmutliblock.registry.ApiContent.registerDedicatedController(dev.oriontech.neoforge.registry.ModAirCompressor.ID,
+                    () -> dev.oriontech.neoforge.registry.ModAirCompressor.ITEM.get().getDefaultInstance());
+            dev.kmutliblock.registry.ApiContent.registerDedicatedController(dev.oriontech.neoforge.registry.ModDataBank.ID,
+                    () -> dev.oriontech.neoforge.registry.ModDataBank.ITEM.get().getDefaultInstance());
+            dev.kmutliblock.registry.ApiContent.registerDedicatedController(dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID,
+                    () -> dev.oriontech.neoforge.registry.ModLargeGasTurbine.ITEM.get().getDefaultInstance());
+            dev.kmutliblock.registry.ApiContent.registerDedicatedController(dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID,
+                    () -> dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ITEM.get().getDefaultInstance());
             dev.kmutliblock.registry.ApiContent.registerDedicatedController(dev.oriontech.neoforge.registry.ModDronePort.ID,
                     () -> dev.oriontech.neoforge.registry.ModDronePort.ITEM.get().getDefaultInstance());
             dev.oriontech.neoforge.vacuum.VacuumCoolerRuntime.register();
             dev.oriontech.neoforge.registry.ModLargeChemicalReactor.registerRuntime();
+            dev.oriontech.neoforge.registry.ModMetalForming.registerRuntime();
             dev.oriontech.neoforge.drill.MineralDrillRuntime.register(); dev.oriontech.neoforge.drill.FluidDrillRuntime.register();
             // 코일은 GE 기본 프로필에서 이미 등록되었다. CoilTier의 지연 초기화가
             // 아래의 전압 이름 변경 뒤에 일어나면 kanthal/nichrome이 목록에서 빠진다.
@@ -241,7 +272,8 @@ public final class OrionTechNeoForge {
         boolean precisionEngraver = clickedState.is(dev.oriontech.neoforge.registry.ModPrecisionLaserEngraver.BLOCK.get());
         boolean vacuumCooler = clickedState.is(dev.oriontech.neoforge.registry.ModVacuumCooler.BLOCK.get());
         boolean chemicalReactor = clickedState.is(dev.oriontech.neoforge.registry.ModLargeChemicalReactor.BLOCK.get());
-        if (precisionEngraver || vacuumCooler || chemicalReactor) {
+        if (precisionEngraver || vacuumCooler || chemicalReactor
+                || clickedState.is(dev.oriontech.neoforge.registry.ModMetalForming.BLOCK.get())) {
             if (!dev.oriontech.neoforge.menu.MachineInteractionRules.canOpenGui(event)) {
                 event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
                 return;
@@ -290,12 +322,13 @@ public final class OrionTechNeoForge {
                 player.openMenu(new SimpleMenuProvider((id,inventory,p)->new dev.oriontech.neoforge.distillation.TowerMenu(id,inventory,event.getPos()),Component.translatable("block.orionstech.distillation_tower_controller")),buffer->buffer.writeBlockPos(event.getPos()));
             }return;
         }
-        if(event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ELECTRIC_BLAST_FURNACE_CONTROLLER.get())){
+        if(event.getLevel().getBlockState(event.getPos()).is(ModBlocks.ELECTRIC_BLAST_FURNACE_CONTROLLER.get())
+                || event.getLevel().getBlockState(event.getPos()).is(ModBlocks.TMC_CONTROLLER.get())){
             if(!dev.oriontech.neoforge.menu.MachineInteractionRules.canOpenGui(event)){event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);return;}
             event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);
             if(!event.getLevel().isClientSide&&event.getEntity() instanceof ServerPlayer player&&event.getLevel().getBlockEntity(event.getPos()) instanceof ApiMachineControllerBlockEntity controller){
                 controller.refreshStructure((net.minecraft.server.level.ServerLevel)event.getLevel());
-                player.openMenu(new SimpleMenuProvider((id,inventory,p)->new dev.oriontech.neoforge.ebf.EbfMenu(id,inventory,event.getPos()),Component.translatable("block.orionstech.electric_blast_furnace_controller")),buffer->buffer.writeBlockPos(event.getPos()));
+                player.openMenu(new SimpleMenuProvider((id,inventory,p)->new dev.oriontech.neoforge.ebf.EbfMenu(id,inventory,event.getPos()),controller.getBlockState().getBlock().getName()),buffer->buffer.writeBlockPos(event.getPos()));
             }return;
         }
         if(event.getLevel().getBlockState(event.getPos()).is(ModBlocks.COKE_OVEN_CONTROLLER.get())){
@@ -316,7 +349,10 @@ public final class OrionTechNeoForge {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
             if (!event.getLevel().isClientSide && event.getEntity() instanceof ServerPlayer player) {
-                player.openMenu(machine, buffer -> buffer.writeBlockPos(event.getPos()));
+                player.openMenu(machine, buffer -> {
+                    buffer.writeBlockPos(event.getPos());
+                    buffer.writeEnum(machine.kind());
+                });
             }
             return;
         }

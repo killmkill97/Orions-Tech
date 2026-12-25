@@ -1,0 +1,15 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:zirconium_dust"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "orionstech:raw_zirconium"
+    },
+    {
+      "tag": "orionstech:tools/hammer"
+    }
+  ]
+}

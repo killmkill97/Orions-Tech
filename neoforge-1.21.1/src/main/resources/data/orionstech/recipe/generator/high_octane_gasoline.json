@@ -1,0 +1,9 @@
+{
+  "type": "orionstech:generator",
+  "generator": "orionstech:large_combustion_generator",
+  "fluid": "orionstech:high_octane_gasoline",
+  "fluid_amount": 30,
+  "energy": 2048,
+  "duration_ticks": 60,
+  "minimum_voltage": 2048
+}

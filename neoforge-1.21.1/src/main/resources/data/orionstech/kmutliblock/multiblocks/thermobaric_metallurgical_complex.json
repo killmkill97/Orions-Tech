@@ -1,0 +1,138 @@
+{
+  "display_name": "열압야금 복합시설",
+  "machine_nbt": "orionstech:thermobaric_metallurgical_complex",
+  "casing": "orionstech:high_temperature_casing",
+  "heat_capacity": 10000,
+  "heat_per_fe": 4,
+  "pressure": {
+    "range": "1999..",
+    "consume": true,
+    "amount_per_second": 1
+  },
+  "controller_offset": [
+    4,
+    2,
+    0
+  ],
+  "layers": [
+    [
+      "F       F",
+      "BACABACAB",
+      "BACABACAB",
+      "BACABACAB",
+      "F       F"
+    ],
+    [
+      "BACABACAB",
+      "B       B",
+      "B       B",
+      "B       B",
+      "BACABACAB"
+    ],
+    [
+      "BACA#ACAB",
+      "B       B",
+      "BEEEEEEEB",
+      "B       B",
+      "BACABACAB"
+    ],
+    [
+      "BACABACAB",
+      "B       B",
+      "B       B",
+      "B       B",
+      "BACABACAB"
+    ],
+    [
+      " DD   DD ",
+      "BACABACAB",
+      "BACABACAB",
+      "BACABACAB",
+      " DD   DD "
+    ]
+  ],
+  "keys": {
+    "A": {
+      "tags": [
+        "orionstech:ebf_coils"
+      ]
+    },
+    "B": {
+      "blocks": [
+        "orionstech:high_temperature_casing"
+      ]
+    },
+    "#": {
+      "controller": true
+    },
+    "C": {
+      "blocks": [
+        "orionstech:heat_vent"
+      ]
+    },
+    "D": {
+      "blocks": [
+        "orionstech:inconel_718_air_intake"
+      ]
+    },
+    "E": {
+      "blocks": [
+        "orionstech:pressurizer"
+      ]
+    },
+    "F": {
+      "blocks": [
+        "orionstech:inconel_718_frame"
+      ]
+    }
+  },
+  "parts": {
+    "replaceable_keys": [
+      "B"
+    ],
+    "allowed": [
+      "item_input",
+      "item_output",
+      "fluid_input",
+      "fluid_output",
+      "energy_input",
+      "heat_hatch",
+      "pressure_input",
+      "parallel_hatch"
+    ],
+    "key_allowed": {
+      "B": [
+        "item_input",
+        "item_output",
+        "fluid_input",
+        "fluid_output",
+        "energy_input",
+        "heat_hatch",
+        "pressure_input",
+        "parallel_hatch"
+      ]
+    },
+    "minimum_blocks": {
+      "B": 5
+    },
+    "minimum": {
+      "item_input": 1,
+      "item_output": 1,
+      "energy_input": 1,
+      "pressure_input": 1
+    },
+    "maximum": {
+      "parallel_hatch": 1
+    }
+  },
+  "variables": {
+    "ebf_gas_acceleration": {
+      "type": "boolean",
+      "default": false
+    },
+    "ebf_selected_tier": {
+      "type": "int",
+      "default": -1
+    }
+  }
+}

@@ -4,22 +4,48 @@
   "miningTicks": 20,
   "types": [
     {
-      "id": "C",
-      "weight": 10,
+      "id": "M",
+      "weight": 12,
       "drops": [
         {
-          "item": "orionstech:raw_coal",
+          "item": "minecraft:raw_iron",
+          "chance": 80,
+          "count": 1
+        },
+        {
+          "item": "orionstech:raw_nickel",
           "chance": 50,
           "count": 1
         },
         {
-          "item": "orionstech:raw_sulfur",
-          "chance": 20,
+          "item": "orionstech:raw_aluminum",
+          "chance": 40,
           "count": 1
         },
         {
-          "item": "orionstech:crushed_raw_phosphorus",
+          "item": "minecraft:raw_copper",
+          "chance": 80,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "weight": 10,
+      "drops": [
+        {
+          "item": "orionstech:carbon_dust",
           "chance": 10,
+          "count": 1
+        },
+        {
+          "item": "orionstech:raw_coal",
+          "chance": 80,
+          "count": 1
+        },
+        {
+          "item": "orionstech:fullerene_dust",
+          "chance": 1,
           "count": 1
         }
       ]
@@ -30,85 +56,43 @@
       "drops": [
         {
           "item": "orionstech:silicon_dust",
-          "chance": 20,
+          "chance": 5,
           "count": 1
         },
         {
-          "item": "minecraft:raw_iron",
-          "chance": 40,
-          "count": 1
-        },
-        {
-          "item": "orionstech:crushed_raw_magnesium",
-          "chance": 30,
-          "count": 1
-        },
-        {
-          "item": "orionstech:raw_aluminum",
+          "item": "minecraft:quartz",
           "chance": 40,
           "count": 1
         }
       ]
     },
     {
-      "id": "M",
-      "weight": 12,
+      "id": "R",
+      "weight": 4,
       "drops": [
         {
-          "item": "minecraft:raw_iron",
-          "chance": 60,
+          "item": "orionstech:raw_tungsten",
+          "chance": 2,
           "count": 1
         },
         {
-          "item": "orionstech:raw_nickel",
-          "chance": 40,
+          "item": "orionstech:raw_zirconium",
+          "chance": 1,
           "count": 1
         },
         {
-          "item": "orionstech:tungsten_dust",
-          "chance": 10,
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "V",
-      "weight": 10,
-      "drops": [
-        {
-          "item": "minecraft:raw_iron",
-          "chance": 50,
-          "count": 1
-        },
-        {
-          "item": "orionstech:raw_aluminum",
-          "chance": 30,
+          "item": "orionstech:raw_platinum",
+          "chance": 4,
           "count": 1
         },
         {
           "item": "orionstech:crushed_raw_ilmenite",
-          "chance": 15,
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "A",
-      "weight": 5,
-      "drops": [
-        {
-          "item": "orionstech:silicon_dust",
-          "chance": 15,
+          "chance": 5,
           "count": 1
         },
         {
-          "item": "minecraft:raw_iron",
-          "chance": 20,
-          "count": 1
-        },
-        {
-          "item": "orionstech:crushed_raw_magnesium",
-          "chance": 70,
+          "item": "orionstech:raw_magnesium",
+          "chance": 10,
           "count": 1
         }
       ]

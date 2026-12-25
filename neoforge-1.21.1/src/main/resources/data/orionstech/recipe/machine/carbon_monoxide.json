@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:oxygen",
+      "amount": 100
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:carbon_monoxide",
+      "amount": 200
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 100
+}

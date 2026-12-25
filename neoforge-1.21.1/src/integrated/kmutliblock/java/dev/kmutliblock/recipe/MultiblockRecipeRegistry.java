@@ -53,7 +53,21 @@ public final class MultiblockRecipeRegistry {
         return Optional.ofNullable(recipe);
     }
     public static synchronized List<MultiblockRecipe> forMultiblock(ResourceLocation id) {
-        return byMachine.computeIfAbsent(id, machine -> all().stream().filter(recipe -> recipe.multiblockId().equals(machine)).toList());
+        return byMachine.computeIfAbsent(id, machine -> {
+            var recipes = all().stream().filter(recipe -> recipe.multiblockId().equals(machine));
+            if (dev.oriontech.neoforge.ebf.EbfRuntime.TMC.equals(machine)) {
+                // Prefer complete alloy formulas over smelting their individual constituents.
+                recipes = recipes.sorted(java.util.Comparator.comparingInt((MultiblockRecipe r) -> r.itemInputs().size())
+                        .reversed().thenComparing(MultiblockRecipe::id));
+            } else if (dev.oriontech.neoforge.registry.ModLargeChemicalReactor.ID.equals(machine)) {
+                // Prefer more specific inputs (zeolite over hydrated alumina, LPG over isobutene).
+                // Stable ordering retains the existing priority among equally specific recipes.
+                recipes = recipes.sorted(java.util.Comparator
+                        .comparing((MultiblockRecipe r) -> inherited.containsKey(r.id()))
+                        .thenComparingInt(r -> -(r.itemInputs().size() + r.fluidInputs().size())));
+            }
+            return recipes.toList();
+        });
     }
 
     public static synchronized List<MultiblockRecipe> all() {

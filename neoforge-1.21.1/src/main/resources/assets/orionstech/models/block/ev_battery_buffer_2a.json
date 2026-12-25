@@ -1,0 +1,7 @@
+{
+  "parent": "orionstech:block/ev_battery_buffer",
+  "textures": {
+    "input": "orionstech:block/machine_front/machine_hull_2a",
+    "output": "orionstech:block/machine_front/machine_hull2_2a"
+  }
+}

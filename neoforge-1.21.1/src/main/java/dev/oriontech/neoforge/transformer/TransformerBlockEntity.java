@@ -48,7 +48,12 @@ public final class TransformerBlockEntity extends BlockEntity implements Interna
   if(voltage>inputVoltage()){if(!simulate)failFromInputOvervoltage(side,voltage);return 0;}
   // 모드가 지정한 두 정격 전압 사이에서만 변환한다.
   if(voltage!=inputVoltage())return 0;
-  long accepted=buffer.receive(tick(),amount,throughput(),capacity(),simulate);if(!simulate&&accepted>0)setChanged();return accepted;
+  long accepted=buffer.receive(tick(),amount,throughput(),capacity(),simulate);
+  if(!simulate&&accepted>0){
+   setChanged();
+   dev.oriontech.neoforge.machine.MachineHazards.received(this,accepted,voltage);
+  }
+  return accepted;
  }
  @Override public long extractInternalPower(Direction side,long amount,boolean simulate){if(!canExtractInternalPower(side))return 0;long n=buffer.extract(tick(),amount,throughput(),simulate);if(!simulate&&n>0)setChanged();return n;}
  @Override public long maximumInputVoltage(Direction side){return usable()&&side==input()?inputVoltage():0;}

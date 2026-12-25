@@ -5,6 +5,8 @@ import dev.oriontech.neoforge.grid.GridController;
 import dev.oriontech.neoforge.grid.OvercurrentFuse;
 import dev.gridengineering.block.entity.WireBlockEntity;
 import dev.oriontech.neoforge.machine.MachineDestruction;
+import dev.oriontech.neoforge.machine.MachineHazardConfig;
+import dev.oriontech.neoforge.machine.WireHazards;
 import net.minecraft.server.MinecraftServer;
 import java.util.LinkedHashMap;
 
@@ -228,12 +230,14 @@ public final class WormholePower {
                 if (overloadedWire != null) {
                     if (profile.voltage() <= network.wireMaxVoltages().get(overloadedWire.asLong())
                             && tripFuse(startWirePos, tickState)) return;
+                    shortCircuit(level, sourcePos, network, tickState, allocations);
                     igniteWire(level, overloadedWire, tickState);
                     return;
                 }
             }
         } else {
             if (profile.voltage() > network.maxVoltage()) {
+                shortCircuit(level, sourcePos, network, tickState, allocations);
                 igniteOverloadedWire(level, network, tickState);
                 return;
             }
@@ -244,6 +248,7 @@ public final class WormholePower {
             }
             if (tickState.current.exceeds(plannedPower, profile.voltage(), network.maxAmps())) {
                 if (tripFuse(startWirePos, tickState)) return;
+                shortCircuit(level, sourcePos, network, tickState, allocations);
                 igniteOverloadedWire(level, network, tickState);
                 return;
             }
@@ -264,7 +269,7 @@ public final class WormholePower {
             long calculatedLoss = LineLossCalculator.calculateLoss(
                     extracted,
                     profile.voltage(),
-                    sink.routeLossPerAmpPpm()
+                    WireHazards.lossCoefficient(sink.routeLossPerAmpPpm())
             );
             long deliverable = extracted - calculatedLoss;
             long inserted = deliverable > 0L
@@ -391,6 +396,11 @@ public final class WormholePower {
         }
     }
 
+    private static void shortCircuit(ServerLevel level, PowerNode source, NetworkScan network, NetworkTickState tick, long[] allocations) {
+        if (tick.burned || !MachineHazardConfig.enabled(MachineHazardConfig.VIOLENT_SHORT_CIRCUITS)) return;
+        WireHazards.shortCircuit(level, source.blockEntity(), network.sinks(), allocations, sink -> sink.pos().blockEntity());
+    }
+
     private static void igniteOverloadedWire(
             ServerLevel level,
             NetworkScan network,
@@ -460,6 +470,8 @@ public final class WormholePower {
                     Math.max(0L, configured.getOutputAmps()),
                     Math.max(0L, configured.getAvailableOutputPower()),
                     blockEntity instanceof dev.oriontech.neoforge.diode.DiodeBlockEntity
+                            || blockEntity instanceof dev.oriontech.neoforge.grid.PrecisionEnergyRegulator.Unit
+                            || blockEntity instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity
                             || blockEntity instanceof dev.kmutliblock.block.entity.EnergyOutputHatchBlockEntity
                             || blockEntity instanceof dev.oriontech.neoforge.generator.GeneratorBlockEntity generator && generator.usesFractionalOutput()
             );

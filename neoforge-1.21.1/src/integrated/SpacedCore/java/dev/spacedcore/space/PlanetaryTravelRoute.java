@@ -12,12 +12,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 /** A validated route between two dimensions represented by the planetary catalog. */
-public record PlanetaryTravelRoute(Body origin, Body destination) {
+public record PlanetaryTravelRoute(Body origin, Body destination, boolean isSurfaceTransfer) {
     private static final double AU_KILOMETERS = 149_597_870.7D;
     private static final double EARTH_MOON_DISTANCE_AU = 384_400.0D / AU_KILOMETERS;
     private static final double EARTH_MOON_TRAVEL_SECONDS = 10.0D;
     private static final double KILOMETERS_PER_LIGHT_YEAR = 9_460_730_472_580.8D;
     private static final int DEFAULT_TRAVEL_DURATION_TICKS = 20 * 20;
+
+    public PlanetaryTravelRoute(Body origin, Body destination) {
+        this(origin, destination, false);
+    }
 
     public PlanetaryTravelRoute {
         if (origin == null || destination == null) {
@@ -31,47 +35,29 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
             ResourceKey<Level> destinationDimension
     ) {
         if (server == null || originDimension == null || destinationDimension == null
-                || originDimension.equals(destinationDimension)) {
+                || (originDimension.equals(destinationDimension) && !OrbitDimensions.isOrbit(originDimension))) {
             return Optional.empty();
         }
-        Optional<Body> origin = resolveBody(server, originDimension);
-        Optional<Body> destination = resolveBody(server, destinationDimension);
-        return origin.isPresent() && destination.isPresent()
-                ? Optional.of(new PlanetaryTravelRoute(origin.get(), destination.get()))
-                : Optional.empty();
+        var origin = OrbitDimensions.find(server, originDimension);
+        var destination = OrbitDimensions.find(server, destinationDimension);
+        if (origin == null || destination == null) return Optional.empty();
+        return Optional.of(new PlanetaryTravelRoute(origin.body(originDimension), destination.body(destinationDimension),
+                origin.system().equals(destination.system()) && origin.name().equals(destination.name())));
     }
 
     public static PlanetaryTravelRoute legacyEarthToMoon() {
-        PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-        MoonSnapshot moon = earth.moons().getFirst();
-        return new PlanetaryTravelRoute(
-                body(Level.OVERWORLD, Kind.EARTH, earth),
-                moonBody(moon)
-        );
+        var moon = DynamicPlanetDimensionManager.moonDimensionKey();
+        return new PlanetaryTravelRoute(OrbitDimensions.solar(Level.OVERWORLD).body(Level.OVERWORLD),
+                OrbitDimensions.solar(moon).body(moon));
     }
 
     public static PlanetaryTravelRoute legacyMoonToEarth() {
-        PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-        MoonSnapshot moon = earth.moons().getFirst();
-        return new PlanetaryTravelRoute(
-                moonBody(moon),
-                body(Level.OVERWORLD, Kind.EARTH, earth)
-        );
+        var route = legacyEarthToMoon();
+        return new PlanetaryTravelRoute(route.destination(), route.origin());
     }
 
     public ServerLevel ensureDestinationLevel(MinecraftServer server) {
-        if (destination.dimension().equals(Level.OVERWORLD)) {
-            return server.overworld();
-        }
-        if (destination.dimension().equals(DynamicPlanetDimensionManager.moonDimensionKey())) {
-            return DynamicPlanetDimensionManager.ensureMoonLevel(server);
-        }
-        PlanetSnapshot solarPlanet = findSolarPlanet(server, destination.dimension());
-        if (solarPlanet != null) {
-            return DynamicPlanetDimensionManager.ensureSolarPlanetLevel(server, solarPlanet);
-        }
-        PlanetData planet = findDynamicPlanet(server, destination.dimension());
-        return planet == null ? null : DynamicPlanetDimensionManager.ensureLevel(server, planet);
+        return OrbitDimensions.ensure(server, destination.dimension());
     }
 
     /**
@@ -80,7 +66,33 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
      * AU/light-year separation.  This is kept on the route so the server's
      * flight state and the observatory do not silently disagree.
      */
+    public double distanceMetres(MinecraftServer server, double seconds) {
+        TravelOrigin from = locate(server, origin.dimension());
+        TravelOrigin to = locate(server, destination.dimension());
+        if (from != null && to != null && !from.systemName().equals(to.systemName())) {
+            return interstellarDistanceAu(server, from, to) * SpaceTravelTrajectory.AU_METRES;
+        }
+        return SpaceTravelTrajectory.distanceMetres(this, seconds);
+    }
+
+    static double distanceToSolarOrbitMetres(ServerLevel source, double orbitalRadiusAu) {
+        TravelOrigin from = locate(source.getServer(), source.dimension());
+        if (from == null) return 0;
+        var target = new TravelOrigin("sol", "asteroid", orbitalRadiusAu, null, 0);
+        return interstellarDistanceAu(source.getServer(), from, target) * SpaceTravelTrajectory.AU_METRES;
+    }
+
+    private static double interstellarDistanceAu(MinecraftServer server, TravelOrigin from, TravelOrigin to) {
+        StarSystemData sourceSystem = findSystem(server, from.systemName());
+        StarSystemData targetSystem = findSystem(server, to.systemName());
+        double sourceLightYears = sourceSystem == null ? 0.0D : sourceSystem.distanceFromEarthLightYears();
+        double targetLightYears = targetSystem == null ? 0.0D : targetSystem.distanceFromEarthLightYears();
+        return Math.abs(targetLightYears - sourceLightYears) * KILOMETERS_PER_LIGHT_YEAR / AU_KILOMETERS
+                + from.orbitalDistanceAu() + to.orbitalDistanceAu();
+    }
+
     public int travelDurationTicks(MinecraftServer server) {
+        if (isSurfaceTransfer) return 200;
         TravelOrigin from = locate(server, origin.dimension());
         TravelOrigin to = locate(server, destination.dimension());
         if (from == null || to == null) {
@@ -99,14 +111,7 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
         if (sameSystem) {
             distanceAu = Math.abs(to.orbitalDistanceAu() - from.orbitalDistanceAu());
         } else {
-            StarSystemData sourceSystem = findSystem(server, from.systemName());
-            StarSystemData targetSystem = findSystem(server, to.systemName());
-            double sourceLightYears = sourceSystem == null ? 0.0D : sourceSystem.distanceFromEarthLightYears();
-            double targetLightYears = targetSystem == null ? 0.0D : targetSystem.distanceFromEarthLightYears();
-            double interstellarKilometers = Math.abs(targetLightYears - sourceLightYears)
-                    * KILOMETERS_PER_LIGHT_YEAR;
-            distanceAu = interstellarKilometers / AU_KILOMETERS
-                    + from.orbitalDistanceAu() + to.orbitalDistanceAu();
+            distanceAu = interstellarDistanceAu(server, from, to);
         }
         if (to.moonName() != null) {
             if (samePlanet && from.moonName() != null) {
@@ -127,6 +132,7 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
         CompoundTag tag = new CompoundTag();
         tag.put("Origin", origin.save());
         tag.put("Destination", destination.save());
+        tag.putBoolean("LocalTransfer", isSurfaceTransfer);
         return tag;
     }
 
@@ -138,122 +144,17 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
         Optional<Body> origin = Body.load(tag.getCompound("Origin"));
         Optional<Body> destination = Body.load(tag.getCompound("Destination"));
         return origin.isPresent() && destination.isPresent()
-                ? Optional.of(new PlanetaryTravelRoute(origin.get(), destination.get()))
+                ? Optional.of(new PlanetaryTravelRoute(origin.get(), destination.get(), tag.getBoolean("LocalTransfer")))
                 : Optional.empty();
     }
 
-    private static Optional<Body> resolveBody(MinecraftServer server, ResourceKey<Level> dimension) {
-        if (dimension.equals(Level.OVERWORLD)) {
-            PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-            return Optional.of(body(dimension, Kind.EARTH, earth));
-        }
-        if (dimension.equals(DynamicPlanetDimensionManager.moonDimensionKey())) {
-            PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-            MoonSnapshot moon = earth.moons().getFirst();
-            return Optional.of(moonBody(moon));
-        }
-        PlanetSnapshot solarPlanet = findSolarPlanet(server, dimension);
-        if (solarPlanet != null) {
-            return Optional.of(body(dimension, Kind.PLANET, solarPlanet));
-        }
-        PlanetData planet = findDynamicPlanet(server, dimension);
-        return planet == null ? Optional.empty() : Optional.of(body(dimension, Kind.PLANET, planet));
-    }
-
-    private static Body body(ResourceKey<Level> dimension, Kind kind, PlanetSnapshot planet) {
-        return new Body(
-                dimension,
-                kind,
-                planet.radiusEarths(),
-                planet.mapColor(),
-                planet.orbitalDistanceAu(),
-                planet.orbitalSpeedKmPerSecond(),
-                planet.orbitalPhaseRadians()
-        );
-    }
-
-    private static Body body(ResourceKey<Level> dimension, Kind kind, PlanetData planet) {
-        return new Body(
-                dimension,
-                kind,
-                planet.radiusEarths(),
-                planet.mapColor(),
-                planet.orbitalDistanceAu(),
-                planet.orbitalSpeedKmPerSecond(),
-                planet.orbitalPhaseRadians()
-        );
-    }
-
-    private static Body moonBody(MoonSnapshot moon) {
-        return new Body(
-                DynamicPlanetDimensionManager.moonDimensionKey(),
-                Kind.MOON,
-                moon.radiusEarths(),
-                moon.mapColor(),
-                moon.orbitalDistanceAu(),
-                moon.orbitalSpeedKmPerSecond(),
-                moon.orbitalPhaseRadians()
-        );
-    }
-
-    private static PlanetSnapshot findSolarPlanet(MinecraftServer server, ResourceKey<Level> dimension) {
-        if (dimension == null) {
-            return null;
-        }
-        return SolarSystemCatalog.snapshot().planets().stream()
-                .filter(planet -> DynamicPlanetDimensionManager.isSolarPlanetDimension(planet.name(), dimension))
-                .findFirst()
-                .orElse(null);
-    }
-
-    private static PlanetData findDynamicPlanet(MinecraftServer server, ResourceKey<Level> dimension) {
-        if (server == null || server.overworld() == null) {
-            return null;
-        }
-        for (StarSystemData system : SpaceSavedData.get(server.overworld()).systems()) {
-            for (PlanetData planet : system.planets()) {
-                if (DynamicPlanetDimensionManager.dimensionKey(planet).equals(dimension)) {
-                    return planet;
-                }
-            }
-        }
-        return null;
-    }
-
     private static TravelOrigin locate(MinecraftServer server, ResourceKey<Level> dimension) {
-        PlanetSnapshot earth = SolarSystemCatalog.snapshot().planets().get(SolarSystemCatalog.EARTH_INDEX);
-        if (dimension.equals(Level.OVERWORLD)) {
-            return new TravelOrigin("sol", earth.name(), earth.orbitalDistanceAu(), null, 0.0D);
-        }
-        if (dimension.equals(DynamicPlanetDimensionManager.moonDimensionKey())) {
-            MoonSnapshot moon = earth.moons().getFirst();
-            return new TravelOrigin("sol", earth.name(), earth.orbitalDistanceAu(), moon.name(), moon.orbitalDistanceAu());
-        }
-        PlanetSnapshot solarPlanet = findSolarPlanet(server, dimension);
-        if (solarPlanet != null) {
-            return new TravelOrigin("sol", solarPlanet.name(), solarPlanet.orbitalDistanceAu(), null, 0.0D);
-        }
-        return findDynamicLocation(server, dimension);
-    }
-
-    private static TravelOrigin findDynamicLocation(MinecraftServer server, ResourceKey<Level> dimension) {
-        if (server == null || server.overworld() == null) {
-            return null;
-        }
-        for (StarSystemData system : SpaceSavedData.get(server.overworld()).systems()) {
-            for (PlanetData planet : system.planets()) {
-                if (DynamicPlanetDimensionManager.dimensionKey(planet).equals(dimension)) {
-                    return new TravelOrigin(
-                            system.name(),
-                            planet.name(),
-                            planet.orbitalDistanceAu(),
-                            null,
-                            0.0D
-                    );
-                }
-            }
-        }
-        return null;
+        var anchor = OrbitDimensions.find(server, dimension);
+        if (anchor == null) return null;
+        var planet = anchor.planet();
+        var moon = anchor.moon();
+        return new TravelOrigin(anchor.system(), planet.name(), planet.orbitalDistanceAu(),
+                moon == null ? null : moon.name(), moon == null ? 0 : moon.orbitalDistanceAu());
     }
 
     private static StarSystemData findSystem(MinecraftServer server, String name) {
@@ -301,8 +202,14 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
             int mapColor,
             double orbitalDistanceAu,
             double orbitalSpeedKmPerSecond,
-            double orbitalPhaseRadians
+            double orbitalPhaseRadians,
+            Body parent
     ) {
+        public Body(ResourceKey<Level> dimension, Kind kind, double radiusEarths, int mapColor, double distanceAu,
+                    double speed, double phase) {
+            this(dimension, kind, radiusEarths, mapColor, distanceAu, speed, phase, null);
+        }
+
         public Body(ResourceKey<Level> dimension, Kind kind, double radiusEarths, int mapColor) {
             this(dimension, kind, radiusEarths, mapColor, 0.0D, 0.0D, 0.0D);
         }
@@ -311,7 +218,7 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
             if (dimension == null || kind == null) {
                 throw new IllegalArgumentException("Planetary body dimension and kind cannot be null");
             }
-            radiusEarths = Math.clamp(radiusEarths, 0.01D, 1_000.0D);
+            radiusEarths = Math.clamp(radiusEarths, 0.0001D, 1_000.0D);
             mapColor &= 0xFFFFFF;
             orbitalDistanceAu = Math.max(0.0D, orbitalDistanceAu);
             orbitalSpeedKmPerSecond = Math.max(0.0D, orbitalSpeedKmPerSecond);
@@ -327,10 +234,15 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
             tag.putDouble("OrbitalDistanceAu", orbitalDistanceAu);
             tag.putDouble("OrbitalSpeedKmPerSecond", orbitalSpeedKmPerSecond);
             tag.putDouble("OrbitalPhaseRadians", orbitalPhaseRadians);
+            if (parent != null) tag.put("Parent", parent.save());
             return tag;
         }
 
         private static Optional<Body> load(CompoundTag tag) {
+            return load(tag, 2);
+        }
+
+        private static Optional<Body> load(CompoundTag tag, int remainingParents) {
             ResourceLocation dimensionId = ResourceLocation.tryParse(tag.getString("Dimension"));
             if (dimensionId == null || !tag.contains("RadiusEarths", Tag.TAG_ANY_NUMERIC)) {
                 return Optional.empty();
@@ -342,7 +254,9 @@ public record PlanetaryTravelRoute(Body origin, Body destination) {
                     tag.getInt("MapColor"),
                     tag.getDouble("OrbitalDistanceAu"),
                     tag.getDouble("OrbitalSpeedKmPerSecond"),
-                    tag.getDouble("OrbitalPhaseRadians")
+                    tag.getDouble("OrbitalPhaseRadians"),
+                    remainingParents > 0 && tag.contains("Parent", Tag.TAG_COMPOUND)
+                            ? load(tag.getCompound("Parent"), remainingParents - 1).orElse(null) : null
             ));
         }
     }

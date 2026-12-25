@@ -33,11 +33,13 @@ import java.util.*;
 /** 별도 물체 아이콘 없이 현재 화면 배경을 굴절시키는 한 장짜리 임시 렌즈. */
 @EventBusSubscriber(modid="orionstech",value=Dist.CLIENT)
 public final class VoidBubbleDistortion {
+    private static final float EMI_ICON_RADIUS = 10F;
+    private static boolean drawingEmiIcon;
     private record LensKey(int x,int y,int radius,int innerRadius,boolean wormhole){}
     private record Lens(float x,float y,float radius,boolean wormhole,float innerRadius,
-                        boolean depthTest,float centerDepth,float worldRadius,float nearPlane,float farPlane) {
+                        boolean depthTest,float centerDepth,float worldRadius,float nearPlane,float farPlane,boolean slotIcon) {
         private Lens(float x,float y,float radius,boolean wormhole) {
-            this(x,y,radius,wormhole,0F,false,0F,0F,.05F,1024F);
+            this(x,y,radius,wormhole,0F,false,0F,0F,.05F,1024F,false);
         }
     }
     private static ShaderInstance shader;
@@ -55,6 +57,15 @@ public final class VoidBubbleDistortion {
             STORED_LENSES.add(new StoredLens(center,radius*.38F,false));
     }
     private VoidBubbleDistortion(){}
+    public static void withEmiIcon(Runnable draw) {
+        boolean previous = drawingEmiIcon;
+        drawingEmiIcon = true;
+        try {
+            draw.run();
+        } finally {
+            drawingEmiIcon = previous;
+        }
+    }
     public static void shaders(RegisterShadersEvent event)throws IOException {
         event.registerShader(new ShaderInstance(event.getResourceProvider(),ResourceLocation.parse("orionstech:void_distortion"),
                 DefaultVertexFormat.POSITION_TEX_COLOR),loaded->shader=loaded);
@@ -68,7 +79,9 @@ public final class VoidBubbleDistortion {
     private static void guiItem(net.minecraft.client.gui.GuiGraphics graphics,int x,int y,boolean wormhole) {
         if(GUI_LENSES.size()>=256)return;
         Vector4f center=graphics.pose().last().pose().transform(new Vector4f(x+8,y+8,0,1));
-        GUI_LENSES.add(new Lens(center.x,center.y,29,wormhole));
+        GUI_LENSES.add(drawingEmiIcon
+                ? new Lens(center.x,center.y,EMI_ICON_RADIUS,wormhole,0F,false,0F,0F,.05F,1024F,true)
+                : new Lens(center.x,center.y,29,wormhole));
     }
     @SubscribeEvent public static void screenStart(ScreenEvent.Render.Pre event){GUI_LENSES.clear();}
     @SubscribeEvent public static void hudStart(RenderGuiEvent.Pre event){GUI_LENSES.clear();}
@@ -178,7 +191,7 @@ public final class VoidBubbleDistortion {
         float x=(p.x/p.w+1)*w*.5F,y=(1-p.y/p.w)*h*.5F;
         float r=Math.abs(edge.x/edge.w-p.x/p.w)*w*.5F;
         if(r<1||x+r<0||x-r>w||y+r<0||y-r>h)return;
-        result.add(new Lens(x,y,Math.min(r,Math.max(w,h)),wormhole,0,depthTest,centerDepth,worldRadius,near,far));
+        result.add(new Lens(x,y,Math.min(r,Math.max(w,h)),wormhole,0,depthTest,centerDepth,worldRadius,near,far,false));
     }
     private static void addWorldWormhole(List<Lens> result,Matrix4f transform,Vec3 point,Vector3f right,
                                          float holeRadius,float influenceRadius,float centerDepth,float near,float far) {
@@ -195,7 +208,7 @@ public final class VoidBubbleDistortion {
         float innerRadius=Math.abs(inner.x/inner.w-p.x/p.w)*w*.5F;
         if(radius<1||x+radius<0||x-radius>w||y+radius<0||y-radius>h)return;
         result.add(new Lens(x,y,Math.min(radius,Math.max(w,h)),true,
-                Math.min(.95F,innerRadius/Math.max(radius,.001F)),true,centerDepth,influenceRadius,near,far));
+                Math.min(.95F,innerRadius/Math.max(radius,.001F)),true,centerDepth,influenceRadius,near,far,false));
     }
     private static float nearPlane(Matrix4f projection) {
         float denominator=projection.m22()-1F;
@@ -239,6 +252,7 @@ public final class VoidBubbleDistortion {
                 shader.safeGetUniform("Center").set(lens.x/w,1-lens.y/h);
                 shader.safeGetUniform("Radius").set(lens.radius/w,lens.radius/h);
                 shader.safeGetUniform("Wormhole").set(lens.wormhole?1F:0F);
+                shader.safeGetUniform("SlotIcon").set(lens.slotIcon?1F:0F);
                 shader.safeGetUniform("InnerRadius").set(lens.innerRadius);
                 shader.safeGetUniform("DepthTest").set(lens.depthTest?1F:0F);
                 shader.safeGetUniform("CenterDepth").set(lens.centerDepth);

@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:magnalium_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    },
+    {
+      "tag": "c:ingots/magnalium"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

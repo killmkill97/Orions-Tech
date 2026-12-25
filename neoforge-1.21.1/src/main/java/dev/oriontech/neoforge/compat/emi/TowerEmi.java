@@ -24,7 +24,12 @@ public final class TowerEmi {
    var inputs=getInputs();for(int i=0;i<inputs.size();i++)w.add(new RecipeSlotWidget(inputs.get(i),8+i*20,8,true));
    var outputs=getOutputs();for(int i=0;i<outputs.size();i++){w.add(new RecipeSlotWidget(outputs.get(i),100,8+i*24,true)).recipeContext(this);w.addText(Component.translatable("screen.orionstech.tower.floor_number",i+1),122,13+i*24,0xFF404040,false);}
    var usages=new EnumMap<RecipeTierWidget.Tier,RecipeEnergyWidget.Usage>(RecipeTierWidget.Tier.class);
-   if(TowerRuntime.modeDependent(recipe))w.addText(Component.translatable(TowerRuntime.fractionation(recipe)?"screen.orionstech.tower.gas_hv":"screen.orionstech.tower.gas_basic"),8,getDisplayHeight()-12,0xFF404040,false);
+   if(TowerRuntime.modeDependent(recipe)){
+    var mode=TowerRuntime.fractionation(recipe)
+            ?Component.translatable("screen.orionstech.tower.fractionation_tier",dev.oriontech.neoforge.machine.PowerTier.forRecipePower(recipe.energyPerTick()).label())
+            :Component.translatable("screen.orionstech.tower.gas_basic");
+    w.addText(mode,8,getDisplayHeight()-12,0xFF404040,false);
+   }
    for(var t:dev.oriontech.neoforge.machine.PowerTier.values())if(t.ordinal()>=dev.oriontech.neoforge.machine.PowerTier.forRecipePower(recipe.energyPerTick()).ordinal()){int speed=dev.oriontech.neoforge.ebf.EbfRuntime.speed(recipe,t.ordinal());usages.put(RecipeTierWidget.Tier.valueOf(t.label()),new RecipeEnergyWidget.Usage(dev.oriontech.neoforge.ebf.EbfRuntime.power(recipe,t.ordinal()),(recipe.durationTicks()+speed-1)/speed));}
    w.add(new RecipeEnergyWidget(Math.max(110,8+24*outputs.size()),usages));
   }

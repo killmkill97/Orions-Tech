@@ -18,7 +18,17 @@ public final class ModFrames {
             MAGMATTER,
             register("polypropylene",MetalTints.POLYPROPYLENE),
             register("steel",MetalTints.STEEL),
+            register("stainless_steel",MetalTints.STAINLESS_STEEL),
+            register("duralumin",MetalTints.DURALUMIN),
+            register("magnalium",MetalTints.MAGNALIUM),
+            register("titanium_palladium",MetalTints.TITANIUM_PALLADIUM),
+            register("aluminum_bronze",MetalTints.ALUMINUM_BRONZE),
+            register("silumin",MetalTints.SILUMIN),
+            register("naval_brass",MetalTints.NAVAL_BRASS),
+            register("manganese_steel",MetalTints.MANGANESE_STEEL),
             register("titanium",MetalTints.TITANIUM),
+            register("inconel_718",MetalTints.INCONEL_718),
+            register("chromoly_steel",MetalTints.CHROMOLY_STEEL),
             register("invar",MetalTints.INVAR),
             register("aluminum",MetalTints.ALUMINUM));
     private static Frame register(String metal,int tint){

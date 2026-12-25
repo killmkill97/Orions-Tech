@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    {
+      "item": "orionstech:cupronickel_wire_2mm"
+    },
+    {
+      "item": "orionstech:cupronickel_wire_2mm"
+    }
+  ],
+  "result": {
+    "id": "orionstech:cupronickel_wire_8mm",
+    "count": 1
+  }
+}

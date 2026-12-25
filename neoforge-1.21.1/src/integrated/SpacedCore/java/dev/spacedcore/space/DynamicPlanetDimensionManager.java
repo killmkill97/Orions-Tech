@@ -14,9 +14,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -36,6 +38,8 @@ import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -299,6 +303,11 @@ public final class DynamicPlanetDimensionManager {
         );
     }
 
+    static ServerLevel ensureOrbitLevel(MinecraftServer server, ResourceKey<Level> key) {
+        return ensureConfiguredLevel(server, key, PlanetEnvironment.OVERWORLD, SPACE_TRAVEL_PROFILE, Map.of(),
+                "orbit", ResourceKey.create(Registries.DIMENSION_TYPE, OrbitDimensions.EFFECTS));
+    }
+
     private static ServerLevel ensureConfiguredLevel(
             MinecraftServer server,
             ResourceKey<Level> key,
@@ -351,13 +360,12 @@ public final class DynamicPlanetDimensionManager {
                 levels.put(key, created);
                 markWorldsDirty(server);
                 NeoForge.EVENT_BUS.post(new LevelEvent.Load(created));
-                SpacedCore.LOGGER.info(
-                        "Created {} dimension {} with router {} and seed {}",
-                        description,
-                        key.location(),
-                        profile.type(),
-                        profile.seed()
-                );
+                if (OrbitDimensions.isOrbit(key)) {
+                    SpacedCore.LOGGER.info("Opened orbit dimension {}", key.location());
+                } else {
+                    SpacedCore.LOGGER.info("Created {} dimension {} with router {} and seed {}",
+                            description, key.location(), profile.type(), profile.seed());
+                }
                 return created;
             } catch (RuntimeException exception) {
                 SpacedCore.LOGGER.error("Could not create {} dimension {}", description, key.location(), exception);
@@ -382,13 +390,13 @@ public final class DynamicPlanetDimensionManager {
             return;
         }
         int restored = 0;
-        for (StarSystemData system : space.systems()) {
-            for (PlanetData planet : system.planets()) {
-                if (planet.explored()
-                        && requiredDimensions.contains(dimensionId(planet))
-                        && ensureLevel(server, planet) != null) {
-                    restored++;
-                }
+        for (ResourceLocation id : requiredDimensions) {
+            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
+            // Mars is attached by vanilla after the overworld load event.
+            if (isSolarPlanetDimension("mars", key)) continue;
+            if ((OrbitDimensions.isOrbit(key) || id.getPath().startsWith(DIMENSION_FOLDER + "/"))
+                    && OrbitDimensions.ensure(server, key) != null) {
+                restored++;
             }
         }
         if (restored > 0) {
@@ -398,6 +406,11 @@ public final class DynamicPlanetDimensionManager {
 
     private static Set<ResourceLocation> readSavedPlayerDimensions(MinecraftServer server) {
         Set<ResourceLocation> dimensions = new HashSet<>();
+        CompoundTag host = server.getWorldData().getLoadedPlayerTag();
+        if (host != null) {
+            ResourceLocation id = ResourceLocation.tryParse(host.getString("Dimension"));
+            if (id != null && SpacedCore.MOD_ID.equals(id.getNamespace())) dimensions.add(id);
+        }
         Path playerDataDirectory = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
         if (!Files.isDirectory(playerDataDirectory)) {
             return dimensions;
@@ -432,6 +445,12 @@ public final class DynamicPlanetDimensionManager {
         Holder<DimensionType> dimensionType = server.registryAccess()
                 .registryOrThrow(Registries.DIMENSION_TYPE)
                 .getHolderOrThrow(dimensionTypeKey);
+        if (OrbitDimensions.isOrbit(key)) {
+            var voidBiome = server.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.THE_VOID);
+            var empty = new FlatLevelGeneratorSettings(Optional.of(HolderSet.direct()), voidBiome, List.of());
+            empty.updateLayers();
+            return createLevel(server, key, new LevelStem(dimensionType, new FlatLevelSource(empty)));
+        }
         Holder<Biome> biome = server.registryAccess()
                 .lookupOrThrow(Registries.BIOME)
                 .getOrThrow(biomeKey(environment));

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:launch_pad",
+    "count": 4
+  },
+  "pattern": [
+    " B ",
+    "DEF",
+    " H "
+  ],
+  "key": {
+    "B": {
+      "item": "orionstech:steel_plate"
+    },
+    "D": {
+      "item": "orionstech:steel_plate"
+    },
+    "E": {
+      "item": "orionstech:titanium_frame"
+    },
+    "F": {
+      "item": "orionstech:steel_plate"
+    },
+    "H": {
+      "item": "orionstech:steel_plate"
+    }
+  }
+}

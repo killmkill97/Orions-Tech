@@ -14,6 +14,9 @@ import dev.kmutliblock.recipe.MultiblockRecipeRegistry;
 import dev.oriontech.neoforge.ebf.EbfRuntime;
 import dev.oriontech.neoforge.ebf.EbfData;
 import dev.oriontech.neoforge.registry.ModLargeChemicalReactor;
+import dev.oriontech.neoforge.registry.ModMetalForming;
+import dev.kmutliblock.block.entity.ParallelHatchBlockEntity;
+import dev.oriontech.neoforge.heat.ThermalBody;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.oriontech.neoforge.machine.PowerTier;
 import dev.oriontech.neoforge.machine.PerfectOverclock;
@@ -29,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Shared power and overclock rules for the laser engraver and vacuum cooler. */
+/** Shared power and overclock rules for recipe-driven controllers. */
 public final class RecipeMultiblockOverclockRuntime {
     private static final ResourceLocation LASER_ID = ResourceLocation.parse("orionstech:precision_laser_engraver");
     private static final ResourceLocation COOLER_ID = ResourceLocation.parse("orionstech:vacuum_cooler");
@@ -39,7 +42,15 @@ public final class RecipeMultiblockOverclockRuntime {
     private static final ResourceLocation TICK_HOOK = ResourceLocation.parse("orionstech:recipe_multiblock/tick");
     private static final Map<ApiMachineControllerBlockEntity, List<BlockPos>> ENERGY_POSITIONS = new WeakHashMap<>();
     private static final Map<ApiMachineControllerBlockEntity, Integer> COIL_GRADES = new WeakHashMap<>();
+    private static final Map<ApiMachineControllerBlockEntity, BlockPos> PARALLEL = new WeakHashMap<>();
     private static boolean hooksRegistered;
+
+    public static int parallelLimit(ApiMachineControllerBlockEntity controller) {
+        var pos = PARALLEL.get(controller);
+        var level = controller.getLevel();
+        return pos != null && level != null && level.hasChunkAt(pos)
+                && level.getBlockEntity(pos) instanceof ParallelHatchBlockEntity hatch ? hatch.configuredCores() : 1;
+    }
 
     public static void register(ResourceLocation id) {
         MultiblockRuntimeBehaviors.register(id, new MultiblockRuntimeBehavior() {
@@ -47,6 +58,7 @@ public final class RecipeMultiblockOverclockRuntime {
             public Component validateFormation(ServerLevel level, ApiMachineControllerBlockEntity controller,
                                                 Direction facing, StructureDefinition structure) {
                 var energy = new ArrayList<BlockPos>();
+                PARALLEL.remove(controller);
                 for (int y = 0; y < structure.height(); y++) {
                     for (int z = 0; z < structure.depth(); z++) {
                         for (int x = 0; x < structure.width(); x++) {
@@ -59,13 +71,15 @@ public final class RecipeMultiblockOverclockRuntime {
                                 if (grade == 0) return Component.translatable("multiblock.orionstech.lcr.unknown_coil");
                                 COIL_GRADES.put(controller, grade);
                             }
-                            if (level.getBlockEntity(pos) instanceof EnergyInputHatchBlockEntity hatch
+                            var part = level.getBlockEntity(pos);
+                            if (part instanceof ParallelHatchBlockEntity) PARALLEL.put(controller, pos.immutable());
+                            if (part instanceof EnergyInputHatchBlockEntity hatch
                                     && hatch.role() == PartRole.ENERGY_INPUT) energy.add(pos.immutable());
                         }
                     }
                 }
                 ENERGY_POSITIONS.put(controller, List.copyOf(energy));
-                MultiblockCamouflage.track(controller, structure);
+                MultiblockCamouflage.track(controller, structure, ModMetalForming.ID.equals(id) ? structure.casing() : null);
                 return null;
             }
 
@@ -76,7 +90,11 @@ public final class RecipeMultiblockOverclockRuntime {
                 int required = PowerTier.forRecipePower(recipe.energyPerTick()).ordinal();
                 boolean advance = !MachineWorkControl.paused(controller)
                         && selected >= required
-                        && EbfRuntime.consumePower(energyHatches(controller), power(recipe, selected), true);
+                        && EbfRuntime.consumePower(energyHatches(controller), power(recipe, selected) * controller.batchParallel(), true);
+                if (advance && ModMetalForming.ID.equals(id)) {
+                    advance = controller.thermal.workFixed(ThermalBody.UNIT * MetalForming.BASE_HEAT
+                            * recipe.parallelCosts().heatMultiplier(controller.batchParallel()));
+                }
                 controller.setFunctionRecipeEnergyPerTick(0);
                 int step = speed(recipe, selected);
                 if (advance && ModLargeChemicalReactor.ID.equals(id)) {
@@ -97,11 +115,11 @@ public final class RecipeMultiblockOverclockRuntime {
                     (controller, level, pos, recipe) -> {
                         controller.setFunctionRecipeEnergyPerTick(0);
                         controller.setFunctionRecipeSpeed(0);
-                        ChemicalReactorRecipes.start(controller, recipe);
+                        InheritedMachineRecipes.start(controller, recipe);
                     });
             MultiblockRecipeCallbacks.registerHook(TICK_HOOK,
                     (controller, level, pos, recipe) -> {
-                        if (controller.functionRecipeSpeed() == 0
+                        if (controller.functionRecipeSpeed() == 0 && controller.thermal == null
                                 && controller.getBlockState().getValue(MachineControllerBlock.ACTIVE)) {
                             level.setBlock(pos, controller.getBlockState().setValue(MachineControllerBlock.ACTIVE, false), 3);
                         }
@@ -112,7 +130,7 @@ public final class RecipeMultiblockOverclockRuntime {
 
     public static boolean owns(ApiMachineControllerBlockEntity controller) {
         ResourceLocation id = controller.targetDefinitionId();
-        return LASER_ID.equals(id) || COOLER_ID.equals(id) || ModLargeChemicalReactor.ID.equals(id);
+        return LASER_ID.equals(id) || COOLER_ID.equals(id) || ModLargeChemicalReactor.ID.equals(id) || ModMetalForming.ID.equals(id);
     }
 
     public static MultiblockRecipe current(ApiMachineControllerBlockEntity controller) {
@@ -163,7 +181,9 @@ public final class RecipeMultiblockOverclockRuntime {
     }
 
     public static int effectiveDuration(MultiblockRecipe recipe, int grade, int speed) {
-        return coilDuration(recipe.durationTicks(), grade, ChemicalReactorRecipes.isInherited(recipe) ? 2 * speed : speed);
+        boolean singleChemical = ModLargeChemicalReactor.ID.equals(recipe.multiblockId())
+                && InheritedMachineRecipes.isInherited(recipe);
+        return coilDuration(recipe.durationTicks(), grade, singleChemical ? 2 * speed : speed);
     }
 
     public static int coilDuration(int base, int grade, int overclockSpeed) {
@@ -187,20 +207,26 @@ public final class RecipeMultiblockOverclockRuntime {
         if (MachineWorkControl.paused(controller)) return 7;
         if (!controller.isFormed()) return 2;
         MultiblockRecipe recipe = current(controller);
+        if (controller.thermal != null && controller.thermal.tripped) return 9;
+        if (controller.completedThisTick != null) return 1;
+        if (!controller.recipePressure.available(recipe, controller.batchParallel())) return 8;
         if (recipe == null) return 0;
         int selected = selected(controller);
         if (PowerTier.forRecipePower(recipe.energyPerTick()).ordinal() > selected) return 4;
-        if (!EbfRuntime.consumePower(energyHatches(controller), power(recipe, selected), false)) return 5;
+        if (!EbfRuntime.consumePower(energyHatches(controller), power(recipe, selected) * controller.batchParallel(), false)) return 5;
         return controller.isRecipeProcessing() ? 1 : 6;
     }
 
     public static int[] view(ApiMachineControllerBlockEntity controller) {
-        MultiblockRecipe recipe = current(controller);
+        boolean completed = controller.completedThisTick != null;
+        MultiblockRecipe recipe = completed ? controller.completedThisTick : current(controller);
+        int workingLanes = controller.thermal == null ? 0 : controller.thermal.workingLanes;
+        int lanes = completed ? workingLanes : controller.batchParallel();
         int selected = selected(controller);
         int maximum = maximum(controller);
         int speed = recipe == null ? 1 : speed(recipe, selected);
-        long power = recipe == null ? 0 : power(recipe, selected);
-        int progress = controller.processProgress();
+        long power = recipe == null ? 0 : power(recipe, selected) * lanes;
+        int progress = completed ? recipe.durationTicks() : controller.processProgress();
         int duration = recipe == null ? 0 : recipe.durationTicks();
         int grade = controller.isFormed() ? COIL_GRADES.getOrDefault(controller, 0) : 0;
         if (grade > 0 && duration > 0) {
@@ -209,12 +235,38 @@ public final class RecipeMultiblockOverclockRuntime {
             duration = effective;
             speed = 1;
         }
-        return new int[]{controller.isFormed() ? 1 : 0, progress,
+        int item = 0, fluid = 0;
+        if (recipe != null && (COOLER_ID.equals(recipe.multiblockId()) || ModMetalForming.ID.equals(recipe.multiblockId()))) {
+            if (!recipe.itemOutputs().isEmpty())
+                item = BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(recipe.itemOutputs().getFirst().itemId()));
+            if (!recipe.fluidOutputs().isEmpty())
+                fluid = BuiltInRegistries.FLUID.getId(BuiltInRegistries.FLUID.get(recipe.fluidOutputs().getFirst().fluidId()));
+        }
+        // Menu data travels in 16-bit words. Keep full registry IDs for large modpacks.
+        int[] common = new int[]{controller.isFormed() ? 1 : 0, progress,
                 duration, selected, maximum, status(controller), speed,
-                (int) power, (int) (power >>> 16), grade};
+                (int) power, (int) (power >>> 16), grade,
+                item & 0xFFFF, item >>> 16, fluid & 0xFFFF, fluid >>> 16};
+        if (!ModMetalForming.ID.equals(controller.targetDefinitionId())) return common;
+        var data = java.util.Arrays.copyOf(common, 25);
+        data[14] = MetalForming.mode(controller);
+        data[15] = recipe == null ? 0 : lanes;
+        data[16] = parallelLimit(controller);
+        data[17] = (int) Math.floor(controller.thermal.body.temperature() * 10);
+        int pressure = controller.recipePressure.displayed(recipe);
+        data[18] = pressure & 0xFFFF;
+        data[19] = pressure >>> 16;
+        data[20] = (int) Math.round(controller.thermal.speed() * 100);
+        data[21] = workingLanes;
+        data[22] = recipe == null ? 0 : recipe.parallelCosts().flags();
+        int rate = workingLanes == 0 ? 0 : (int)controller.recipePressure.rate(recipe, workingLanes);
+        data[23] = rate & 65535;
+        data[24] = rate >>> 16;
+        return data;
     }
 
     private static String tierVariable(ApiMachineControllerBlockEntity controller) {
+        if (ModMetalForming.ID.equals(controller.targetDefinitionId())) return "forming_tier";
         if (ModLargeChemicalReactor.ID.equals(controller.targetDefinitionId())) return "large_chemical_reactor_tier";
         return COOLER_ID.equals(controller.targetDefinitionId()) ? COOLER_TIER : LASER_TIER;
     }

@@ -3,6 +3,12 @@ package dev.oriontech.neoforge.transformer;
 /** FE 보존 및 틱별 입출력 한도. 방향/모드 변경으로 예산을 초기화하지 않는다. */
 public final class TransformerBuffer {
  private long energy,inputTick=Long.MIN_VALUE,outputTick=Long.MIN_VALUE,inputUsed,outputUsed;
+    public boolean leakEnergy() {
+        if (energy <= 0) return false;
+        energy -= dev.oriontech.neoforge.machine.MachineLeakage.loss(energy);
+        return true;
+    }
+
  public long energy(){return energy;}
  public long inputUsed(long tick){return inputTick==tick?inputUsed:0;}
  public long outputUsed(long tick){return outputTick==tick?outputUsed:0;}

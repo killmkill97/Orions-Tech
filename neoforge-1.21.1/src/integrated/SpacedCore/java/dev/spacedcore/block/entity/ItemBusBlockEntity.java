@@ -1,5 +1,8 @@
 package dev.spacedcore.block.entity;
 
+import dev.oriontech.neoforge.api.rdu.RduCapabilities;
+import dev.oriontech.neoforge.optical.OpticalNetworks;
+import net.minecraft.server.level.ServerLevel;
 import dev.spacedcore.block.ItemBusBlock;
 import dev.spacedcore.block.RoomBridgeBlock;
 import dev.spacedcore.menu.ItemBusMenu;
@@ -61,6 +64,17 @@ public final class ItemBusBlockEntity extends BlockEntity
     public void onLoad() {
         super.onLoad();
         dev.oriontech.neoforge.hatch.HatchAutomation.schedule(this);
+        if (isDataHatch() && level instanceof ServerLevel server) OpticalNetworks.changed(server, worldPosition);
+    }
+
+    @Override public void setRemoved() {
+        if (isDataHatch() && level instanceof ServerLevel server) OpticalNetworks.changed(server, worldPosition);
+        super.setRemoved();
+    }
+
+    @Override public void setChanged() {
+        super.setChanged();
+        if (!isRemoved() && isDataHatch() && level instanceof ServerLevel server) OpticalNetworks.wake(server, worldPosition);
     }
 
     @Override
@@ -92,6 +106,25 @@ public final class ItemBusBlockEntity extends BlockEntity
         return this.getBlockState().getBlock() instanceof ItemBusBlock block
                 ? block.tier()
                 : NFVoltageTier.LV;
+    }
+
+    public boolean isDataHatch() {
+        return role() == PartRole.DATA_INPUT;
+    }
+
+    @Override
+    public boolean isAvailableForMultiblock() {
+        return isDataHatch();
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return isDataHatch() ? 1 : Container.super.getMaxStackSize();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return isValidSlot(slot) && (!isDataHatch() || RduCapabilities.isMedium(stack));
     }
 
     public int gridSideLength() {
@@ -152,12 +185,13 @@ public final class ItemBusBlockEntity extends BlockEntity
         if (!this.isValidSlot(slot)) {
             return ItemStack.EMPTY;
         }
-        return this.items.remove(slot);
+        ItemStack removed = this.items.remove(slot);
+        return removed == null ? ItemStack.EMPTY : removed;
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (!this.isValidSlot(slot)) {
+        if (!isValidSlot(slot) || (!stack.isEmpty() && !canPlaceItem(slot, stack))) {
             return;
         }
 
@@ -194,7 +228,7 @@ public final class ItemBusBlockEntity extends BlockEntity
     }
 
     public int findInsertSlot(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || !canPlaceItem(0, stack)) {
             return -1;
         }
 
@@ -308,9 +342,20 @@ public final class ItemBusBlockEntity extends BlockEntity
         this.items.clear();
 
         ListTag list = tag.getList(ITEMS_TAG, Tag.TAG_COMPOUND);
+        int firstValid = Integer.MAX_VALUE;
         for (int index = 0; index < list.size(); index++) {
             CompoundTag entry = list.getCompound(index);
             int slot = entry.getInt(SLOT_TAG);
+            if (isDataHatch()) {
+                // Legacy hatches used a 4x4 grid. Keep the first compatible device in slot order.
+                if (slot < 0 || slot >= 16 || slot >= firstValid) continue;
+                var stack = ItemStack.parseOptional(registries, entry.getCompound(STACK_TAG));
+                if (canPlaceItem(0, stack)) {
+                    items.put(0, stack.copyWithCount(1));
+                    firstValid = slot;
+                }
+                continue;
+            }
             if (!this.isValidSlot(slot)) {
                 continue;
             }
@@ -361,7 +406,7 @@ public final class ItemBusBlockEntity extends BlockEntity
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty() || !this.canInsert() || !ItemBusBlockEntity.this.isValidSlot(slot)) {
+            if (stack.isEmpty() || !isItemValid(slot, stack)) {
                 return stack;
             }
             ItemStack existing = ItemBusBlockEntity.this.getItem(slot);
@@ -410,7 +455,7 @@ public final class ItemBusBlockEntity extends BlockEntity
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return this.canInsert() && ItemBusBlockEntity.this.isValidSlot(slot) && !stack.isEmpty();
+            return canInsert() && !stack.isEmpty() && canPlaceItem(slot, stack);
         }
 
         private boolean canInsert() {
@@ -426,7 +471,7 @@ public final class ItemBusBlockEntity extends BlockEntity
             if (state.getBlock() instanceof RoomBridgeBlock) {
                 return this.side == null || this.side == RoomBridgeBlock.front(state);
             }
-            return ItemBusBlockEntity.this.role() == PartRole.ITEM_OUTPUT;
+            return isDataHatch() || ItemBusBlockEntity.this.role() == PartRole.ITEM_OUTPUT;
         }
     }
 }

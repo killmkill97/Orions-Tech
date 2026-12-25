@@ -3,6 +3,7 @@ package dev.oriontech.neoforge.machine;
 import dev.oriontech.neoforge.me.module.MachineModule;
 import dev.oriontech.neoforge.redstone.Control;
 import dev.oriontech.neoforge.redstone.ControlFaces;
+import dev.oriontech.neoforge.redstone.ControlSensors;
 import dev.oriontech.neoforge.me.MeBuffer;
 import dev.oriontech.neoforge.me.MeKey;
 import dev.gridengineering.energy.CurrentLimitedPowerSink;
@@ -29,11 +30,13 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 /** 단일 기계 공통 인벤토리, FE 저장소, 레시피 처리기, Grid endpoint. */
 public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
-        implements InternalPowerEndpoint, VoltageAwarePowerSink, VoltageLimitedPowerSink, CurrentLimitedPowerSink, dev.oriontech.neoforge.redstone.ControlHost {
+        implements InternalPowerEndpoint, VoltageAwarePowerSink, VoltageLimitedPowerSink, CurrentLimitedPowerSink, dev.oriontech.neoforge.redstone.ControlHost, ControlSensors.Source {
     private static final String ENERGY_TAG = "Energy";
     private static final String PROGRESS_TAG = "Progress";
     private static final String SELECTED_TIER_TAG = "SelectedTier";
@@ -43,6 +46,7 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
     private final PowerTier physicalTier;
     private final NonNullList<ItemStack> items;
     private final MachineFluidStorage fluids;
+    @Nullable private java.util.List<FluidStack> legacyMixerInputs;
     private final net.neoforged.neoforge.items.IItemHandler itemHandler;
     private java.util.List<ItemStack> pendingItems = java.util.List.of();
     private java.util.List<net.neoforged.neoforge.fluids.FluidStack> pendingFluids = java.util.List.of();
@@ -100,6 +104,14 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
             @Override public ItemStack extractItem(int slot,int amount,boolean simulate){return isRemoved()||slot<kind.itemInputs()?ItemStack.EMPTY:super.extractItem(slot,amount,simulate);}
         };
     }
+
+    private ControlSensors sensors = ControlSensors.NONE;
+
+    /** Bind during machine initialization, independently of removable control modules. */
+    public void setControlSensors(ControlSensors sensors) {
+        this.sensors = java.util.Objects.requireNonNull(sensors);
+    }
+    @Override public ControlSensors controlSensors() { return sensors; }
 
     @Nullable public ControlFaces controls;
     public Control control(Direction side){return controls==null ? null : controls.get(side);}
@@ -169,6 +181,12 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
     public int progress() { return progress; }
     public int effectiveDuration() { return activeDuration; }
     public int status() { return dev.oriontech.neoforge.tool.MachineWorkControl.paused(this)?6:status; }
+    public boolean leakEnergy() {
+        if (energy <= 0) return false;
+        energy -= MachineLeakage.loss(energy);
+        return true;
+    }
+
     public long energy() { return energy; }
     public long capacity() { return physicalTier.capacity(); }
     /** Jade 같은 관찰 UI가 현재 대기 중이거나 배출 슬롯에 놓인 결과를 표시할 때 사용한다. */
@@ -196,7 +214,24 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
         machine.tickMachine(level, pos, state);
     }
 
+    // Preserve surplus fluids from the short-lived four-input mixer until a matching tank is available.
+    private void keepMixerInput(FluidStack stack) {
+        if (stack.isEmpty()) return;
+        if (legacyMixerInputs == null) legacyMixerInputs = new java.util.ArrayList<>(2);
+        legacyMixerInputs.add(stack);
+    }
+
+    private void restoreMixerInputs() {
+        for (var it = legacyMixerInputs.iterator(); it.hasNext();) {
+            var stack = it.next();
+            stack.shrink(fluids.fill(stack, IFluidHandler.FluidAction.EXECUTE));
+            if (stack.isEmpty()) it.remove();
+        }
+        if (legacyMixerInputs.isEmpty()) legacyMixerInputs = null;
+    }
+
     private void tickMachine(ServerLevel level, BlockPos pos, BlockState state) {
+        if (legacyMixerInputs != null) restoreMixerInputs();
         if(controls!=null)controls.sampleInput();
         if(module!=null) module.tick();
         long before=energy;
@@ -272,12 +307,24 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
         return advanceBatch();
     }
 
-    private boolean startOrdinaryBatch(){
+    private java.util.List<ProcessingRecipe> ordinaryRecipes(){
         int epoch=dev.oriontech.neoforge.filter.RecipeFilterEpoch.generation;
         if(searchEpoch!=epoch){searchEpoch=epoch;failedSearch=false;searchRecipes=ProcessingRecipes.forMachine(kind,level==null?null:level.getRecipeManager(),false);}
+        return searchRecipes;
+    }
+
+    ProcessingRecipe recipeForFill(String id) {
+        if (rockGenerator != null) return null;
+        for (var recipe : ordinaryRecipes())
+            if (recipe.id().equals(id) && recipe.tier().ordinal() <= physicalTier.ordinal()) return recipe;
+        return null;
+    }
+
+    private boolean startOrdinaryBatch(){
+        var recipes = ordinaryRecipes();
         int fingerprint=searchHash();if(failedSearch&&lastSearchHash==fingerprint&&sameFailedSearch()){status=failedSearchStatus;return false;}
         ProcessingRecipe recipe=null;
-        for(var candidate:searchRecipes){
+        for(var candidate:recipes){
             if(!MachineRecipeIO.consume(candidate,kind,items,fluids,false))continue;
             if(kind==MachineKind.EXTRACTOR&&candidate.id().endsWith("/dust")){
                 if(level!=null)DustMeltingRules.refreshServer();
@@ -398,7 +445,24 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
             storedTanks=storedTanks.copy();
             for(var value:storedTanks){var entry=(CompoundTag)value;int slot=entry.getInt("Slot");if(slot>=2)entry.putInt("Slot",slot+1);}
         }
-        fluids.load(registries,storedTanks);
+        legacyMixerInputs = null;
+        if (kind == MachineKind.MIXER && tag.getInt("MachineFluidInputs") == 4) {
+            var old = new MachineFluidStorage(4, 1, () -> {}, () -> false);
+            old.load(registries, storedTanks);
+            fluids.tank(0).setFluid(old.getFluidInTank(0));
+            fluids.tank(1).setFluid(old.getFluidInTank(1));
+            fluids.tank(2).setFluid(old.getFluidInTank(4));
+            for (int slot = 2; slot < 4; slot++) keepMixerInput(old.getFluidInTank(slot));
+            dev.oriontech.neoforge.filter.FluidFilters.restoreMixerLayout(this);
+            if (controls != null) controls.restoreMixerLayout();
+        } else {
+            fluids.load(registries,storedTanks);
+            if (kind == MachineKind.MIXER && tag.contains("LegacyMixerInputs")) {
+                for (var entry : tag.getList("LegacyMixerInputs", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                    keepMixerInput(FluidStack.parseOptional(registries, (CompoundTag) entry));
+                }
+            }
+        }
         energy = Math.max(0, Math.min(physicalTier.capacity(), tag.getLong(ENERGY_TAG)));
         selectedTier = Math.max(0, Math.min(physicalTier.ordinal(), tag.getInt(SELECTED_TIER_TAG)));
         if (rockGenerator != null) {
@@ -450,6 +514,11 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.put("MachineFluids",fluids.save(registries));
         tag.putInt("MachineFluidInputs",kind.fluidInputs());
+        if (legacyMixerInputs != null) {
+            var saved = new net.minecraft.nbt.ListTag();
+            for (var stack : legacyMixerInputs) saved.add(stack.save(registries));
+            tag.put("LegacyMixerInputs", saved);
+        }
         tag.putLong(ENERGY_TAG, energy);
         tag.putInt(SELECTED_TIER_TAG, selectedTier);
         if (rockGenerator != null && activeDuration > 0) tag.putString("RockRecipe", rockGenerator.running);
@@ -501,6 +570,7 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
             energy += accepted;
             if(controls!=null && level!=null)controls.input.record(now,accepted);
             setChanged();
+            MachineHazards.received(this, accepted, voltage);
         }
         return accepted;
     }

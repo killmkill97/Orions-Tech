@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "orionstech:block/combustion_gearbox_casing"
+    },
+    "lit=true": {
+      "model": "orionstech:block/combustion_gearbox_casing_active"
+    }
+  }
+}

@@ -43,7 +43,7 @@ public final class MarsEffects extends DimensionSpecialEffects {
             Runnable setupFog
     ) {
         setupFog.run();
-        MarsSkyRenderer.render(level, partialTick, modelViewMatrix);
+        MarsSkyRenderer.render(level, partialTick, modelViewMatrix, projectionMatrix);
         return true;
     }
 

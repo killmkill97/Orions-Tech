@@ -18,14 +18,21 @@ final class DroneCargo {
         final List<ItemBusBlockEntity> inputs = new ArrayList<>(), outputs = new ArrayList<>();
         final List<FluidHatchBlockEntity> tanks = new ArrayList<>(), drains = new ArrayList<>();
         final List<EnergyInputHatchBlockEntity> power = new ArrayList<>();
+        final List<EnergyOutputHatchBlockEntity> outlets = new ArrayList<>();
         ConfigurationHatch.Entity config;
+        long itemCapacity, fluidCapacity;
 
         void add(BlockEntity part) {
-            if (part instanceof ItemBusBlockEntity bus)
+            if (part instanceof ItemBusBlockEntity bus) {
                 (bus.role() == PartRole.ITEM_INPUT ? inputs : outputs).add(bus);
-            if (part instanceof FluidHatchBlockEntity hatch)
+                if (bus.role() == PartRole.ITEM_INPUT) itemCapacity += (long)bus.getContainerSize() * bus.getMaxStackSize();
+            }
+            if (part instanceof FluidHatchBlockEntity hatch) {
                 (hatch.role() == PartRole.FLUID_INPUT ? tanks : drains).add(hatch);
+                if (hatch.role() == PartRole.FLUID_INPUT) fluidCapacity += Math.min(Integer.MAX_VALUE, hatch.capacityMb());
+            }
             if (part instanceof EnergyInputHatchBlockEntity hatch) power.add(hatch);
+            if (part instanceof EnergyOutputHatchBlockEntity hatch && !hatch.isLaserOutput()) outlets.add(hatch);
             if (part instanceof ConfigurationHatch.Entity hatch) config = hatch;
         }
 
@@ -45,15 +52,19 @@ final class DroneCargo {
             }
         }
 
-        boolean has(DispatchRules.Rule rule) {
+        boolean has(DispatchRules.Rule rule, DroneCargo retained) {
             var key = rule.resource();
-            int left = rule.amount();
+            long left = rule.amount();
             if (key.fluid()) {
+                for (var stack : retained.fluids)
+                    if (key.matches(stack) && (left -= stack.getAmount()) <= 0) return true;
                 for (var tank : tanks) {
                     var stack = tank.storedFluid();
                     if (key.matches(stack) && (left -= stack.getAmount()) <= 0) return true;
                 }
             } else {
+                for (var stack : retained.items)
+                    if (key.matches(stack) && (left -= stack.getCount()) <= 0) return true;
                 for (var bus : inputs) for (var entry : bus.storedItems()) {
                     var stack = entry.getValue();
                     if (key.matches(stack) && (left -= stack.getCount()) <= 0) return true;
@@ -70,32 +81,40 @@ final class DroneCargo {
     boolean empty() { return items.isEmpty() && fluids.isEmpty(); }
 
     boolean load(Ports ports) {
-        if (!empty()) return false;
+        return load(ports, 0) >= 0;
+    }
+
+    /** Returns the FE earmarked for delivery, or -1 if dispatch conditions are not met. */
+    long load(Ports ports, long available) {
         var rules = ports.config.rules;
         boolean matched = false;
-        Map<Resource,Integer> requested = null;
+        long delivery = 0;
+        Map<Resource,Long> requested = null;
         for (var rule : rules.slots) {
             if (rule == null) continue;
-            if (!ports.has(rule)) {
-                if (rules.requireAll) return false;
+            if (rule.resource().energy() ? available < rule.amount() : !ports.has(rule, this)) {
+                if (rules.requireAll) return -1;
                 continue;
             }
             matched = true;
-            if (rules.exact) {
+            if (rule.resource().energy()) {
+                delivery = Math.max(delivery, rule.amount());
+            } else if (rules.exact) {
                 if (requested == null) requested = new LinkedHashMap<>();
                 requested.merge(rule.resource(), rule.amount(), Math::max);
             } else if (!rules.requireAll) break;
         }
-        if (!matched) return false;
-        if (requested == null) {
+        if (!matched) return -1;
+        if (!rules.exact) {
+            delivery = available;
             takeItems(ports, null, Long.MAX_VALUE);
             takeFluids(ports, null, Long.MAX_VALUE);
-        } else {
+        } else if (requested != null) {
             // Specific cargo also satisfies overlapping tag thresholds. Top up tags last.
             requested.forEach((key, amount) -> { if (!key.tag()) take(ports, key, amount); });
             requested.forEach((key, amount) -> { if (key.tag()) take(ports, key, amount); });
         }
-        return !empty();
+        return !empty() || delivery > 0 ? delivery : -1;
     }
 
     private void take(Ports ports, Resource key, long left) {
@@ -109,32 +128,89 @@ final class DroneCargo {
     }
 
     private void takeItems(Ports ports, Resource key, long left) {
+        // Retries share the same freight capacity, even after repeated blocked deliveries.
+        left = Math.min(left, ports.itemCapacity - itemCount);
+        if (left <= 0) return;
         for (var bus : ports.inputs) for (int i = 0; i < bus.getContainerSize(); i++) {
             var stack = bus.getItem(i);
             if (stack.isEmpty() || key != null && !key.matches(stack)) continue;
             var removed = bus.removeItem(i, (int)Math.min(left, stack.getCount()));
             if (removed.isEmpty()) continue;
-            items.add(removed);
             itemCount += removed.getCount();
+            addItem(removed);
             if ((left -= removed.getCount()) == 0) return;
         }
     }
 
     private void takeFluids(Ports ports, Resource key, long left) {
+        left = Math.min(left, ports.fluidCapacity - fluidCount);
+        if (left <= 0) return;
         for (var tank : ports.tanks) {
             var fluid = tank.storedFluid();
             if (fluid.isEmpty() || key != null && !key.matches(fluid)) continue;
             int take = (int)Math.min(left, fluid.getAmount());
             if (!tank.drainFluid(fluid.getFluid(), take, true)) continue;
-            fluids.add(fluid.copyWithAmount(take));
+            addFluid(fluid, take);
             fluidCount += take;
             if ((left -= take) == 0) return;
         }
     }
 
+    private void addItem(ItemStack stack) {
+        for (var held : items) {
+            if (held.getCount() <= Integer.MAX_VALUE - stack.getCount() && ItemStack.isSameItemSameComponents(held, stack)) {
+                held.grow(stack.getCount());
+                return;
+            }
+        }
+        items.add(stack);
+    }
+
+    private void addFluid(FluidStack stack, int amount) {
+        for (var held : fluids) {
+            if (held.getAmount() <= Integer.MAX_VALUE - amount && FluidStack.isSameFluidSameComponents(held, stack)) {
+                held.grow(amount);
+                return;
+            }
+        }
+        fluids.add(stack.copyWithAmount(amount));
+    }
+
     void unload(Ports ports) {
+        unload(ports.outputs, ports.drains);
+    }
+
+    void restore(Ports ports) {
+        unload(ports.inputs, ports.tanks);
+    }
+
+    boolean canReturn(DispatchRules rules) {
+        for (var item : items) if (rules.remainder(item, null) == DispatchRules.Remainder.WAIT) return false;
+        for (var fluid : fluids) if (rules.remainder(null, fluid) == DispatchRules.Remainder.WAIT) return false;
+        return true;
+    }
+
+    // Freeze each return decision at takeoff. Later rule edits cannot re-route an in-flight refund.
+    void separateReturns(DispatchRules rules, DroneCargo refund) {
+        items.removeIf(item -> {
+            if (rules.remainder(item, null) != DispatchRules.Remainder.RETURN) return false;
+            refund.items.add(item);
+            itemCount -= item.getCount();
+            refund.itemCount += item.getCount();
+            return true;
+        });
+        fluids.removeIf(fluid -> {
+            if (rules.remainder(null, fluid) != DispatchRules.Remainder.RETURN) return false;
+            refund.fluids.add(fluid);
+            fluidCount -= fluid.getAmount();
+            refund.fluidCount += fluid.getAmount();
+            return true;
+        });
+    }
+
+    private void unload(List<ItemBusBlockEntity> buses, List<FluidHatchBlockEntity> hatches) {
         for (var stack : items) {
-            for (var bus : ports.outputs) {
+            for (var bus : buses) {
                 for (int i = 0; i < bus.getContainerSize() && !stack.isEmpty(); i++) {
                     if (!SlotFilters.allows((BlockEntity)bus, i, stack)) continue;
                     int moved = bus.insertIntoSlot(i, stack, stack.getCount());
@@ -146,7 +222,7 @@ final class DroneCargo {
         }
         items.removeIf(ItemStack::isEmpty);
         for (var fluid : fluids) {
-            for (var hatch : ports.drains) {
+            for (var hatch : hatches) {
                 var stored = hatch.storedFluid();
                 if (!stored.isEmpty() && !FluidStack.isSameFluidSameComponents(stored, fluid)) continue;
                 if (!FluidFilters.allows(hatch, 0, fluid)) continue;

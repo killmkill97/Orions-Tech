@@ -1,6 +1,8 @@
 package dev.oriontech.neoforge.pipe;
 
 import dev.oriontech.neoforge.itempipe.*;
+import dev.oriontech.neoforge.pipe.PrecisionValve.ValveEntity;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +27,7 @@ public final class PipeNetworks {
     private static Runtime runtime(ServerLevel level) { return LEVELS.computeIfAbsent(level.getServer(), server -> new Runtime(server.overworld())); }
     public static void activate(ServerLevel level, PipeBlockEntity pipe) {
         Runtime r = runtime(level);
+        pipe.extracting = PipeBlock.extracting(level,pipe.getBlockPos(),pipe.getBlockState());
         if (r.sources.put(r.space.id(level, pipe.getBlockPos()), pipe) != pipe) r.sourcesChanged = true;
         changed(level, pipe.getBlockPos());
     }
@@ -38,6 +41,14 @@ public final class PipeNetworks {
             r.invalidate(r.byPosition.get(r.space.known(level,pos)));
             for (Direction d : Direction.values()) r.invalidate(r.byPosition.get(r.space.known(level,pos.relative(d))));
         }
+    }
+    public static void valveChanged(ServerLevel level,BlockPos pos) {
+        var runtime=LEVELS.get(level.getServer());
+        if(runtime==null)return;
+        var network=runtime.byPosition.get(runtime.space.known(level,pos));
+        if(network==null)return;
+        network.graph.clearRoutes();
+        network.refreshSinks=true;
     }
     public static void tick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel server && server==server.getServer().overworld()) {
@@ -73,8 +84,18 @@ public final class PipeNetworks {
 
     private record Endpoint(ServerLevel level,BlockPos pipe, BlockPos tank, Direction face, PipePort mode,
                             BlockCapabilityCache<IFluidHandler, Direction> capability) {}
+    private record FluidKey(net.minecraft.world.level.material.Fluid fluid,net.minecraft.core.component.DataComponentPatch data) {}
     private static final class Network {
         PipeGraph graph;
+        final Map<Integer,ValveEntity> valves=new HashMap<>();
+        boolean refreshSinks;
+        PipeGraph.Filter filter(FluidStack stack) {
+            if(valves.isEmpty())return null;
+            return new PipeGraph.Filter(new FluidKey(stack.getFluid(),stack.getComponents().asPatch()),segment->{
+                var valve=valves.get(segment);
+                return valve==null||valve.allows(stack);
+            });
+        }
         final List<Endpoint> endpoints = new ArrayList<>();
         final List<Endpoint> outputs = new ArrayList<>();
         final Map<Long, List<Endpoint>> inputs = new HashMap<>();
@@ -133,24 +154,43 @@ public final class PipeNetworks {
             long first=space.id(sourceLevel,start);Network existing=byPosition.get(first);
             if(existing!=null&&existing.valid)return existing;
             Network network=new Network();Map<Long,PipeGraph.Node> nodes=new LinkedHashMap<>();Set<Long> seen=new HashSet<>();
+            var valves=new HashMap<Long,ValveEntity>();
             var queue=new ArrayDeque<WormholeLinks.Node>();queue.add(new WormholeLinks.Node(sourceLevel,start));seen.add(first);
             while(!queue.isEmpty()){
                 var node=queue.removeFirst();var level=node.level();var pos=node.pos();long key=space.id(node);
-                if(!level.hasChunkAt(pos)||!(level.getBlockState(pos).getBlock() instanceof PipeBlock pipe))continue;
+                if(!level.hasChunkAt(pos))continue;
+                var state=level.getBlockState(pos);
+                var pipe=state.getBlock() instanceof PipeBlock p?p:null;
+                if(pipe==null) {
+                    if(!(level.getBlockEntity(pos) instanceof ValveEntity valve)||valve.items())continue;
+                    valve.sample();
+                    valves.put(key,valve);
+                }
                 invalidate(byPosition.get(key));network.chunks.add(space.chunk(level,pos.getX()>>4,pos.getZ()>>4));
-                var neighbors=new ArrayList<Long>();var state=level.getBlockState(pos);boolean terminal=pipe.needsBlockEntity(state);
+                var neighbors=new ArrayList<Long>();boolean terminal=pipe==null||pipe.needsBlockEntity(state);
                 for(var d:Direction.values()){
+                    if(pipe==null && !PrecisionValve.port(state,d))continue;
                     var next=pos.relative(d);if(!level.hasChunkAt(next))continue;
-                    if(level.getBlockState(next).getBlock() instanceof PipeBlock){
-                        if(!PipeConnections.linked(state,level.getBlockState(next),d))continue;
+                    var adjacent=level.getBlockState(next);
+                    if(adjacent.getBlock() instanceof PipeBlock || adjacent.getBlock() instanceof PrecisionValve){
+                        if(!PipeConnections.linked(state,adjacent,d))continue;
                         long id=space.id(level,next);neighbors.add(id);if(seen.add(id))queue.add(new WormholeLinks.Node(level,next));
+                    }else if(pipe==null){
+                        if(d!=state.getValue(FACING))continue;
+                        var face=d.getOpposite();
+                        var cache=BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK,level,next,face,()->network.valid,()->invalidate(network));
+                        if(cache.getCapability()!=null){
+                            var endpoint=new Endpoint(level,pos,next,face,PipePort.OUTPUT,cache);
+                            network.endpoints.add(endpoint);
+                            network.outputs.add(endpoint);
+                        }
                     }else if(dev.oriontech.neoforge.logistics.LongDistanceTerminalBlock.isTerminal(level.getBlockState(next),false)){
                         terminal=true;
                         if(PipeBlock.port(state,d)!=PipePort.NONE){
                             var face=d.getOpposite();
                             var cache=BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK,level,next,face,()->network.valid,()->{invalidate(network);pendingRefresh.add(new WormholeLinks.Node(level,pos));});
                             if(cache.getCapability()!=null){
-                                var endpoint=new Endpoint(level,pos,next,face,PipeBlock.port(state,d),cache);network.endpoints.add(endpoint);
+                                var endpoint=new Endpoint(level,pos,next,face,PipeConnections.mode(level,pos,state,d),cache);network.endpoints.add(endpoint);
                                 if(endpoint.mode==PipePort.INPUT)network.inputs.computeIfAbsent(key,ignored->new ArrayList<>()).add(endpoint);else network.outputs.add(endpoint);
                             }
                             var peer=dev.oriontech.neoforge.logistics.LongDistanceTerminalBlock.loadedPeer(level,next);
@@ -168,19 +208,18 @@ public final class PipeNetworks {
                     }else{
                         var face=d.getOpposite();var cache=BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK,level,next,face,()->network.valid,()->{invalidate(network);pendingRefresh.add(new WormholeLinks.Node(level,pos));});
                         var handler=cache.getCapability();if(handler!=null&&PipeBlock.port(state,d)!=PipePort.NONE){
-                            terminal=true;var endpoint=new Endpoint(level,pos,next,face,PipeBlock.port(state,d),cache);network.endpoints.add(endpoint);
+                            terminal=true;var endpoint=new Endpoint(level,pos,next,face,PipeConnections.mode(level,pos,state,d),cache);network.endpoints.add(endpoint);
                             if(endpoint.mode==PipePort.INPUT)network.inputs.computeIfAbsent(key,ignored->new ArrayList<>()).add(endpoint);else network.outputs.add(endpoint);
                         }
                     }
                 }
-                nodes.put(key,new PipeGraph.Node(key,pipe.id(),pipe.rate(),pipe.material.maximumCelsius(),terminal,neighbors));
+                nodes.put(key,pipe==null
+                        ?new PipeGraph.Node(key,"valve",Integer.MAX_VALUE,Integer.MAX_VALUE,true,neighbors)
+                        :new PipeGraph.Node(key,pipe.id(),pipe.rate(),pipe.material.maximumCelsius(),terminal,neighbors));
             }
             network.graph=PipeGraph.build(nodes);
-            for(var endpoint:network.outputs) {
-                var pump=pump(endpoint);
-                network.sinks.add(new Destination(endpoint,pump==null?0:pump.priority,0));
-            }
-            network.sinks.sort(Comparator.comparingInt(Destination::priority).reversed());
+            valves.forEach((key,valve)->network.valves.put(network.graph.membership.get(key),valve));
+            refreshSinks(network);
             if(network.endpoints.stream().anyMatch(e -> e.mode==PipePort.INPUT && pump(e)!=null
                     && pump(e).distribution!=RobotArmSettings.Distribution.P2C)) {
                 var edges=new HashMap<Long,List<Long>>();
@@ -191,6 +230,18 @@ public final class PipeNetworks {
             for(long pos:nodes.keySet())byPosition.put(pos,network);
             for(long chunk:network.chunks)byChunk.computeIfAbsent(chunk,ignored->new HashSet<>()).add(network);
             return network;
+        }
+
+        void refreshSinks(Network network) {
+            network.sinks.clear();
+            network.ordered.clear();
+            network.pools.clear();
+            for(var endpoint:network.outputs) {
+                var pump=pump(endpoint);
+                network.sinks.add(new Destination(endpoint,pump==null?0:pump.priority,0));
+            }
+            network.sinks.sort(Comparator.comparingInt(Destination::priority).reversed());
+            network.refreshSinks=false;
         }
 
         void tick() {
@@ -210,14 +261,16 @@ public final class PipeNetworks {
                 BlockPos pos = source.getBlockPos();
                 if (source.isRemoved() || !level.hasChunkAt(pos) || !level.shouldTickBlocksAt(pos)) continue;
                 if (!(level.getBlockState(pos).getBlock() instanceof PipeBlock pipe)) continue;
-                if (source.fluid().isEmpty() && !PipeBlock.extracting(source.getBlockState()) && source.hasPumps()) continue;
+                boolean extracting = source.extracting;
+                if (source.fluid().isEmpty() && !extracting && source.hasPumps()) continue;
                 Network network = network(level,pos);
+                if(network.refreshSinks)refreshSinks(network);
                 if (network.receivedTick != tick) { network.receivedTick = tick; network.received.clear(); network.pools.clear(); }
-                if (PipeBlock.extracting(level.getBlockState(pos))) intake(network, source, pipe);
+                if (extracting) intake(network, source, pipe);
                 if (source.isRemoved()) continue;
                 if (!source.fluid().isEmpty()) transfer(network, source, tick);
                 if (!source.isRemoved() && !source.hasPumps() && source.fluid().isEmpty()
-                        && !PipeBlock.extracting(level.getBlockState(pos)) && level.getBlockState(pos).getValue(PipeBlock.BUFFERED)) {
+                        && !extracting && level.getBlockState(pos).getValue(PipeBlock.BUFFERED)) {
                     level.setBlock(pos, level.getBlockState(pos).setValue(PipeBlock.BUFFERED, false), 3);
                     level.removeBlockEntity(pos);
                     changed(level, pos);
@@ -240,7 +293,9 @@ public final class PipeNetworks {
         }
 
         RobotArmSettings pump(Endpoint e) {
-            return e.level.getBlockEntity(e.pipe) instanceof PipeBlockEntity be ? be.pump(e.face.getOpposite()) : null;
+            var entity=e.level.getBlockEntity(e.pipe);
+            if(entity instanceof ValveEntity valve)return valve.selected();
+            return entity instanceof PipeBlockEntity be ? be.pump(e.face.getOpposite()) : null;
         }
         List<Destination> ordered(Network n,long key) {
             if(n.distances==null)return n.sinks;
@@ -255,13 +310,33 @@ public final class PipeNetworks {
             });
         }
 
-        FluidStack preview(IFluidHandler tank,RobotArmSettings pump,int limit) {
-            if(pump==null)return tank.drain(limit,IFluidHandler.FluidAction.SIMULATE);
+        // Do not fill the extraction buffer with a blocked fluid ahead of a usable tank.
+        FluidStack preview(Network network,Endpoint source,IFluidHandler tank,RobotArmSettings pump,int limit) {
+            if(pump==null && network.valves.isEmpty())return tank.drain(limit,IFluidHandler.FluidAction.SIMULATE);
             for(int i=0;i<tank.getTanks();i++) {
                 var fluid=tank.getFluidInTank(i);
-                if(fluid.isEmpty() || !pump.allows(fluid))continue;
+                if(fluid.isEmpty() || pump!=null&&!pump.allows(fluid))continue;
                 var available=tank.drain(fluid.copyWithAmount(limit),IFluidHandler.FluidAction.SIMULATE);
-                if(!available.isEmpty() && (pump.transfer.ticks==0 || !pump.transfer.exact || available.getAmount()>=limit))return available;
+                if(available.isEmpty())continue;
+                if(!network.valves.isEmpty()) {
+                    var graph=network.graph;
+                    long id=space.id(source.level,source.pipe);
+                    int from=graph.membership.get(id);
+                    var filter=network.filter(available);
+                    int remaining=available.getAmount();
+                    sinks: for(var sink:network.sinks) {
+                        var endpoint=sink.endpoint;
+                        for(var input:network.inputs.get(id))
+                            if(input.level==endpoint.level && input.tank.equals(endpoint.tank))continue sinks;
+                        int to=graph.membership.get(space.id(endpoint.level,endpoint.pipe));
+                        if(!graph.hasThermalRoute(from,to,Integer.MIN_VALUE,level.getGameTime(),filter))continue;
+                        var target=endpoint.capability.getCapability();
+                        if(target!=null)remaining-=fill(sink,target,available.copyWithAmount(remaining),IFluidHandler.FluidAction.SIMULATE);
+                        if(remaining<=0)break;
+                    }
+                    if(remaining>0)available=available.copyWithAmount(available.getAmount()-remaining);
+                }
+                if(!available.isEmpty() && (pump==null||pump.transfer.ticks==0 || !pump.transfer.exact || available.getAmount()>=limit))return available;
             }
             return FluidStack.EMPTY;
         }
@@ -283,7 +358,7 @@ public final class PipeNetworks {
                 var tank=endpoint.capability.getCapability();
                 if(tank==null)continue;
                 int limit=pump==null?pipe.rate():pump.transfer.batch(pipe.rate(),pump.tier,true);
-                var simulated=preview(tank,pump,limit);
+                var simulated=preview(network,endpoint,tank,pump,limit);
                 if(simulated.isEmpty()||!network.valid)continue;
                 var actual=tank.drain(simulated.copyWithAmount(Math.min(limit,simulated.getAmount())),IFluidHandler.FluidAction.EXECUTE);
                 if(actual.isEmpty())continue;
@@ -296,7 +371,7 @@ public final class PipeNetworks {
             }
         }
         void intake(Network network, PipeBlockEntity source, PipeBlock pipe) {
-            if(source.hasPumps()) {
+            if(source.hasPumps() || !network.valves.isEmpty()) {
                 intakePump(network,source,pipe,(ServerLevel)source.getLevel());
                 return;
             }
@@ -340,6 +415,7 @@ public final class PipeNetworks {
             int rate=graph.segments.get(from).rate;
             int boost=pump==null?0:TransferSettings.rate(rate,pump.tier,true)-rate;
             var destinations=algorithm==RobotArmSettings.Distribution.P2C ? network.sinks : ordered(network,space.id(level,source.getBlockPos()));
+            var filter=network.filter(source.fluid());
             while(!source.fluid().isEmpty() && network.valid && graph.segments.get(from).remaining(tick)+boost>0) {
                 int temperature=celsius(source.fluid());
                 var candidates=new IdentityHashMap<Destination,Candidate>(2);
@@ -350,8 +426,8 @@ public final class PipeNetworks {
                     var tank=endpoint.capability.getCapability();
                     if(tank==null||!network.valid)return false;
                     int to=graph.membership.get(space.id(endpoint.level,endpoint.pipe));
-                    boolean safe=graph.hasThermalRoute(from,to,temperature,tick);
-                    var path=graph.route(from,to,safe?temperature:Integer.MIN_VALUE,tick,boost);
+                    boolean safe=graph.hasThermalRoute(from,to,temperature,tick,filter);
+                    var path=graph.route(from,to,safe?temperature:Integer.MIN_VALUE,tick,boost,filter);
                     if(path==null)return false;
                     int max=Math.min(source.fluid().getAmount(),graph.remaining(path,tick,boost));
                     int accepted=fill(d,tank,source.fluid().copyWithAmount(max),IFluidHandler.FluidAction.SIMULATE);

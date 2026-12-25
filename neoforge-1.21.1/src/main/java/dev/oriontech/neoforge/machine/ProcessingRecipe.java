@@ -10,7 +10,10 @@ import java.util.*;
 
 /** 슬롯 순서와 무관한 수량 입력 및 복수 아이템/유체 출력을 갖는 처리 명세. */
 public record ProcessingRecipe(String id, List<ItemInput> itemsIn, List<FluidInput> fluidIngredients,
-                               List<ItemStack> itemsOut, List<FluidStack> fluidsOut, int fePerTick, int duration, List<ChanceOutput> chanceOutputs, List<ChanceFluid> chanceFluids) {
+                               List<ItemStack> itemsOut, List<FluidStack> fluidsOut, int fePerTick, int duration, List<ChanceOutput> chanceOutputs, List<ChanceFluid> chanceFluids, ParallelCosts parallelCosts) {
+    public ProcessingRecipe(String id,List<ItemInput> in,List<FluidInput> fi,List<ItemStack> out,List<FluidStack> fo,int power,int ticks,List<ChanceOutput> chances,List<ChanceFluid> chanceFluids){
+        this(id,in,fi,out,fo,power,ticks,chances,chanceFluids,ParallelCosts.FIXED);
+    }
     public record ChanceFluid(FluidStack stack,double chance) {}
     public record FluidInput(FluidStack exact, TagKey<net.minecraft.world.level.material.Fluid> tag,int amount,boolean consumed) {
         public boolean matches(FluidStack stack) {

@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:manganese_steel_plate"
+    },
+    "C": {
+      "item": "orionstech:manganese_steel_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:manganese_steel_plate"
+    },
+    "G": {
+      "item": "orionstech:manganese_steel_plate"
+    },
+    "E": {
+      "item": "orionstech:manganese_steel_ring"
+    },
+    "D": {
+      "item": "orionstech:manganese_steel_rod"
+    },
+    "F": {
+      "item": "orionstech:manganese_steel_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:manganese_steel_rotor"
+  }
+}

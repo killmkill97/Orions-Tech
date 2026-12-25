@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:graphene_wire"
+    },
+    {
+      "item": "orionstech:graphene_wire"
+    },
+    {
+      "item": "orionstech:graphene_wire"
+    },
+    {
+      "item": "orionstech:graphene_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:graphene_wire_4mm",
+    "count": 1
+  }
+}

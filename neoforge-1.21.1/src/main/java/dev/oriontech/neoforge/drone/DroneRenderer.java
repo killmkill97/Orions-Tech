@@ -39,11 +39,12 @@ public final class DroneRenderer implements BlockEntityRenderer<ApiMachineContro
         return t*t*(3-2*t);
     }
     static float boxOpacity(DronePort.View view, long now, float partial, long changedAt) {
-        boolean loaded = view.items() > 0 || view.fluid() > 0;
+        boolean loaded = view.items() > 0 || view.fluid() > 0 || view.shipment() > 0;
         return switch (view.phase()) {
             case LIFT -> loaded ? ease((now - changedAt + partial) / 20f) : 0;
             case OUTBOUND, LAND, UNLOAD -> loaded ? 1 : 0;
-            case RETURN_LIFT -> 1 - ease((now - changedAt + partial) / 20f);
+            case RETURN_LIFT -> loaded ? 1 : 1 - ease((now - changedAt + partial) / 20f);
+            case INBOUND, DOCK -> loaded ? 1 : 0;
             default -> 0;
         };
     }

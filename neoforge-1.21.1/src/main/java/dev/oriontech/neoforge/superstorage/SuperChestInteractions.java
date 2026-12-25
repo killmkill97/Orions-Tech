@@ -48,6 +48,7 @@ public final class SuperChestInteractions {
         var held = user.getItemInHand(hand);
         if (!(user instanceof ServerPlayer player)) return !held.isEmpty();
         if (!player.serverLevel().mayInteract(player,event.getPos()) || !player.canInteractWithBlock(event.getPos(),1)) return true;
+        if (!held.isEmpty() && !chest.matchesFilter(held)) return true;
 
         long now = Util.getMillis();
         var key = chest.storedItem();

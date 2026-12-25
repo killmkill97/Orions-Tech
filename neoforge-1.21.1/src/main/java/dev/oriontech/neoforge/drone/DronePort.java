@@ -21,10 +21,11 @@ public final class DronePort {
         boolean away() { return this != CHARGE && this != IDLE; }
         boolean transit() { return this == OUTBOUND || this == INBOUND; }
     }
-    public enum Hold { NONE, STRUCTURE, OFFLINE, DISCONNECTED, REMOTE, SIGNAL, ENERGY, SKY, FILTER, FULL }
+    public enum Hold { NONE, STRUCTURE, OFFLINE, DISCONNECTED, REMOTE, SIGNAL, ENERGY, SKY, FILTER, FULL, REFUND, RESERVE, BATTERY }
 
-    public record View(Phase phase, Hold hold, int elapsed, int duration, long items, long fluid, long at) {
-        static final View OFF = new View(Phase.CHARGE, Hold.OFFLINE, 0, 100, 0, 0, 0);
+    public record View(Phase phase, Hold hold, int elapsed, int duration, long items, long fluid,
+                       long stored, long capacity, long shipment, long at) {
+        static final View OFF = new View(Phase.CHARGE, Hold.OFFLINE, 0, 100, 0, 0, 0, 0, 0, 0);
 
         public double progress(long now, float partial) {
             double delta = hold == Hold.NONE ? Math.clamp(now - at + partial, 0.0, 12.0) : 0;
@@ -38,16 +39,21 @@ public final class DronePort {
             tag.putInt("Duration", duration);
             tag.putLong("Items", items);
             tag.putLong("Fluid", fluid);
+            tag.putLong("Battery", stored);
+            tag.putLong("Capacity", capacity);
+            tag.putLong("Delivery", shipment);
             tag.putLong("Time", at);
             return tag;
         }
         static View read(CompoundTag tag) {
             if (!tag.contains("State")) return OFF;
             return new View(Phase.valueOf(tag.getString("State")), Hold.valueOf(tag.getString("Hold")),
-                    tag.getInt("Elapsed"), tag.getInt("Duration"), tag.getLong("Items"), tag.getLong("Fluid"), tag.getLong("Time"));
+                    tag.getInt("Elapsed"), tag.getInt("Duration"), tag.getLong("Items"), tag.getLong("Fluid"),
+                    tag.getLong("Battery"), tag.getLong("Capacity"), tag.getLong("Delivery"), tag.getLong("Time"));
         }
         boolean changed(View old) {
             return phase != old.phase || hold != old.hold || items != old.items || fluid != old.fluid
+                    || stored != old.stored || capacity != old.capacity || shipment != old.shipment
                     || duration != old.duration || elapsed < old.elapsed || elapsed >= old.elapsed + 10;
         }
     }
@@ -58,6 +64,8 @@ public final class DronePort {
     BlockPos peer;
     private DroneCargo.Ports ports;
     private DroneCargo cargo = new DroneCargo();
+    private DroneCargo refund = new DroneCargo();
+    private DroneEnergy energy = new DroneEnergy();
     private Phase phase = Phase.CHARGE;
     private Hold hold = Hold.STRUCTURE;
     private int elapsed;
@@ -73,6 +81,12 @@ public final class DronePort {
 
     public DronePort(ApiMachineControllerBlockEntity owner) { this.owner = owner; }
     public View status() { return local; }
+    boolean away() { return phase.away(); }
+    void resize(ConfigurationHatch.Entity config) {
+        if (away() || ports == null || ports.config != config) return;
+        energy.resize(config.capacity());
+        owner.setChanged();
+    }
     public View incoming() { return incoming; }
     public BlockPos destination() { return peer; }
     BlockPos pos() { return owner.getBlockPos(); }
@@ -132,6 +146,10 @@ public final class DronePort {
             owner.refreshStructure(level);
             ports = new DroneCargo.Ports();
             if (owner.isFormed()) for (var pos : owner.droneParts()) ports.add(level.getBlockEntity(pos));
+            if (ports.config != null) {
+                ports.config.bind(pos());
+                resize(ports.config);
+            }
         }
         return owner.isFormed() && ports.config != null && !ports.power.isEmpty();
     }
@@ -188,6 +206,8 @@ public final class DronePort {
         peer = null;
         peerId = null;
         cargo = new DroneCargo();
+        refund = new DroneCargo();
+        energy = new DroneEnergy();
     }
     private void reset() {
         peer = null;
@@ -195,6 +215,9 @@ public final class DronePort {
         incoming = View.OFF;
         if (phase.away()) {
             cargo = new DroneCargo();
+            refund = new DroneCargo();
+            energy = new DroneEnergy();
+            if (ports != null && ports.config != null) energy.resize(ports.config.capacity());
             change(Phase.CHARGE);
         }
         local = snapshot();
@@ -222,8 +245,10 @@ public final class DronePort {
         hold = Hold.NONE;
         boolean working = advance(level, ready, other);
         var visitor = other == null ? View.OFF : other.local;
-        if (local.phase() != phase || local.hold() != hold || local.items() != cargo.itemCount
-                || local.fluid() != cargo.fluidCount || elapsed >= local.elapsed() + 10
+        if (local.phase() != phase || local.hold() != hold || local.items() != cargo.itemCount + refund.itemCount
+                || local.fluid() != cargo.fluidCount + refund.fluidCount || elapsed >= local.elapsed() + 10
+                || local.capacity() != energy.capacity || local.shipment() != energy.shipment && energy.shipment == 0
+                || local.stored() != energy.stored && (energy.stored == energy.capacity || level.getGameTime() - local.at() >= 10)
                 || elapsed < local.elapsed() || visitor.changed(incoming)) {
             local = snapshot();
             incoming = visitor;
@@ -240,33 +265,79 @@ public final class DronePort {
     private boolean advance(ServerLevel level, boolean ready, DronePort other) {
         if (!ready) return stop(ports == null ? Hold.OFFLINE : Hold.STRUCTURE);
         if (owner.droneBlocked()) return stop(Hold.SIGNAL);
+        var rules = ports.config.rules;
         if (phase == Phase.CHARGE) {
-            if (!ports.enough(1024)) return stop(Hold.ENERGY);
-            ports.spend(1024);
-            step(Phase.IDLE);
+            // A full input hatch may need the normal recharge cycle to make room for returned FE.
+            if (energy.refund && rules.remainder(null, null) == DispatchRules.Remainder.RETRY) {
+                energy.refund = false;
+                energy.shipment = 0;
+                owner.setChanged();
+            }
+            if (!refund.empty() || energy.refund) {
+                long before = refund.itemCount + refund.fluidCount;
+                long power = energy.shipment;
+                refund.restore(ports);
+                if (energy.refund) energy.transfer(ports, true);
+                if (before != refund.itemCount + refund.fluidCount || power != energy.shipment) owner.setChanged();
+                energy.refund = energy.shipment > 0;
+                if (!refund.empty() || energy.refund && (elapsed >= duration() || !ports.enough(1024)))
+                    return stop(Hold.REFUND);
+            }
+            if (elapsed < duration()) {
+                if (!ports.enough(1024)) return stop(Hold.ENERGY);
+                ports.spend(1024);
+                owner.recordControlProgress(++elapsed, duration());
+                owner.setChanged();
+            }
+            if (elapsed >= duration() && !energy.refund) change(Phase.IDLE);
             return true;
         }
+        boolean internal = rules.onboard && energy.capacity > 0;
+        if (phase == Phase.IDLE && energy.charge(ports, !internal && peer != null)) owner.setChanged();
         if (peer == null) return stop(Hold.DISCONNECTED);
         if (other == null || !level.shouldTickBlocksAt(other.pos())) return stop(Hold.OFFLINE);
         if (!other.ready(level)) return stop(other.ports == null ? Hold.OFFLINE : Hold.REMOTE);
         if (other.owner.droneBlocked()) return stop(Hold.SIGNAL);
         if (phase == Phase.UNLOAD) {
             long count = cargo.itemCount + cargo.fluidCount;
+            long before = energy.shipment;
             cargo.unload(other.ports);
-            if (count != cargo.itemCount + cargo.fluidCount) owner.setChanged();
-            if (!cargo.empty()) return stop(Hold.FULL);
+            energy.transfer(other.ports, false);
+            if (count != cargo.itemCount + cargo.fluidCount || before != energy.shipment) owner.setChanged();
+            var mode = rules.remainder(null, null);
+            if (energy.shipment > 0) {
+                // A rated transfer may take multiple ticks even with space still available.
+                if (before != energy.shipment) {
+                    for (var outlet : other.ports.outlets) if (outlet.remainingCapacity() > 0) return true;
+                }
+                if (mode == DispatchRules.Remainder.WAIT) return stop(Hold.FULL);
+            }
+            if (!cargo.canReturn(rules)) return stop(Hold.FULL);
+            cargo.separateReturns(rules, refund);
+            energy.refund = energy.shipment > 0 && mode == DispatchRules.Remainder.RETURN;
             change(Phase.RETURN_LIFT);
         }
         if (phase == Phase.IDLE && (!open(level, false) || !other.open(level, true))) return stop(Hold.SKY);
         if ((phase == Phase.LIFT || phase == Phase.DOCK) && !open(level, false)
                 || (phase == Phase.LAND || phase == Phase.RETURN_LIFT) && !other.open(level, true))
             return stop(Hold.SKY);
-        if (!ports.enough(768)) return stop(Hold.ENERGY);
         if (phase == Phase.IDLE) {
-            if (!cargo.load(ports)) return stop(Hold.FILTER);
+            if (!internal && !ports.enough(DroneEnergy.FLIGHT_COST)) return stop(Hold.ENERGY);
+            long available = energy.deliverable(travel, internal);
+            if (available < 0) return stop(Hold.RESERVE);
+            long delivery = cargo.load(ports, available);
+            if (delivery < 0) return stop(energy.stored < energy.capacity ? Hold.BATTERY : Hold.FILTER);
+            energy.onboard = internal;
+            energy.shipment = delivery;
             change(Phase.LIFT);
         }
-        ports.spend(768);
+        if (energy.onboard) {
+            if (energy.stored - energy.shipment < DroneEnergy.FLIGHT_COST) return stop(Hold.ENERGY);
+            energy.stored -= DroneEnergy.FLIGHT_COST;
+        } else {
+            if (!ports.enough(DroneEnergy.FLIGHT_COST)) return stop(Hold.ENERGY);
+            ports.spend(DroneEnergy.FLIGHT_COST);
+        }
         step(switch (phase) {
             case LIFT -> Phase.OUTBOUND;
             case OUTBOUND -> Phase.LAND;
@@ -289,13 +360,19 @@ public final class DronePort {
         else owner.setChanged();
     }
     private void change(Phase next) {
+        if (next == Phase.CHARGE && phase == Phase.DOCK) {
+            energy.onboard = false;
+            if (!energy.refund) energy.shipment = 0;
+            if (ports != null && ports.config != null) energy.resize(ports.config.capacity());
+        }
         phase = next;
         elapsed = 0;
         owner.setChanged();
     }
 
     private View snapshot() {
-        return new View(phase, hold, elapsed, duration(), cargo.itemCount, cargo.fluidCount, owner.getLevel().getGameTime());
+        return new View(phase, hold, elapsed, duration(), cargo.itemCount + refund.itemCount, cargo.fluidCount + refund.fluidCount,
+                energy.stored, energy.capacity, energy.shipment, owner.getLevel().getGameTime());
     }
     private void sync() {
         owner.setChanged();
@@ -313,6 +390,12 @@ public final class DronePort {
         tag.putString("Phase", phase.name());
         tag.putInt("Elapsed", elapsed);
         cargo.save(tag, provider);
+        if (!refund.empty()) {
+            var returning = new CompoundTag();
+            refund.save(returning, provider);
+            tag.put("Refund", returning);
+        }
+        energy.save(tag);
         return tag;
     }
     public void read(CompoundTag tag, HolderLookup.Provider provider) {
@@ -324,6 +407,8 @@ public final class DronePort {
         phase = Phase.valueOf(tag.getString("Phase"));
         elapsed = Math.max(0, tag.getInt("Elapsed"));
         cargo = DroneCargo.read(tag, provider);
+        refund = DroneCargo.read(tag.getCompound("Refund"), provider);
+        energy.read(tag);
         ports = null;
         local = incoming = View.OFF;
     }

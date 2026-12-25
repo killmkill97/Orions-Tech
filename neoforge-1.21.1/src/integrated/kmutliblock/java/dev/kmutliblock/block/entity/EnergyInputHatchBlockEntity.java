@@ -24,7 +24,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.extensions.IMenuProviderExtension;
@@ -147,6 +146,18 @@ public final class EnergyInputHatchBlockEntity extends CasingCamouflagedHatchBlo
         return tier().voltage() * inputAmps();
     }
 
+    /** Return undelivered freight to its own port, without simulating an external wire. */
+    public long restoreDroneEnergy(long amount) {
+        if (failed || isRemoved() || amount <= 0) return 0;
+        long restored = Math.min(amount, Math.min(maximumInputPower(), remainingCapacity()));
+        if (restored > 0) {
+            if (storedEnergy == 0) storedVoltage = tier().voltage();
+            storedEnergy += restored;
+            setChanged();
+        }
+        return restored;
+    }
+
     /** All transformer output ports drawing from this hatch share its rated throughput. */
     public long drawForTransformer(long requested, boolean simulate) {
         return drawForTransformer(requested, simulate, null);
@@ -198,6 +209,7 @@ public final class EnergyInputHatchBlockEntity extends CasingCamouflagedHatchBlo
             redstoneFlow.record(now,accepted);
             storedVoltage = voltage;
             changes.add(this);
+            dev.oriontech.neoforge.machine.MachineHazards.received(this, accepted, voltage);
         }
         return accepted;
     }
@@ -237,6 +249,7 @@ public final class EnergyInputHatchBlockEntity extends CasingCamouflagedHatchBlo
             redstoneFlow.record(now,accepted);
             this.storedVoltage = voltage;
             this.setChanged();
+            dev.oriontech.neoforge.machine.MachineHazards.received(this, accepted, voltage);
         }
         return accepted;
     }
@@ -343,16 +356,7 @@ public final class EnergyInputHatchBlockEntity extends CasingCamouflagedHatchBlo
             return;
         }
         this.failed = true;
-        Level currentLevel = this.level;
-        currentLevel.removeBlock(this.worldPosition, false);
-        currentLevel.explode(
-                null,
-                this.worldPosition.getX() + 0.5D,
-                this.worldPosition.getY() + 0.5D,
-                this.worldPosition.getZ() + 0.5D,
-                4.0F,
-                Level.ExplosionInteraction.BLOCK
-        );
+        dev.oriontech.neoforge.machine.MachineDestruction.destroy(this);
     }
 
     @Override

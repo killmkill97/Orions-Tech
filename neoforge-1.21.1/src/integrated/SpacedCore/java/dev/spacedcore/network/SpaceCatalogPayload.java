@@ -106,7 +106,7 @@ public record SpaceCatalogPayload(SpaceCatalogSnapshot catalog) implements Custo
             buffer.writeDouble(satellite.orbitRadiusAu());
             buffer.writeDouble(satellite.orbitalPeriodSeconds());
             buffer.writeDouble(satellite.phaseRadians());
-            buffer.writeLong(satellite.dataBytes());
+            buffer.writeLong(satellite.astronomicalRdu());
             buffer.writeUtf(satellite.customName(), 64);
         }
         writeIndustry(buffer, payload.catalog.industry());

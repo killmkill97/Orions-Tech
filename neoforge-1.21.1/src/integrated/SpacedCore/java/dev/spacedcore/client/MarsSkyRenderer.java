@@ -8,7 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
-import dev.spacedcore.SpacedCore;
+import dev.spacedcore.space.PlanetModel;
 import dev.spacedcore.space.FixedCelestialCatalog;
 import dev.spacedcore.space.LunarAstronomy;
 import dev.spacedcore.space.MarsAstronomy;
@@ -17,7 +17,6 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -32,8 +31,8 @@ public final class MarsSkyRenderer {
     private MarsSkyRenderer() {
     }
 
-    public static void render(ClientLevel level, float partialTick, Matrix4f modelViewMatrix) {
-        double gameTick = level.getGameTime() + partialTick;
+    public static void render(ClientLevel level, float partialTick, Matrix4f modelViewMatrix, Matrix4f projectionMatrix) {
+        double gameTick = (double)level.getGameTime() + partialTick;
         MarsAstronomy.SkyState sky = MarsAstronomy.skyAt(gameTick);
         PoseStack poseStack = new PoseStack();
         poseStack.mulPose(modelViewMatrix);
@@ -60,11 +59,18 @@ public final class MarsSkyRenderer {
         }
         targets.sort(Comparator.comparingDouble(RenderTarget::distanceKm).reversed());
         float daytimeVisibility = (float) (0.18D + 0.82D * starVisibility);
-        for (RenderTarget target : targets) {
-            if (target.sun()) {
-                renderSun(poseStack, sky, target.angularRadiusDegrees());
-            } else {
-                renderBody(poseStack, target.body(), daytimeVisibility);
+        try (var renderer = new PlanetRenderer(modelViewMatrix, projectionMatrix, gameTick / 20.0)) {
+            for (RenderTarget target : targets) {
+                if (target.sun()) {
+                    renderSun(poseStack, sky, target.angularRadiusDegrees());
+                } else {
+                    var body = target.body();
+                    if (body.altitudeDegrees() >= -body.angularRadiusDegrees()) {
+                        renderer.fromSurface(PlanetModel.named(body.name()), body.azimuthDegrees(), body.altitudeDegrees(),
+                                body.angularRadiusDegrees(), body.illumination(), body.sunPositionAngleDegrees(),
+                                body.color(), daytimeVisibility);
+                    }
+                }
             }
         }
 
@@ -191,111 +197,6 @@ public final class MarsSkyRenderer {
             ).setColor(red, green, blue, 0);
         }
         BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    private static void renderBody(PoseStack poseStack, MarsAstronomy.CelestialPosition body, float daytimeVisibility) {
-        if (body.altitudeDegrees() < -body.angularRadiusDegrees()) {
-            return;
-        }
-        poseStack.pushPose();
-        orient(poseStack, body.azimuthDegrees(), body.altitudeDegrees());
-        float radius = radiusFor(body.angularRadiusDegrees());
-        ResourceLocation texture = textureFor(body.name());
-        if (texture == null) {
-            renderColoredDisc(poseStack, radius, body.color(), daytimeVisibility);
-        } else {
-            renderTexturedDisc(poseStack, radius, texture, daytimeVisibility);
-        }
-        if (body.illumination() < 0.9999D) {
-            renderNightSide(
-                    poseStack.last().pose(),
-                    radius,
-                    (float) body.illumination(),
-                    (float) body.sunPositionAngleDegrees()
-            );
-        }
-        poseStack.popPose();
-    }
-
-    private static void renderTexturedDisc(PoseStack poseStack, float radius, ResourceLocation texture, float alpha) {
-        Matrix4f matrix = poseStack.last().pose();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(matrix, -radius, CELESTIAL_DISTANCE, -radius).setUv(0.0F, 0.0F);
-        buffer.addVertex(matrix, radius, CELESTIAL_DISTANCE, -radius).setUv(1.0F, 0.0F);
-        buffer.addVertex(matrix, radius, CELESTIAL_DISTANCE, radius).setUv(1.0F, 1.0F);
-        buffer.addVertex(matrix, -radius, CELESTIAL_DISTANCE, radius).setUv(0.0F, 1.0F);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    private static void renderColoredDisc(PoseStack poseStack, float radius, int color, float alpha) {
-        Matrix4f matrix = poseStack.last().pose();
-        int red = color >> 16 & 0xFF;
-        int green = color >> 8 & 0xFF;
-        int blue = color & 0xFF;
-        int a = Math.round(255.0F * alpha);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-        buffer.addVertex(matrix, 0.0F, CELESTIAL_DISTANCE, 0.0F).setColor(red, green, blue, a);
-        for (int index = 0; index <= DISC_SEGMENTS; index++) {
-            double angle = TAU * index / DISC_SEGMENTS;
-            buffer.addVertex(
-                    matrix,
-                    (float) Math.cos(angle) * radius,
-                    CELESTIAL_DISTANCE,
-                    (float) Math.sin(angle) * radius
-            ).setColor(red, green, blue, a);
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    private static void renderNightSide(Matrix4f matrix, float radius, float illumination, float sunPositionAngle) {
-        float terminator = Math.clamp(illumination * 2.0F - 1.0F, -1.0F, 1.0F);
-        double angle = Math.toRadians(sunPositionAngle);
-        float lightX = (float) Math.cos(angle);
-        float lightZ = (float) Math.sin(angle);
-        float perpendicularX = -lightZ;
-        float perpendicularZ = lightX;
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (int segment = 0; segment < DISC_SEGMENTS; segment++) {
-            double firstAngle = -Math.PI * 0.5D + Math.PI * segment / DISC_SEGMENTS;
-            double secondAngle = -Math.PI * 0.5D + Math.PI * (segment + 1) / DISC_SEGMENTS;
-            addNightVertex(buffer, matrix, radius, -Math.cos(firstAngle), Math.sin(firstAngle), lightX, lightZ, perpendicularX, perpendicularZ);
-            addNightVertex(buffer, matrix, radius, -terminator * Math.cos(firstAngle), Math.sin(firstAngle), lightX, lightZ, perpendicularX, perpendicularZ);
-            addNightVertex(buffer, matrix, radius, -terminator * Math.cos(secondAngle), Math.sin(secondAngle), lightX, lightZ, perpendicularX, perpendicularZ);
-            addNightVertex(buffer, matrix, radius, -Math.cos(secondAngle), Math.sin(secondAngle), lightX, lightZ, perpendicularX, perpendicularZ);
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    private static void addNightVertex(
-            BufferBuilder buffer,
-            Matrix4f matrix,
-            float radius,
-            double alongLight,
-            double perpendicular,
-            float lightX,
-            float lightZ,
-            float perpendicularX,
-            float perpendicularZ
-    ) {
-        float x = (float) ((alongLight * lightX + perpendicular * perpendicularX) * radius);
-        float z = (float) ((alongLight * lightZ + perpendicular * perpendicularZ) * radius);
-        buffer.addVertex(matrix, x, CELESTIAL_DISTANCE, z).setColor(0, 0, 0, 255);
-    }
-
-    private static ResourceLocation textureFor(String name) {
-        String textureName = switch (name) {
-            case "mercury", "venus", "earth", "moon", "jupiter", "saturn", "uranus", "neptune" -> name;
-            default -> null;
-        };
-        return textureName == null
-                ? null
-                : ResourceLocation.fromNamespaceAndPath("spaced_core", "textures/environment/space_" + textureName + ".png");
     }
 
     private static void orient(PoseStack poseStack, double azimuthDegrees, double altitudeDegrees) {

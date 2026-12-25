@@ -1,0 +1,8 @@
+{
+  "parent": "orionstech:block/pump",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "base": "orionstech:block/lv_casing",
+    "particle": "orionstech:block/lv_casing"
+  }
+}

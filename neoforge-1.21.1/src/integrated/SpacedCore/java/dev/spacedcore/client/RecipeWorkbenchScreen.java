@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;
 
-/** Uses the vanilla crafting-table GUI layout, including its manually configurable output slot. */
+/** The output slot is manually configurable. */
 public final class RecipeWorkbenchScreen extends AbstractContainerScreen<RecipeWorkbenchMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/gui/container/crafting_table.png");
 
@@ -20,7 +20,8 @@ public final class RecipeWorkbenchScreen extends AbstractContainerScreen<RecipeW
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        SpaceGui.panel(graphics, menu, leftPos, topPos, imageWidth, imageHeight);
+        graphics.blit(TEXTURE, leftPos + 89, topPos + 34, 89, 34, 24, 17, 256, 256);
     }
 
     @Override

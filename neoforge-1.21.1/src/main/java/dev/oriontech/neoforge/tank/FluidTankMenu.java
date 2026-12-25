@@ -64,7 +64,7 @@ public final class FluidTankMenu extends AbstractContainerMenu implements dev.or
                 && player.distanceToSqr(pos.getX()+.5, pos.getY()+.5, pos.getZ()+.5) < 64;
     }
     public void selectFluid(Player player, ResourceLocation id) {
-        if (!creative || tank == null || !stillValid(player) || !BuiltInRegistries.FLUID.containsKey(id)) return;
+        if (player.isSpectator() || !creative || tank == null || !stillValid(player) || !BuiltInRegistries.FLUID.containsKey(id)) return;
         Fluid selected = BuiltInRegistries.FLUID.get(id);
         if (selected != Fluids.EMPTY) tank.select(selected);
         broadcastChanges();

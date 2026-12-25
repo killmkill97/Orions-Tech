@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    },
+    {
+      "item": "orionstech:lead_tin_bismuth_alloy_wire"
+    }
+  ],
+  "result": {
+    "id": "orionstech:lead_tin_bismuth_alloy_wire_8mm",
+    "count": 1
+  }
+}

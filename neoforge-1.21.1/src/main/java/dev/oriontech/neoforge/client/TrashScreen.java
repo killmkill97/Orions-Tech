@@ -18,7 +18,7 @@ public final class TrashScreen extends AbstractContainerScreen<TrashMenu> {
         super.init();items=button(false,24);fluids=button(true,70);refresh();
     }
     private Button button(boolean fluid,int y){return addRenderableWidget(Button.builder(mode(fluid),b->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,fluid?1:0)).bounds(leftPos+88,topPos+y,80,18).tooltip(Tooltip.create(Component.translatable("gui.orionstech.trash.mode_hint"))).build());}
-    private void refresh(){items.setMessage(mode(false));fluids.setMessage(mode(true));}
+    private void refresh(){items.active=fluids.active=!SlotFilterClient.readOnly();items.setMessage(mode(false));fluids.setMessage(mode(true));}
     @Override protected void containerTick(){super.containerTick();refresh();}
     @Override protected void renderBg(GuiGraphics g,float partial,int x,int y){
         ModGuiStyle.panel(g,leftPos,topPos,imageWidth,imageHeight);for(var slot:menu.slots)ModGuiStyle.slot(g,leftPos+slot.x,topPos+slot.y);
@@ -32,6 +32,7 @@ public final class TrashScreen extends AbstractContainerScreen<TrashMenu> {
     private int itemAt(double x,double y){for(int i=0;i<9;i++){var slot=menu.slots.get(i);if(x>=leftPos+slot.x&&x<leftPos+slot.x+16&&y>=topPos+slot.y&&y<topPos+slot.y+16)return i;}return -1;}
     private void send(int slot,ItemStack item,FluidStack fluid){PacketDistributor.sendToServer(new TrashFilterPayload(menu.containerId,slot,item,fluid));}
     @Override public boolean mouseClicked(double x,double y,int button){
+        if (SlotFilterClient.readOnly()) return true;
         int slot=fluidAt(x,y);if(slot>=0&&(button==0||button==1)){
             var stack=menu.getCarried();var fluid=button==1?FluidStack.EMPTY:FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
             if(button==1||stack.isEmpty()||!fluid.isEmpty())send(slot+9,ItemStack.EMPTY,fluid);
@@ -39,8 +40,8 @@ public final class TrashScreen extends AbstractContainerScreen<TrashMenu> {
         }
         return super.mouseClicked(x,y,button);
     }
-    public boolean dropItem(ItemStack stack,int x,int y){int slot=itemAt(x,y);if(slot<0||stack.isEmpty())return false;send(slot,stack.copyWithCount(1),FluidStack.EMPTY);return true;}
-    public boolean dropFluid(FluidStack stack,int x,int y){int slot=fluidAt(x,y);if(slot<0||stack.isEmpty())return false;send(slot+9,ItemStack.EMPTY,stack.copyWithAmount(1));return true;}
+    public boolean dropItem(ItemStack stack,int x,int y){int slot=itemAt(x,y);if(SlotFilterClient.readOnly()||slot<0||stack.isEmpty())return false;send(slot,stack.copyWithCount(1),FluidStack.EMPTY);return true;}
+    public boolean dropFluid(FluidStack stack,int x,int y){int slot=fluidAt(x,y);if(SlotFilterClient.readOnly()||slot<0||stack.isEmpty())return false;send(slot+9,ItemStack.EMPTY,stack.copyWithAmount(1));return true;}
     @Override public void render(GuiGraphics g,int x,int y,float partial){
         super.render(g,x,y,partial);int slot=fluidAt(x,y),item=itemAt(x,y);
         if(slot>=0){var fluid=menu.fluid(slot);var lines=new java.util.ArrayList<Component>();if(!fluid.isEmpty()){lines.add(fluid.getHoverName());lines.add(FluidTooltip.temperature(fluid));}lines.add(Component.translatable("gui.orionstech.trash.ghost"));g.renderTooltip(font,lines,java.util.Optional.empty(),x,y);}

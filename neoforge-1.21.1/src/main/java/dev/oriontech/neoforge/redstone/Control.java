@@ -1,5 +1,6 @@
 package dev.oriontech.neoforge.redstone;
 
+import dev.oriontech.neoforge.heat.ThermalBody;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -7,9 +8,10 @@ import java.util.Locale;
 
 public final class Control {
     public enum Condition {
-        RUNNING, TIME, PROGRESS, IDLE, STOPPED, CONSUMPTION, INPUT, OUTPUT, STORED, STOCK;
-        public boolean numeric(){return this==TIME || this==PROGRESS || power();}
-        public boolean power(){return this==CONSUMPTION || this==INPUT || this==OUTPUT || this==STORED;}
+        RUNNING, TIME, PROGRESS, IDLE, STOPPED, CONSUMPTION, INPUT, OUTPUT, STORED, STOCK, HEAT, PRESSURE, GENERATION, BASE_GENERATION;
+        public boolean numeric(){return this==TIME || this==PROGRESS || this==HEAT || this==PRESSURE || power();}
+        public boolean generation(){return this==GENERATION || this==BASE_GENERATION;}
+        public boolean power(){return this==CONSUMPTION || this==INPUT || this==OUTPUT || this==STORED || generation();}
         public Component label(){return Component.translatable("gui.orionstech.control."+name().toLowerCase(Locale.ROOT));}
     }
     public enum Reason {
@@ -20,6 +22,7 @@ public final class Control {
     public record Settings(boolean input,Condition condition,Reason reason,long high,boolean latch,long low) {
         public static final Settings DEFAULT=new Settings(false,Condition.RUNNING,Reason.ANY,1,false,0);
         public boolean valid(){
+            if(condition.generation())return low>=0 && high>low;
             return high>=0 && low>=0 && (!condition.numeric() || ((!latch || high>low)
                     && (condition.power() || high>0) && (condition!=Condition.PROGRESS || high<=100)));
         }
@@ -32,7 +35,13 @@ public final class Control {
                     buf.readVarLong(),buf.readBoolean(),buf.readVarLong());
         }
     }
-    public record Sample(boolean active,Reason stop,int percent,long consumed,long input,long output,long stored) {
+    public record Sample(boolean active,Reason stop,int percent,long consumed,long input,long output,long stored,int generated,int baseGeneration) {
+        public Sample(boolean active,Reason stop,int percent,long consumed,long input,long output,long stored,int generated){
+            this(active,stop,percent,consumed,input,output,stored,generated,generated);
+        }
+        public Sample(boolean active,Reason stop,int percent,long consumed,long input,long output,long stored){
+            this(active,stop,percent,consumed,input,output,stored,0);
+        }
         public static int percent(int progress,int duration){
             return duration<=0 ? 0 : (int)Math.min(100,100L*progress/duration);
         }
@@ -43,53 +52,68 @@ public final class Control {
     public boolean watchesStock(){return !settings.input && settings.condition==Condition.STOCK;}
     public boolean updateStock(net.minecraft.world.level.block.entity.BlockEntity host){
         if(!watchesStock())return false;
-        boolean old=on;
+        int old=strength;
         var rules=stock();
         int mask=rules.mask();
-        on=rules.update(host);
+        strength=rules.update(host)?15:0;
         if(mask!=rules.mask())host.setChanged();
-        return old!=on;
+        return old!=strength;
     }
     private long ticks;
-    private boolean on;
+    private int strength;
     public Settings settings(){return settings;}
-    public boolean emitting(){return on && !settings.input;}
+    public int strength(){return settings.input?0:strength;}
+    public boolean emitting(){return strength()>0;}
     public void configure(Settings value){
         if(!value.valid() || value.equals(settings))return;
         settings=value;
         if(stock!=null)stock.reset();
-        on=false;
+        strength=0;
     }
-    public void reset(){on=false;ticks=0;if(stock!=null)stock.reset();}
+    public void reset(){strength=0;ticks=0;if(stock!=null)stock.reset();}
     private boolean threshold(long value){
-        if(settings.latch)return on ? value>settings.low : value>=settings.high;
+        if(settings.latch)return emitting() ? value>settings.low : value>=settings.high;
         return settings.condition.power()?value>settings.high:value>=settings.high;
     }
-    public boolean update(Sample state){
+    private boolean heat(long micro){
+        long whole=micro/ThermalBody.UNIT;
+        // The off threshold is inclusive. A fraction of one HU above it still holds the signal.
+        if(settings.latch && emitting())return whole>settings.low || whole==settings.low && micro%ThermalBody.UNIT!=0;
+        return whole>=settings.high;
+    }
+    public boolean update(Sample state){return update(state,ControlSensors.NONE);}
+    boolean update(Sample state,ControlSensors sensors){
         if(!state.active)ticks=0;
         else if(ticks<Long.MAX_VALUE)ticks++;
-        boolean old=on;
-        on=!settings.input && switch(settings.condition){
-            case RUNNING -> state.active;
-            case IDLE -> !state.active && state.stop==null;
+        int old=strength;
+        strength=settings.input?0:switch(settings.condition){
+            case GENERATION, BASE_GENERATION -> {
+                int watts=settings.condition==Condition.GENERATION?state.generated:state.baseGeneration;
+                yield watts<=settings.low?0:watts>=settings.high?15:
+                        (int)((watts-settings.low)*15L/(settings.high-settings.low));
+            }
+            case RUNNING -> state.active?15:0;
+            case IDLE -> !state.active && state.stop==null?15:0;
             case STOPPED -> state.stop!=null && (settings.reason==Reason.ANY || settings.reason==state.stop
-                    || settings.reason==Reason.OUTPUT_FULL && (state.stop==Reason.ITEM_FULL || state.stop==Reason.FLUID_FULL));
-            case TIME -> threshold(ticks);
-            case PROGRESS -> threshold(state.percent);
-            case CONSUMPTION -> threshold(state.consumed);
-            case INPUT -> threshold(state.input);
-            case OUTPUT -> threshold(state.output);
-            case STORED -> threshold(state.stored);
-            case STOCK -> on;
+                    || settings.reason==Reason.OUTPUT_FULL && (state.stop==Reason.ITEM_FULL || state.stop==Reason.FLUID_FULL))?15:0;
+            case TIME -> threshold(ticks)?15:0;
+            case PROGRESS -> threshold(state.percent)?15:0;
+            case CONSUMPTION -> threshold(state.consumed)?15:0;
+            case INPUT -> threshold(state.input)?15:0;
+            case OUTPUT -> threshold(state.output)?15:0;
+            case STORED -> threshold(state.stored)?15:0;
+            case HEAT -> sensors.microHu()!=null && heat(sensors.microHu().getAsLong())?15:0;
+            case PRESSURE -> sensors.pu()!=null && threshold(sensors.pu().getAsInt())?15:0;
+            case STOCK -> old;
         };
-        return old!=on;
+        return old!=strength;
     }
     public CompoundTag save(){
         var tag=new CompoundTag();
         tag.putBoolean("Input",settings.input);tag.putString("Condition",settings.condition.name());
         tag.putString("Reason",settings.reason.name());tag.putLong("High",settings.high);
         tag.putLong("Low",settings.low);tag.putBoolean("Latch",settings.latch);
-        tag.putLong("Ticks",ticks);tag.putBoolean("On",on);
+        tag.putLong("Ticks",ticks);tag.putBoolean("On",emitting());
         if(stock!=null)tag.put("Stock",stock.save());
         return tag;
     }
@@ -99,7 +123,8 @@ public final class Control {
             control.configure(new Settings(tag.getBoolean("Input"),Condition.valueOf(tag.getString("Condition")),
                     Reason.valueOf(tag.getString("Reason")),tag.getLong("High"),tag.getBoolean("Latch"),tag.getLong("Low")));
             control.ticks=Math.max(0,tag.getLong("Ticks"));
-            control.on=tag.getBoolean("On") && !control.settings.input;
+            // Generation is a live reading. Do not restore stale power before the first tick.
+            control.strength=tag.getBoolean("On") && !control.settings.input && !control.settings.condition.generation()?15:0;
             if(tag.contains("Stock"))control.stock=StockRules.load(tag.getCompound("Stock"));
         } catch(IllegalArgumentException ignored){}
         return control;

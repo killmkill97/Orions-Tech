@@ -21,8 +21,10 @@ public final class SNet {
         void invalidate(long key) {
             var affected = byChunk.get(key);
             if (affected == null) return;
+            Logistics.invalidate();
             for (var net : List.copyOf(affected)) {
                 for (var station : net.stations) byStation.remove(station, net);
+                for (var assembler : net.assemblers) byStation.remove(assembler, net);
                 for (long chunk : net.chunks) {
                     var group = byChunk.get(chunk);
                     group.remove(net);
@@ -40,9 +42,21 @@ public final class SNet {
     long lastRun = Long.MIN_VALUE;
 
     static boolean connects(BlockState state) {
-        return state.getBlock() instanceof SNetWire || state.is(NFContent.OBSERVATORY.get())
-                || state.is(NFContent.CELESTIAL_CONTROL_TOWER.get()) || state.is(NFContent.ROCKET_ASSEMBLER.get())
-                || state.is(NFContent.AUTO_MISSION_STATION.get());
+        return state.getBlock() instanceof SNetWire || state.is(NFContent.SNET_HATCH.get())
+                || state.is(NFContent.ROCKET_ASSEMBLER.get())
+                || state.getBlock() instanceof dev.spacedcore.snet.MissionStationBlock;
+    }
+
+    /** Remove arms saved when controllers still accepted direct wires. */
+    public static void disconnectLegacyWires(ServerLevel level, BlockPos controller) {
+        for (var side : SIDES) {
+            var pos = controller.relative(side);
+            if (!level.hasChunkAt(pos)) continue;
+            var state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof SNetWire)) continue;
+            var arm = dev.spacedcore.wire.CopperWireBlock.property(side.getOpposite());
+            if (state.getValue(arm)) level.setBlock(pos, state.setValue(arm, false), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
     }
 
     public static void changed(Level level, BlockPos pos) {
@@ -72,6 +86,7 @@ public final class SNet {
         if (net != null) return net;
         net = new SNet(level, start);
         for (var pos : net.stations) index.byStation.put(pos, net);
+        for (var pos : net.assemblers) index.byStation.put(pos, net);
         for (long key : net.chunks) index.byChunk.computeIfAbsent(key, ignored -> new HashSet<>()).add(net);
         return net;
     }
@@ -84,10 +99,17 @@ public final class SNet {
         while (!pending.isEmpty()) {
             BlockPos pos = pending.removeFirst();
             var state = level.getBlockState(pos);
-            if (state.is(NFContent.AUTO_MISSION_STATION.get())) stations.add(pos);
-            else if (state.is(NFContent.OBSERVATORY.get())) observatories.add(pos);
+            if (state.getBlock() instanceof dev.spacedcore.snet.MissionStationBlock) stations.add(pos);
             else if (state.is(NFContent.ROCKET_ASSEMBLER.get())) assemblers.add(pos);
-            else if (state.is(NFContent.CELESTIAL_CONTROL_TOWER.get())) towers.add(pos);
+            else if (state.is(NFContent.SNET_HATCH.get()) && level.getBlockEntity(pos) instanceof SNetHatch.Entity hatch) {
+                var controller = hatch.controller();
+                if (controller != null) {
+                    var address = controller.getBlockPos();
+                    chunks.add(ChunkPos.asLong(address));
+                    var targets = controller.getBlockState().is(NFContent.OBSERVATORY.get()) ? observatories : towers;
+                    if (!targets.contains(address)) targets.add(address);
+                }
+            }
             boolean wire = state.getBlock() instanceof SNetWire;
             for (var side : SIDES) {
                 BlockPos next = pos.relative(side);

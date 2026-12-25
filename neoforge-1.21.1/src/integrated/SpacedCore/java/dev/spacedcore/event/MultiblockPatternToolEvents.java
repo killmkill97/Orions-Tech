@@ -22,6 +22,7 @@ public final class MultiblockPatternToolEvents {
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity().isSpectator()) return;
         boolean handled = handleBlockUse(
                 event.getEntity(),
                 event.getHand(),
@@ -43,6 +44,7 @@ public final class MultiblockPatternToolEvents {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity().isSpectator()) return;
         BlockHitResult blockHitResult = lookedBlockHit(event.getEntity(), event.getLevel());
         if (blockHitResult != null) {
             if (wasBlockUseThisTick(event.getEntity(), event.getHand(), event.getLevel().isClientSide(), event.getLevel().getGameTime())) {

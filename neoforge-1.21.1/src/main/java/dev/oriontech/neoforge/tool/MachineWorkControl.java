@@ -11,9 +11,10 @@ import java.util.Set;
 /** BlockEntity의 NeoForge persistent data로 사용자가 선택한 정지를 저장한다. */
 public final class MachineWorkControl {
     private static final String KEY="orionstech:work_paused";
-    private static final Set<String> CONTROLLERS=Set.of("fluid_drill","distillation_tower","steam_furnace","coke_oven","electric_blast_furnace","large_furnace","mineral_drill","large_mineral_drill","large_chemical_reactor");
+    private static final Set<String> CONTROLLERS=Set.of("large_gas_turbine","large_combustion_generator","air_compressor","fluid_drill","distillation_tower","steam_furnace","coke_oven","electric_blast_furnace","thermobaric_metallurgical_complex","large_metal_forming_complex","large_furnace","mineral_drill","large_mineral_drill","large_chemical_reactor");
     public static boolean supports(BlockEntity be){
         if(be instanceof dev.oriontech.neoforge.battery.TurboChargerBlockEntity)return true;
+        if(be instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity)return true;
         if(be instanceof SingleMachineBlockEntity||be instanceof BoilerBlockEntity||be instanceof GeneratorBlockEntity)return true;
         return be instanceof ApiMachineControllerBlockEntity c&&c.targetDefinitionId()!=null
             &&c.targetDefinitionId().getNamespace().equals("orionstech")&&CONTROLLERS.contains(c.targetDefinitionId().getPath());
@@ -21,6 +22,7 @@ public final class MachineWorkControl {
     public static boolean manual(BlockEntity be){return be!=null&&be.getPersistentData().getBoolean(KEY);}
     public static boolean paused(BlockEntity be){
         return manual(be) || be instanceof SingleMachineBlockEntity machine && machine.controls!=null && machine.controls.paused
+                || be instanceof GeneratorBlockEntity generator && generator.redstonePaused()
                 || be instanceof ApiMachineControllerBlockEntity c && c.redstonePaused();
     }
     public static void setPaused(BlockEntity be,boolean paused){

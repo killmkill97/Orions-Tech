@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "orionstech:item/raw_ore_1"
+  },
+  "parent": "minecraft:item/generated"
+}

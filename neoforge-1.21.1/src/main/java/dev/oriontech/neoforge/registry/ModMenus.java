@@ -1,8 +1,11 @@
 package dev.oriontech.neoforge.registry;
 
 import dev.oriontech.common.OrionTech;
+import dev.oriontech.neoforge.grid.EnergyRegulatorMenu;
 import dev.oriontech.neoforge.isolator.CausalIsolator;
 import dev.oriontech.neoforge.battery.TurboChargerMenu;
+import dev.oriontech.neoforge.turbine.RotorHolderMenu;
+import dev.oriontech.neoforge.battery.BatteryBufferMenu;
 import dev.oriontech.neoforge.menu.SteamFurnaceMenu;
 import dev.oriontech.neoforge.menu.SingleMachineMenu;
 import net.minecraft.core.registries.Registries;
@@ -26,9 +29,16 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<dev.oriontech.neoforge.redstone.ControlMenu>> REDSTONE_CONTROL =
             MENUS.register("redstone_control", () -> new MenuType<>((IContainerFactory<dev.oriontech.neoforge.redstone.ControlMenu>)
                     dev.oriontech.neoforge.redstone.ControlMenu::new,FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<RotorHolderMenu>> ROTOR_HOLDER = MENUS.register(
+            "rotor_holder", () -> new MenuType<>(RotorHolderMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<TurboChargerMenu>> TURBO_CHARGER = MENUS.register(
             "turbo_charger", () -> new MenuType<>(TurboChargerMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<BatteryBufferMenu>> BATTERY_BUFFER = MENUS.register(
+            "battery_buffer", () -> new MenuType<>(BatteryBufferMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.trash.TrashMenu>> TRASH_CAN=MENUS.register("trash_can",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.trash.TrashMenu>)dev.oriontech.neoforge.trash.TrashMenu::new,FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<dev.oriontech.neoforge.heat.HeatMonitor.Menu>> HEAT_MONITOR =
+            MENUS.register("heat_monitor", () -> new MenuType<>((IContainerFactory<dev.oriontech.neoforge.heat.HeatMonitor.Menu>)
+                    dev.oriontech.neoforge.heat.HeatMonitor.Menu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.drill.VeinFinderMenu>> VEIN_FINDER=MENUS.register("vein_finder",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.drill.VeinFinderMenu>)dev.oriontech.neoforge.drill.VeinFinderMenu::new,FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredHolder<MenuType<?>, MenuType<SteamFurnaceMenu>> STEAM_FURNACE = MENUS.register(
@@ -72,6 +82,9 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.voidstorage.VoidStorageMenu>> VOID_STORAGE=MENUS.register("void_bubble_storage",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.voidstorage.VoidStorageMenu>)dev.oriontech.neoforge.voidstorage.VoidStorageMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.voidfluidstorage.VoidFluidStorageMenu>> VOID_FLUID_STORAGE=MENUS.register("void_bubble_fluid_storage",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.voidfluidstorage.VoidFluidStorageMenu>)dev.oriontech.neoforge.voidfluidstorage.VoidFluidStorageMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.itempipe.RobotArmMenu>> ROBOT_ARM=MENUS.register("pipe_robot_arm",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.itempipe.RobotArmMenu>)dev.oriontech.neoforge.itempipe.RobotArmMenu::new,FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>,MenuType<EnergyRegulatorMenu>> ENERGY_REGULATOR =
+            MENUS.register("precision_energy_regulator", () -> new MenuType<>(
+                    (IContainerFactory<EnergyRegulatorMenu>)EnergyRegulatorMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.pump.PumpMenu>> PUMP=MENUS.register("pump",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.pump.PumpMenu>)dev.oriontech.neoforge.pump.PumpMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>,MenuType<dev.oriontech.neoforge.logistics.LongDistanceTerminalMenu>> LONG_DISTANCE_TERMINAL = MENUS.register("long_distance_terminal",()->new MenuType<>((IContainerFactory<dev.oriontech.neoforge.logistics.LongDistanceTerminalMenu>)dev.oriontech.neoforge.logistics.LongDistanceTerminalMenu::new,FeatureFlags.DEFAULT_FLAGS));
 }

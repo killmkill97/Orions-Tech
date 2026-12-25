@@ -1,0 +1,39 @@
+{
+  "key": {
+    "A": {
+      "item": "orionstech:nickel_aluminide_plate"
+    },
+    "C": {
+      "item": "orionstech:nickel_aluminide_plate"
+    },
+    "B": {
+      "tag": "orionstech:tools/hammer"
+    },
+    "I": {
+      "item": "orionstech:nickel_aluminide_plate"
+    },
+    "G": {
+      "item": "orionstech:nickel_aluminide_plate"
+    },
+    "E": {
+      "item": "orionstech:nickel_aluminide_ring"
+    },
+    "D": {
+      "item": "orionstech:nickel_aluminide_rod"
+    },
+    "F": {
+      "item": "orionstech:nickel_aluminide_rod"
+    }
+  },
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "G I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "orionstech:nickel_aluminide_rotor"
+  }
+}

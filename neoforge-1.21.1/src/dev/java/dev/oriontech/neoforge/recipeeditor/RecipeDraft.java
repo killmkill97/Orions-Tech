@@ -1,5 +1,7 @@
 package dev.oriontech.neoforge.recipeeditor;
 
+import dev.oriontech.neoforge.machine.ParallelCosts;
+
 import com.google.gson.*;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
@@ -16,10 +18,31 @@ final class RecipeDraft {
     final JsonObject source;
     final JsonElement[] originalInputs;
     String power,ticks,experience;
+    String heatAmount="";
+    boolean heatPerTick;
+    boolean parallelHeat, parallelPressure;
+    boolean supportsParallelCosts() {
+        return type.equals(RecipeForm.TMC) || type.equals(RecipeForm.EBF)
+                || dev.oriontech.neoforge.multiblock.MetalForming.MODES.stream().anyMatch(kind -> kind.id().equals(type));
+    }
+    String pressureRange="", pressureRate="";
 
     RecipeDraft(String type,JsonObject source){
         this.type=type;
         this.source=source.deepCopy();
+        if (supportsParallelCosts()) {
+            var defaults = type.equals(RecipeForm.TMC) || type.equals(RecipeForm.EBF)
+                    ? ParallelCosts.TMC : ParallelCosts.FIXED;
+            var costs = ParallelCosts.read(source, defaults);
+            parallelHeat = costs.heat();
+            parallelPressure = costs.pressure();
+        }
+        heatPerTick=source.has("heat_per_tick");
+        heatAmount=value(source,heatPerTick?"heat_per_tick":"heat_per_fe","");
+        if (type.equals(RecipeForm.TMC) && source.has("pressure")) {
+            pressureRange=value(source.getAsJsonObject("pressure"),"range","");
+            pressureRate=Integer.toString(dev.oriontech.neoforge.pressure.PressureRequirement.read(source).perSecond());
+        }
         power=value(source,"energy_per_tick","32"); ticks=value(source,machine()?"duration_ticks":"cookingtime","200"); experience=value(source,"experience","0");
         if(type.equals(RecipeForm.SHAPED) && source.has("pattern")){
             var keys=source.getAsJsonObject("key");
@@ -85,11 +108,24 @@ final class RecipeDraft {
     }
     JsonObject encode(){
         var json=source.deepCopy();
+        if (supportsParallelCosts()) new ParallelCosts(parallelHeat, parallelPressure).write(json);
+        if (type.equals(RecipeForm.TMC)) {
+            json.remove("heat_per_fe");
+            json.remove("heat_per_tick");
+            if (!heatAmount.isBlank()) json.addProperty(heatPerTick?"heat_per_tick":"heat_per_fe",new java.math.BigDecimal(heatAmount));
+            if (pressureRange.isBlank() && pressureRate.isBlank()) json.remove("pressure");
+            else {
+                var rule=dev.oriontech.neoforge.pressure.PressureRequirement.parse(pressureRange,
+                        pressureRate.isBlank()?0:Integer.parseInt(pressureRate));
+                rule.write(json);
+                json.getAsJsonObject("pressure").addProperty("range",pressureRange.trim());
+            }
+        }
         if(machine()){
             if (!RecipeForm.sourceFolder(type).isEmpty()) {
                 json.addProperty("multiblock","orionstech:"+type);
                 boolean tower=type.equals(RecipeForm.TOWER);
-                boolean ebf=type.equals(RecipeForm.EBF);
+                boolean ebf=type.equals(RecipeForm.EBF) || type.equals(RecipeForm.TMC);
                 if(!json.has("category"))json.addProperty("category",tower?"distillation":ebf?"blast_furnace":type);
                 if(ebf){
                     if(!json.has("required_structure"))json.addProperty("required_structure","main");

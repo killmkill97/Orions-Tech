@@ -1,0 +1,9 @@
+{
+  "type": "orionstech:generator",
+  "generator": "orionstech:large_gas_turbine",
+  "fluid": "orionstech:dimethyl_ether",
+  "fluid_amount": 40,
+  "energy": 2048,
+  "duration_ticks": 40,
+  "minimum_voltage": 2048
+}

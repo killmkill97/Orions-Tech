@@ -6,6 +6,7 @@ import dev.oriontech.neoforge.boiler.BoilerBlockEntity;
 import dev.oriontech.neoforge.generator.GeneratorBlockEntity;
 import dev.oriontech.neoforge.machine.SingleMachineBlockEntity;
 import dev.oriontech.neoforge.pump.Pump;
+import dev.oriontech.neoforge.superstorage.SuperChestBlockEntity;
 import dev.oriontech.neoforge.superstorage.SuperTankBlockEntity;
 import dev.oriontech.neoforge.tank.FluidTankBlockEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +21,7 @@ public final class ClipboardFilters {
     private ClipboardFilters() {}
 
     private static int itemCount(BlockEntity be) {
+        if (be instanceof SuperChestBlockEntity) return 1;
         if (be instanceof SingleMachineBlockEntity || be instanceof BoilerBlockEntity || be instanceof ItemBusBlockEntity)
             return ((Container)be).getContainerSize();
         return 0;
@@ -83,7 +85,7 @@ public final class ClipboardFilters {
                 int slot = index(key);
                 if (slot < 0 || slot >= count) continue;
                 var filter = SlotRule.load(items.getCompound(key), lookup);
-                var held = ((Container)be).getItem(slot);
+                var held = be instanceof SuperChestBlockEntity chest ? chest.storedItem() : ((Container)be).getItem(slot);
                 if ((filter.mode() == 2 && filter.exemplar().isEmpty()) || (!held.isEmpty() && !filter.allows(held))) {
                     conflicts++;
                     continue;
@@ -92,6 +94,12 @@ public final class ClipboardFilters {
             }
         }
         var fluids = data.getCompound("fluids");
+        if (be instanceof SingleMachineBlockEntity machine
+                && machine.kind() == dev.oriontech.neoforge.machine.MachineKind.MIXER
+                && fluids.contains("4")) {
+            fluids = fluids.copy();
+            FluidFilters.restoreMixerLayout(fluids);
+        }
         for (int slot = 0; slot < fluidCount(be); slot++) {
             String key = Integer.toString(slot);
             if (!fluids.contains(key)) continue;

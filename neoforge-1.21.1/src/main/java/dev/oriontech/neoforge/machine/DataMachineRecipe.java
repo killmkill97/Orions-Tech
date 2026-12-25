@@ -14,7 +14,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.*;
 
-public record DataMachineRecipe(String machine,List<Input> itemInputs,List<Fluid> fluidInputs,List<Output> itemOutputs,List<Fluid> fluidOutputs,int energy,int duration,List<ChanceOutput> chanceOutputs,boolean preferred) implements Recipe<SingleRecipeInput> {
+public record DataMachineRecipe(String machine,List<Input> itemInputs,List<Fluid> fluidInputs,List<Output> itemOutputs,List<Fluid> fluidOutputs,int energy,int duration,List<ChanceOutput> chanceOutputs,boolean preferred, ParallelCosts parallelCosts) implements Recipe<SingleRecipeInput> {
+    public DataMachineRecipe(String machine,List<Input> in,List<Fluid> fi,List<Output> out,List<Fluid> fo,int power,int ticks,List<ChanceOutput> chances,boolean preferred){
+        this(machine,in,fi,out,fo,power,ticks,chances,preferred,ParallelCosts.FIXED);
+    }
     public DataMachineRecipe(String machine,List<Input> in,List<Fluid> fi,List<Output> out,List<Fluid> fo,int power,int ticks){this(machine,in,fi,out,fo,power,ticks,List.of());}
     public DataMachineRecipe(String machine,List<Input> in,List<Fluid> fi,List<Output> out,List<Fluid> fo,int power,int ticks,List<ChanceOutput> chances){this(machine,in,fi,out,fo,power,ticks,chances,false);}
     public record ChanceOutput(ResourceLocation item,int count,double chance,double chanceIncreasePerTier,List<RecipeChanceProfile.TierChance> chanceByTier){
@@ -39,7 +42,8 @@ public record DataMachineRecipe(String machine,List<Input> itemInputs,List<Fluid
         private static final Codec<ResourceLocation> ID=ResourceLocation.CODEC;
         static final Codec<Fluid> CODEC=RecordCodecBuilder.create(i->i.group(ID.optionalFieldOf("fluid").forGetter(f->Optional.ofNullable(f.fluid())),Codec.intRange(1,Integer.MAX_VALUE).fieldOf("amount").forGetter(Fluid::amount),ID.optionalFieldOf("tag").forGetter(f->Optional.ofNullable(f.tag())),Codec.BOOL.optionalFieldOf("consumed",true).forGetter(Fluid::consumed),Codec.doubleRange(0,1).optionalFieldOf("chance",1.0).forGetter(Fluid::chance)).apply(i,(id,n,t,c,p)->new Fluid(id.orElse(null),n,t.orElse(null),c,p)));
     }
-    public static final MapCodec<DataMachineRecipe> CODEC=RecordCodecBuilder.mapCodec(i->i.group(Codec.STRING.fieldOf("machine").forGetter(DataMachineRecipe::machine),Input.CODEC.listOf().optionalFieldOf("item_inputs",List.of()).forGetter(DataMachineRecipe::itemInputs),Fluid.CODEC.listOf().optionalFieldOf("fluid_inputs",List.of()).forGetter(DataMachineRecipe::fluidInputs),Output.CODEC.listOf().optionalFieldOf("item_outputs",List.of()).forGetter(DataMachineRecipe::itemOutputs),Fluid.CODEC.listOf().optionalFieldOf("fluid_outputs",List.of()).forGetter(DataMachineRecipe::fluidOutputs),Codec.intRange(1,Integer.MAX_VALUE).fieldOf("energy_per_tick").forGetter(DataMachineRecipe::energy),Codec.intRange(1,Integer.MAX_VALUE).fieldOf("duration_ticks").forGetter(DataMachineRecipe::duration),ChanceOutput.CODEC.listOf().optionalFieldOf("chance_item_outputs",List.of()).forGetter(DataMachineRecipe::chanceOutputs),Codec.BOOL.optionalFieldOf("preferred",false).forGetter(DataMachineRecipe::preferred)).apply(i,DataMachineRecipe::new));
+    public static final MapCodec<DataMachineRecipe> CODEC=RecordCodecBuilder.mapCodec(i->i.group(Codec.STRING.fieldOf("machine").forGetter(DataMachineRecipe::machine),Input.CODEC.listOf().optionalFieldOf("item_inputs",List.of()).forGetter(DataMachineRecipe::itemInputs),Fluid.CODEC.listOf().optionalFieldOf("fluid_inputs",List.of()).forGetter(DataMachineRecipe::fluidInputs),Output.CODEC.listOf().optionalFieldOf("item_outputs",List.of()).forGetter(DataMachineRecipe::itemOutputs),Fluid.CODEC.listOf().optionalFieldOf("fluid_outputs",List.of()).forGetter(DataMachineRecipe::fluidOutputs),Codec.intRange(1,Integer.MAX_VALUE).fieldOf("energy_per_tick").forGetter(DataMachineRecipe::energy),Codec.intRange(1,Integer.MAX_VALUE).fieldOf("duration_ticks").forGetter(DataMachineRecipe::duration),ChanceOutput.CODEC.listOf().optionalFieldOf("chance_item_outputs",List.of()).forGetter(DataMachineRecipe::chanceOutputs),Codec.BOOL.optionalFieldOf("preferred",false).forGetter(DataMachineRecipe::preferred),
+            ParallelCosts.CODEC.optionalFieldOf("parallel_costs",ParallelCosts.FIXED).forGetter(DataMachineRecipe::parallelCosts)).apply(i,DataMachineRecipe::new));
     public static final StreamCodec<RegistryFriendlyByteBuf,DataMachineRecipe> STREAM_CODEC=StreamCodec.of((b,r)->b.writeUtf(CODEC.codec().encodeStart(JsonOps.INSTANCE,r).getOrThrow().toString(),1048576),b->CODEC.codec().parse(JsonOps.INSTANCE,com.google.gson.JsonParser.parseString(b.readUtf(1048576))).getOrThrow());
     public ProcessingRecipe convert(String id,MachineKind kind){
         if(!machine.equals(kind.id())||itemInputs.size()>kind.recipeItemInputs()||fluidInputs.size()>kind.recipeFluidInputs()||fluidOutputs.size()>kind.fluidOutputs()||(itemOutputs.isEmpty()&&fluidOutputs.isEmpty()&&chanceOutputs.isEmpty())||(itemInputs.isEmpty()&&fluidInputs.isEmpty()))return null;
@@ -74,7 +78,7 @@ public record DataMachineRecipe(String machine,List<Input> itemInputs,List<Fluid
             if(!BuiltInRegistries.ITEM.containsKey(x.item())||x.chanceIncreasePerTier()!=0&&!x.chanceByTier().isEmpty())return null;
             RecipeChanceProfile profile;try{profile=new RecipeChanceProfile(x.chance(),x.chanceIncreasePerTier(),x.chanceByTier());}catch(IllegalArgumentException invalid){return null;}
             chance.add(new ProcessingRecipe.ChanceOutput(new ItemStack(BuiltInRegistries.ITEM.get(x.item()),x.count()),profile));
-        }return new ProcessingRecipe(id,inputs,fi,out,fo,energy,duration,chance,chanceFluids);
+        }return new ProcessingRecipe(id,inputs,fi,out,fo,energy,duration,chance,chanceFluids,parallelCosts);
     }
     @Override public boolean matches(SingleRecipeInput input,Level level){return false;}
     @Override public ItemStack assemble(SingleRecipeInput input,HolderLookup.Provider registries){return ItemStack.EMPTY;}

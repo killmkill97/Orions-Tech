@@ -1,5 +1,6 @@
 package dev.kmutliblock.multiblock;
 
+import dev.oriontech.neoforge.pressure.PressureRequirement;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -82,7 +83,9 @@ public final class MultiblockReloadListener extends SimpleJsonResourceReloadList
         ResourceLocation machineFront = parseOptionalTexture(json, "machine_front");
         ResourceLocation machineBase = parseOptionalTexture(json, "machine_base");
         return new MachineDefinition(id, controllerMachineId, displayName, structures, variables,
-                machineFront, machineBase);
+                machineFront, machineBase, PressureRequirement.read(json),
+                GsonHelper.getAsInt(json, "heat_capacity", 0),
+                json.has("heat_per_fe") ? json.get("heat_per_fe").getAsBigDecimal().movePointRight(6).longValueExact() : 0);
     }
 
     private static ResourceLocation parseOptionalTexture(JsonObject json, String field) {

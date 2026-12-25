@@ -37,7 +37,7 @@ public abstract class VoltageMachineScreen<M extends AbstractContainerMenu> exte
         graphics.pose().translate(0, 0, 250);
         renderTierSelector(graphics, mouseX, mouseY);
         graphics.pose().popPose();
-        if (overTierSelector(mouseX, mouseY) && !tierSelectorOpen && expansion() == 0) {
+        if (!SlotFilterClient.readOnly() && overTierSelector(mouseX, mouseY) && !tierSelectorOpen && expansion() == 0) {
             graphics.renderTooltip(font, Component.translatable("screen.orionstech.machine.tier_help"), mouseX, mouseY);
         }
     }
@@ -131,6 +131,7 @@ public abstract class VoltageMachineScreen<M extends AbstractContainerMenu> exte
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (overTierSelector(mouseX, mouseY)) {
+            if (SlotFilterClient.readOnly()) return true;
             int visibleWidth = TIER_TAB_SIZE + Math.round((fullWidth() - TIER_TAB_SIZE) * expansion());
             if (button != 0 || mouseX < panelRight() - visibleWidth) return true;
             if (mouseY < panelTop() + TIER_TAB_SIZE) {

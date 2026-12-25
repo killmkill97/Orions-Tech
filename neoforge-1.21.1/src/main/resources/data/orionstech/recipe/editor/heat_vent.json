@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 80,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_temperature_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:ev_motor",
+      "count": 1
+    },
+    {
+      "item": "orionstech:titanium_rotor",
+      "count": 1
+    },
+    {
+      "item": "orionstech:titanium_small_fluid_pipe",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:heat_vent",
+      "count": 2
+    }
+  ]
+}

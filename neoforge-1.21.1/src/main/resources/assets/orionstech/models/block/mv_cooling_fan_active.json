@@ -1,0 +1,9 @@
+{
+  "parent": "orionstech:block/turbo_charger",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "casing": "orionstech:block/mv_casing",
+    "particle": "orionstech:block/mv_casing",
+    "front": "orionstech:block/machine_front/cooling_fan"
+  }
+}

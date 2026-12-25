@@ -6,7 +6,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 
 /** Runs between the normal orbital ascent and the return to the launch pad. */
@@ -15,43 +17,45 @@ public final class AsteroidMission {
     public enum Stage { OUTBOUND, MINING, RETURN, ASCENT, LANDING }
     private final UUID target;
     private UUID flightId = UUID.randomUUID();
-    private final int travelTicks;
+    private final double routeMetres;
+    private long travelTicks;
     private Stage stage;
-    private int ticks;
+    private long ticks;
     private AsteroidCargo cargo;
 
-    AsteroidMission(UUID target, int travelTicks) {
+    AsteroidMission(UUID target, long travelTicks, double routeMetres) {
+        this.routeMetres = routeMetres;
         this.target = target;
         this.travelTicks = travelTicks;
         this.stage = Stage.OUTBOUND;
         this.ticks = travelTicks;
     }
 
-    public record Flight(UUID id, UUID target, Stage stage, int travelTicks, int distance) {
+    public record Flight(UUID id, UUID target, Stage stage, long travelTicks, long distance, ResourceKey<Level> origin) {
         public boolean canRecall() { return stage != Stage.RETURN && stage != Stage.LANDING; }
         public double progress(long elapsed) {
-            long ticks = switch (stage) {
+            double ticks = switch (stage) {
                 case ASCENT, LANDING -> 0;
                 case MINING -> travelTicks;
-                case OUTBOUND -> distance + elapsed;
-                case RETURN -> distance - elapsed;
+                case OUTBOUND -> (double) distance + elapsed;
+                case RETURN -> (double) distance - elapsed;
             };
-            return Math.clamp((double) ticks / travelTicks, 0.0, 1.0);
+            return Math.clamp(ticks / travelTicks, 0.0, 1.0);
         }
     }
 
-    Flight flight(Stage visibleStage) {
-        int distance = switch (visibleStage) {
+    Flight flight(Stage visibleStage, ResourceKey<Level> origin) {
+        long distance = switch (visibleStage) {
             case ASCENT, LANDING -> 0;
             case MINING -> travelTicks;
             case OUTBOUND -> travelTicks - ticks;
             case RETURN -> ticks;
         };
-        return new Flight(flightId, target, visibleStage, travelTicks, distance);
+        return new Flight(flightId, target, visibleStage, travelTicks, distance, origin);
     }
 
     void recall() {
-        int travelled = stage == Stage.OUTBOUND ? travelTicks - ticks : travelTicks;
+        long travelled = stage == Stage.OUTBOUND ? travelTicks - ticks : travelTicks;
         startReturn();
         ticks = Math.max(1, travelled);
     }
@@ -59,24 +63,37 @@ public final class AsteroidMission {
     UUID target() { return target; }
     int targetCode() { return (int) (target.getMostSignificantBits() >>> 32); }
     Stage stage() { return stage; }
-    int secondsLeft() { return Math.ceilDiv(ticks, 20); }
+    long secondsLeft() { return Math.ceilDiv(ticks, 20L); }
+
+    void updateSpeed(RocketEntity rocket) {
+        // Legacy saves and conventional engines use the original fixed duration.
+        if (!(routeMetres > 0)) return;
+        long duration = rocket.travelTicks(routeMetres, travelTicks);
+        if (duration == travelTicks) return;
+        if (stage != Stage.MINING) {
+            ticks = Math.clamp((long) Math.ceil((double) ticks * duration / travelTicks), 1L, duration);
+        }
+        travelTicks = duration;
+    }
 
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Target", target);
         tag.putUUID("Flight", flightId);
-        tag.putInt("Travel", travelTicks);
+        tag.putDouble("RouteMetres", routeMetres);
+        tag.putLong("Travel", travelTicks);
         tag.putInt("Stage", stage.ordinal());
-        tag.putInt("Ticks", ticks);
+        tag.putLong("Ticks", ticks);
         return tag;
     }
 
     static AsteroidMission load(CompoundTag tag) {
         if (!tag.hasUUID("Target")) return null;
-        var mission = new AsteroidMission(tag.getUUID("Target"), Math.max(1, tag.getInt("Travel")));
+        var mission = new AsteroidMission(tag.getUUID("Target"), Math.max(1L, tag.getLong("Travel")),
+                tag.getDouble("RouteMetres"));
         if (tag.hasUUID("Flight")) mission.flightId = tag.getUUID("Flight");
         mission.stage = Stage.values()[Math.clamp(tag.getInt("Stage"), 0, Stage.RETURN.ordinal())];
-        mission.ticks = Math.max(1, tag.getInt("Ticks"));
+        mission.ticks = Math.max(1L, tag.getLong("Ticks"));
         return mission;
     }
 

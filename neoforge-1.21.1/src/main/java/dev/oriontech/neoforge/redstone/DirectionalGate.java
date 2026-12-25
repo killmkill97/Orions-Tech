@@ -54,6 +54,16 @@ public abstract class DirectionalGate extends Block {
         if(level.hasChunkAt(target))level.updateNeighborsAtExceptFromFacing(target,this,front.getOpposite());
     }
 
+    public void rotated(ServerLevel level,BlockPos pos,Direction before,Direction after) {
+        var state=level.getBlockState(pos);
+        if(!state.is(this))return;
+        if(state.getValue(POWERED)){
+            notifyFront(level,pos,before);
+            notifyFront(level,pos,after);
+        }
+        neighborChanged(state,level,pos,this,pos,false);
+    }
+
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
         super.onRemove(state,level,pos,next,moving);
         if(!level.isClientSide && state.getValue(POWERED) && !next.is(this))

@@ -1,0 +1,77 @@
+{
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        4
+      ],
+      "to": [
+        1,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "tintindex": 1,
+          "texture": "#pipe"
+        },
+        "down": {
+          "tintindex": 1,
+          "texture": "#pipe"
+        },
+        "west": {
+          "tintindex": 1,
+          "texture": "#pipe"
+        },
+        "south": {
+          "tintindex": 1,
+          "texture": "#pipe"
+        },
+        "up": {
+          "tintindex": 1,
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        4
+      ],
+      "to": [
+        4,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "down": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "south": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "up": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        },
+        "east": {
+          "tintindex": 0,
+          "texture": "#pipe"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "orionstech:block/pipe/pipe",
+    "particle": "orionstech:block/pipe/pipe"
+  }
+}

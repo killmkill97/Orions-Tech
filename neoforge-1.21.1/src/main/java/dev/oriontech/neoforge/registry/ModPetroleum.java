@@ -21,6 +21,18 @@ public final class ModPetroleum {
         register("styrene",0xFFC197AB,910),
         SBR,
         register("lpg",0xFF8EA4B5,2),
+        register("distilled_water",0xFFA8DFF6,1000),
+        register("carbon_monoxide",0xFFA7B2B9,1),
+        register("dimethyl_ether",0xFFB5EBD4,2),
+        register("gasoline",0xFFF6C465,740),
+        register("kerosene",0xFFF1D998,800),
+        register("refined_kerosene",0xFFF6E5AE,800),
+        register("low_sulfur_refined_kerosene",0xFFFBF2CF,800),
+        register("nitrous_oxide",0xFFACD4FF,2),
+        register("industrial_ethanol",0xFFE6F6F1,790),
+        register("isobutene",0xFFCCDED9,3),
+        register("etbe",0xFFDDE5AF,745),
+        register("high_octane_gasoline",0xFFFF934C,760),
         register("hexadecane",0xFFD3BF85,775),
         register("dodecane",0xFFE5CD9E,750),
         register("decane",0xFFE7DBAB,730),
@@ -33,6 +45,7 @@ public final class ModPetroleum {
         register("dnq_sensitizer",0xFFD66A25,1200),
         PHOTORESIST,
         register("cetane_boosted_diesel",0xFFC9973D,830),
+        register("polytetrafluoroethylene",dev.oriontech.neoforge.material.MetalTints.POLYTETRAFLUOROETHYLENE,2200),
         register("polypropylene",dev.oriontech.neoforge.material.MetalTints.POLYPROPYLENE,900));
  private static Product register(String id,int color,int density){
   DeferredHolder<FluidType,FluidType> type=ModFluids.FLUID_TYPES.register(id,()->new FluidType(FluidType.Properties.create().temperature(293).density(density).viscosity(1000)){});

@@ -244,6 +244,12 @@ public final class SubstationControllerBlockEntity extends BlockEntity implement
         if (before != energy) setChanged();
     }
 
+    public boolean leakEnergy() {
+        if (energy <= 0) return false;
+        energy -= dev.oriontech.neoforge.machine.MachineLeakage.loss(energy);
+        return true;
+    }
+
     private long leakage() {
         long capacity = structure.capacity();
         if (energy == 0 || capacity == 0) return 0;

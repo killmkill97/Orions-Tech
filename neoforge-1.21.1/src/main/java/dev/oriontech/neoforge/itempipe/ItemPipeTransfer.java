@@ -1,13 +1,24 @@
 package dev.oriontech.neoforge.itempipe;
 
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackLinkedSet;
 import net.neoforged.neoforge.items.IItemHandler;
 import java.util.function.Consumer;
 
 /** 한 대상에만 전송한다. 외부 핸들러의 실제 반환량을 기준으로 잔량을 환원한다. */
 public final class ItemPipeTransfer {
-    public static ItemStack first(IItemHandler source,RobotArmSettings filter,int limit){
-        for(int slot=0;slot<source.getSlots();slot++){var stack=source.extractItem(slot,limit,true);if(!stack.isEmpty()&&(filter==null||filter.allows(stack)))return stack;}return ItemStack.EMPTY;
+    // Count partial batches in one pass instead of rescanning the inventory for every rejected type.
+    static Object2IntMap<ItemStack> batchCounts(IItemHandler source,int start,int limit){
+        var counts=new Object2IntOpenCustomHashMap<ItemStack>(ItemStackLinkedSet.TYPE_AND_TAG);
+        for(int slot=start,slots=source.getSlots();slot<slots;slot++){
+            var stack=source.extractItem(slot,limit,true);
+            if(stack.isEmpty())continue;
+            int count=counts.getInt(stack);
+            if(count<limit)counts.put(stack,count+Math.min(limit-count,stack.getCount()));
+        }
+        return counts;
     }
     public static int available(IItemHandler source,ItemStack type,int limit){int count=0;for(int slot=0;slot<source.getSlots()&&count<limit;slot++){var stack=source.extractItem(slot,limit-count,true);if(ItemStack.isSameItemSameComponents(stack,type))count+=stack.getCount();}return count;}
     public static int capacity(IItemHandler target,ItemStack type,int limit){return limit-insert(target,type.copyWithCount(limit),true).getCount();}

@@ -1,0 +1,33 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:zeolite_dust",
+      "count": 1,
+      "consumed": true
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:industrial_ethanol",
+      "amount": 1000
+    },
+    {
+      "fluid": "orionstech:isobutene",
+      "amount": 1000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:etbe",
+      "amount": 1500
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 400
+}

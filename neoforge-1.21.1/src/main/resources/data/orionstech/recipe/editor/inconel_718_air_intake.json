@@ -1,0 +1,34 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 80,
+  "item_inputs": [
+    {
+      "item": "orionstech:high_temperature_casing",
+      "count": 2
+    },
+    {
+      "item": "orionstech:inconel_718_rotor",
+      "count": 2
+    },
+    {
+      "item": "orionstech:inconel_718_ring",
+      "count": 4
+    },
+    {
+      "item": "orionstech:inconel_718_rod",
+      "count": 1
+    },
+    {
+      "item": "orionstech:air_intake",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:inconel_718_air_intake",
+      "count": 2
+    }
+  ]
+}

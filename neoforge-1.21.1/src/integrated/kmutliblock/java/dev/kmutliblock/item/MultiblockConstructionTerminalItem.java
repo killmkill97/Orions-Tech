@@ -172,7 +172,12 @@ public final class MultiblockConstructionTerminalItem extends Item {
                         var range = structure.keyVoltageRanges().get(key);
                         if (requiredRole == PartRole.ENERGY_INPUT && dev.oriontech.neoforge.registry.ModDronePort.ID.equals(definition.id()))
                             range = new dev.kmutliblock.multiblock.VoltageTierRange(NFVoltageTier.EV, NFVoltageTier.LUV);
-                        BlockState requiredPart = partState(requiredRole, range, facing);
+                        boolean combustion = dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.ID.equals(definition.id());
+                        Direction outward = combustion && y == 0 ? Direction.DOWN : facing;
+                        if (key == 'D' && dev.oriontech.neoforge.registry.ModLargeGasTurbine.ID.equals(definition.id()))
+                            outward = facing.getCounterClockWise();
+                        BlockState requiredPart = combustion && requiredRole == PartRole.ENERGY_OUTPUT
+                                ? combustionOutput(facing.getOpposite()) : partState(requiredRole, range, outward);
                         if (requiredPart == null) {
                             return BuildResult.error("message.kmutliblock.builder.no_placeable", Character.toString(key));
                         }
@@ -183,6 +188,11 @@ public final class MultiblockConstructionTerminalItem extends Item {
                     }
                     BlockState explicit = explicitStates.computeIfAbsent(key, ignored -> explicitBlock(keyDefinition));
                     if (explicit != null) {
+                        if (explicit.getBlock() instanceof dev.oriontech.neoforge.block.LargeMotorBlock
+                                && dev.oriontech.neoforge.registry.ModAirCompressor.ID.equals(definition.id()))
+                            explicit=explicit.setValue(dev.oriontech.neoforge.block.LargeMotorBlock.FACING,z==1?facing.getOpposite():facing);
+                        if (explicit.getBlock() instanceof dev.oriontech.neoforge.turbine.RotorHolderBlock)
+                            explicit = explicit.setValue(MachinePartStateProperties.FACING, facing.getClockWise());
                         placements.add(new Placement(worldPos, explicit, false));
                         continue;
                     }
@@ -250,6 +260,16 @@ public final class MultiblockConstructionTerminalItem extends Item {
         return selected;
     }
 
+    // EV 8A is the smallest EV output that can carry the full oxygen boost.
+    private static BlockState combustionOutput(Direction facing) {
+        for (var entry : ApiContent.ALL_ENERGY_OUTPUT_HATCHES) {
+            var hatch = entry.get();
+            if (hatch.tier() == NFVoltageTier.EV && hatch.outputAmps() == 8)
+                return hatch.defaultBlockState().setValue(MachinePartStateProperties.FACING, facing);
+        }
+        return null;
+    }
+
     private static BlockState partState(
             PartRole role,
             dev.kmutliblock.multiblock.VoltageTierRange range,
@@ -264,6 +284,12 @@ public final class MultiblockConstructionTerminalItem extends Item {
             case ENERGY_INPUT -> ApiContent.ENERGY_INPUT_HATCHES.get(tier).get().defaultBlockState();
             case ENERGY_OUTPUT -> ApiContent.ENERGY_OUTPUT_HATCHES.get(tier).get().defaultBlockState();
             case CONFIGURATION -> dev.oriontech.neoforge.registry.ModDronePort.HATCH.get().defaultBlockState();
+            case DATA_ACCESS_INPUT -> dev.oriontech.neoforge.registry.ModDataBank.INPUT.get().defaultBlockState();
+            case DATA_ACCESS_OUTPUT -> dev.oriontech.neoforge.registry.ModDataBank.OUTPUT.get().defaultBlockState();
+            case HEAT -> dev.oriontech.neoforge.heat.Heat.HATCH.get().defaultBlockState();
+            case PRESSURE_INPUT, PRESSURE_OUTPUT -> dev.oriontech.neoforge.pressure.Pressure.PORTS.stream()
+                    .filter(port -> port.role()==role && (range==null || range.contains(port.tier())))
+                    .map(port -> port.block().get().defaultBlockState()).findFirst().orElse(null);
             case PARALLEL_HATCH -> {
                 var hatch = ApiContent.PARALLEL_HATCHES.get(tier);
                 if (hatch == null) hatch = ApiContent.PARALLEL_HATCHES.values().stream().findFirst().orElse(null);
