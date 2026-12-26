@@ -1,6 +1,7 @@
 {
   "values": [
     "orionstech:sulfur_ore",
+    "orionstech:mars_sulfur_ore",
     "orionstech:deepslate_sulfur_ore"
   ],
   "replace": false

@@ -1454,10 +1454,6 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
             if (orbitRadius > 1) {
                 this.drawCircleOutline(graphics, centerX, centerY, orbitRadius, 0x443D526E);
             }
-            if (system.solar()) {
-                var binary = SolarSystemCatalog.binaryOrbit(planet.name());
-                if (binary != null) this.renderBinaryOrbit(graphics, binary, centerX, centerY, timeMillis);
-            }
         }
         this.renderStar(graphics, viewport, system, renderCenter, mouseX, mouseY);
         for (int index = 0; index < system.planets().size(); index++) {
@@ -2102,22 +2098,6 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
     }
 
     private BodyPosition orbitalOffset(PlanetSnapshot planet, long timeMillis) {
-        StarSystemSnapshot currentSystem = this.currentSystem();
-        SolarSystemCatalog.BinaryOrbit binary = currentSystem != null && currentSystem.solar()
-                ? SolarSystemCatalog.binaryOrbit(planet.name())
-                : null;
-        if (binary != null) {
-            BodyPosition pairCenter = this.solarOrbitalOffset(
-                    binary.centerDistanceAu(),
-                    binary.centerOrbitalSpeedKmPerSecond(),
-                    binary.centerOrbitalPhaseRadians(),
-                    timeMillis
-            );
-            double simulatedSeconds = timeMillis / 1_000.0D * SIMULATED_SECONDS_PER_REAL_SECOND;
-            double angle = binary.relativePhaseRadians()
-                    + simulatedSeconds * binary.relativeAngularVelocityRadiansPerSecond();
-            return pairCenter.orbit(binary.bodySemimajorAxisAu() * this.localZoom, angle);
-        }
         return this.solarOrbitalOffset(
                 planet.orbitalDistanceAu(),
                 planet.orbitalSpeedKmPerSecond(),
@@ -2137,15 +2117,6 @@ public final class ObservatoryScreen extends AbstractContainerScreen<Observatory
         double angle = phaseRadians + simulatedSeconds * angularVelocity;
         double radius = distanceAu * this.localZoom;
         return new BodyPosition(0, 0).orbit(radius, angle);
-    }
-
-    private void renderBinaryOrbit(GuiGraphics graphics, SolarSystemCatalog.BinaryOrbit binary,
-                                   double centerX, double centerY, long timeMillis) {
-        double radius = binary.bodySemimajorAxisAu() * this.localZoom;
-        if (radius <= 1) return;
-        BodyPosition offset = this.solarOrbitalOffset(binary.centerDistanceAu(),
-                binary.centerOrbitalSpeedKmPerSecond(), binary.centerOrbitalPhaseRadians(), timeMillis);
-        this.drawCircleOutline(graphics, centerX + offset.px(), centerY + offset.py(), radius, 0x554F6480);
     }
 
     /** Follow the moving planet at a fixed screen offset, independent of orbital phase and zoom. */

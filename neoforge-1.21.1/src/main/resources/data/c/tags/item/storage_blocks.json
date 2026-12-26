@@ -5,6 +5,7 @@
     "#c:storage_blocks/rhodium_platinum",
     "#c:storage_blocks/platinum",
     "#c:storage_blocks/palladium",
+    "#c:storage_blocks/gallium",
     "#c:storage_blocks/rhodium",
     "#c:storage_blocks/niobium_titanium",
     "#c:storage_blocks/tin",
@@ -42,6 +43,7 @@
     "#c:storage_blocks/manganese_steel",
     "#c:storage_blocks/chromoly_steel",
     "#c:storage_blocks/inconel_718",
+    "#c:storage_blocks/ender_pearl",
     "#c:storage_blocks/nichrome"
   ]
 }

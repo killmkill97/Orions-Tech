@@ -95,6 +95,7 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     private void interactPump(PlayerInteractEvent.RightClickBlock event) {
         var level=event.getLevel();var pos=event.getPos();var player=event.getEntity();var stack=event.getItemStack();
+        if (PipePlacementItem.matches(this, stack)) return;
         if(player.isSpectator()||!player.mayBuild()||!player.mayUseItemAt(pos,event.getFace(),stack)
                 ||event.getUseBlock()==net.neoforged.neoforge.common.util.TriState.FALSE)return;
         var face=branchDirection(pos,event.getHitVec());
@@ -146,11 +147,7 @@ public final class PipeBlock extends Block implements EntityBlock {
                 || level.getCapability(Capabilities.FluidHandler.BLOCK, other, direction.getOpposite()) != null);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = defaultBlockState();
-        for (Direction d : Direction.values()) if (connects(context.getLevel(), context.getClickedPos(), d)) {
-            state = state.setValue(PORTS[d.ordinal()], PipePort.AUTO);
-        }
-        return state;
+        return PipePlacementItem.initialState(this, context);
     }
     @Override protected BlockState updateShape(BlockState state, Direction direction, BlockState other,
             LevelAccessor level, BlockPos pos, BlockPos otherPos) {
@@ -159,11 +156,15 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
-        if (level instanceof ServerLevel server) PipeConnections.apply(server,pos);
+        if (level instanceof ServerLevel server) {
+            if (!old.is(this) && !moved) PipePlacementItem.placed(server,pos,state);
+            PipeConnections.apply(server,pos);
+        }
     }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (level instanceof ServerLevel server) PipeNetworks.changed(server, pos);
         if(!state.is(next.getBlock())&&level instanceof ServerLevel server){
+                PipePlacementItem.removed(server,pos,this);
                 var data = PipeConnectionData.get(server);
                 boolean marked = PipePort.marked(data.at(pos).modes());
                 data.remove(pos);
@@ -209,7 +210,7 @@ public final class PipeBlock extends Block implements EntityBlock {
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if(context instanceof EntityCollisionContext entity&&entity.getEntity() instanceof Player player
-            &&showsConnectionGrid(player))return Shapes.block();
+            &&(showsConnectionGrid(player)||PipePlacementItem.showsGrid(this,player)))return Shapes.block();
         return physicalShape(state);
     }
     @Override protected VoxelShape getCollisionShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){return physicalShape(state);}

@@ -196,6 +196,13 @@ public final class ModItems {
     public static final DeferredItem<Item> PALLADIUM_RING = ITEMS.registerSimpleItem("palladium_ring");
     public static final DeferredItem<Item> PALLADIUM_ROTOR = ITEMS.registerSimpleItem("palladium_rotor");
     public static final DeferredItem<Item> PALLADIUM_ROD = ITEMS.registerSimpleItem("palladium_rod");
+    public static final DeferredItem<Item> GALLIUM_INGOT = ITEMS.registerSimpleItem("gallium_ingot");
+    public static final DeferredItem<Item> GALLIUM_DUST = ITEMS.registerSimpleItem("gallium_dust");
+    public static final DeferredItem<Item> GALLIUM_PLATE = ITEMS.registerSimpleItem("gallium_plate");
+    public static final DeferredItem<Item> GALLIUM_FOIL = ITEMS.registerSimpleItem("gallium_foil");
+    public static final DeferredItem<Item> GALLIUM_RING = ITEMS.registerSimpleItem("gallium_ring");
+    public static final DeferredItem<Item> GALLIUM_ROTOR = ITEMS.registerSimpleItem("gallium_rotor");
+    public static final DeferredItem<Item> GALLIUM_ROD = ITEMS.registerSimpleItem("gallium_rod");
     public static final DeferredItem<Item> VANADIUM_INGOT = ITEMS.registerSimpleItem("vanadium_ingot");
     public static final DeferredItem<Item> VANADIUM_DUST = ITEMS.registerSimpleItem("vanadium_dust");
     public static final DeferredItem<Item> BORON_DUST = ITEMS.registerSimpleItem("boron_dust");
@@ -304,6 +311,11 @@ public final class ModItems {
     public static final DeferredItem<Item> HYDRATED_ALUMINA_DUST = ITEMS.registerSimpleItem("hydrated_alumina_dust");
     public static final DeferredItem<Item> ACTIVATED_ALUMINA_DUST = ITEMS.registerSimpleItem("activated_alumina_dust");
     public static final DeferredItem<Item> ZEOLITE_DUST = ITEMS.registerSimpleItem("zeolite_dust");
+    public static final DeferredItem<Item> FLUORITE_DUST = ITEMS.registerSimpleItem("fluorite_dust");
+    public static final DeferredItem<Item> CALCIUM_CARBONATE_DUST = ITEMS.registerSimpleItem("calcium_carbonate_dust");
+    public static final DeferredItem<Item> ENDER_PEARL_DUST = ITEMS.registerSimpleItem("ender_pearl_dust");
+    public static final DeferredItem<Item> END_STONE_DUST = ITEMS.registerSimpleItem("end_stone_dust");
+    public static final DeferredItem<Item> ENDER_CATALYST = ITEMS.registerSimpleItem("ender_catalyst");
     public static final DeferredItem<Item> COPPER_ZINC_ALUMINA_CATALYST = ITEMS.registerSimpleItem("copper_zinc_alumina_catalyst");
     public static final DeferredItem<Item> SALT_DUST = ITEMS.registerSimpleItem("salt_dust");
     public static final DeferredItem<Item> SODIUM_DUST = ITEMS.registerSimpleItem("sodium_dust");
@@ -412,6 +424,7 @@ public final class ModItems {
     public static final DeferredItem<Item> OXYGEN_BUCKET = ITEMS.register("oxygen_bucket", () -> new GasBucketItem(ModFluids.OXYGEN.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
     public static final DeferredItem<Item> NITROGEN_BUCKET = ITEMS.register("nitrogen_bucket", () -> new GasBucketItem(ModFluids.NITROGEN.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
     public static final DeferredItem<Item> HYDROGEN_BUCKET = ITEMS.register("hydrogen_bucket", () -> new GasBucketItem(ModFluids.HYDROGEN.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
+    public static final DeferredItem<Item> XENON_BUCKET = ITEMS.register("xenon_bucket", () -> new GasBucketItem(ModFluids.XENON.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
     public static final DeferredItem<Item> ARGON_BUCKET = ITEMS.register("argon_bucket", () -> new GasBucketItem(ModFluids.ARGON.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
     public static final DeferredItem<Item> CHLORINE_BUCKET = ITEMS.register("chlorine_bucket", () -> new GasBucketItem(ModFluids.CHLORINE.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
     public static final DeferredItem<Item> LIQUID_RUBBER_BUCKET = ITEMS.register("liquid_rubber_bucket", () -> new dev.oriontech.neoforge.fluid.StoredLiquidBucketItem(ModFluids.LIQUID_RUBBER.get(), new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
@@ -525,6 +538,7 @@ public final class ModItems {
     public static final DeferredItem<Item> SMD_CAPACITOR = ITEMS.registerSimpleItem("smd_capacitor");
     public static final DeferredItem<Item> SMD_INDUCTOR = ITEMS.registerSimpleItem("smd_inductor");
     public static final DeferredItem<Item> WOODEN_CIRCUIT_BOARD = ITEMS.registerSimpleItem("wooden_circuit_board");
+    public static final DeferredItem<Item> COPPER_CLAD_LAMINATE = ITEMS.registerSimpleItem("copper_clad_laminate");
     public static final DeferredItem<Item> PLASTIC_CIRCUIT_BOARD = ITEMS.registerSimpleItem("plastic_circuit_board");
     public static final DeferredItem<Item> REINFORCED_PLASTIC_CIRCUIT_BOARD = ITEMS.registerSimpleItem("reinforced_plastic_circuit_board");
     static {
@@ -571,6 +585,8 @@ public final class ModItems {
             BISMUTH_INGOT, BISMUTH_DUST,
             PALLADIUM_INGOT, PALLADIUM_DUST, PALLADIUM_PLATE, PALLADIUM_FOIL,
             PALLADIUM_RING, PALLADIUM_ROTOR, PALLADIUM_ROD,
+            GALLIUM_INGOT, GALLIUM_DUST, GALLIUM_PLATE, GALLIUM_FOIL,
+            GALLIUM_RING, GALLIUM_ROTOR, GALLIUM_ROD,
             VANADIUM_INGOT, VANADIUM_DUST,
             BORON_DUST,
             ModLongDistance.ITEM_TERMINAL_ITEM, ModLongDistance.ITEM_PIPE_ITEM,
@@ -591,7 +607,8 @@ public final class ModItems {
             TITANIUM_INGOT, TITANIUM_PLATE, TITANIUM_FOIL, TITANIUM_DUST, TITANIUM_RING, TITANIUM_ROTOR, TITANIUM_ROD, TUNGSTEN_STEEL_INGOT, TUNGSTEN_STEEL_PLATE, TUNGSTEN_STEEL_FOIL, TUNGSTEN_STEEL_DUST, TUNGSTEN_STEEL_RING, TUNGSTEN_STEEL_ROTOR, TUNGSTEN_STEEL_ROD, TUNGSTEN_INGOT, TUNGSTEN_PLATE, TUNGSTEN_FOIL, TUNGSTEN_DUST, TUNGSTEN_RING, TUNGSTEN_ROTOR, TUNGSTEN_ROD, MOLYBDENUM_INGOT, MOLYBDENUM_PLATE, MOLYBDENUM_FOIL, MOLYBDENUM_DUST, ILMENITE_DUST, PHOSPHORUS_DUST, MOLYBDENUM_RING, MOLYBDENUM_ROTOR, MOLYBDENUM_ROD, LITHIUM_INGOT, LITHIUM_PLATE, LITHIUM_FOIL, LITHIUM_DUST, LITHIUM_RING, LITHIUM_ROTOR, LITHIUM_ROD,
             NICHROME_INGOT, NICHROME_PLATE, NICHROME_FOIL, NICHROME_DUST, NICHROME_RING, NICHROME_ROTOR, NICHROME_ROD, HOT_TITANIUM_INGOT, HOT_INCONEL_718_INGOT, CARBON_DUST, SALT_DUST, SODIUM_DUST,
             FULLERENE_DUST, ZIRCONIUM_DUST, ZIRCONIUM_INGOT,
-            ALUMINA_DUST, HYDRATED_ALUMINA_DUST, ACTIVATED_ALUMINA_DUST, ZEOLITE_DUST, COPPER_ZINC_ALUMINA_CATALYST,
+            ALUMINA_DUST, HYDRATED_ALUMINA_DUST, ACTIVATED_ALUMINA_DUST, ZEOLITE_DUST, FLUORITE_DUST, COPPER_ZINC_ALUMINA_CATALYST,
+            CALCIUM_CARBONATE_DUST, ENDER_PEARL_DUST, END_STONE_DUST, ENDER_CATALYST,
             INCONEL_718_INGOT, INCONEL_718_PLATE, INCONEL_718_FOIL, INCONEL_718_DUST, INCONEL_718_RING, INCONEL_718_ROTOR, INCONEL_718_ROD,
             HOT_CHROMOLY_STEEL_INGOT, CHROMOLY_STEEL_INGOT, CHROMOLY_STEEL_PLATE, CHROMOLY_STEEL_FOIL, CHROMOLY_STEEL_DUST, CHROMOLY_STEEL_RING, CHROMOLY_STEEL_ROTOR, CHROMOLY_STEEL_ROD,
             HOT_MAGNALIUM_INGOT, MAGNALIUM_INGOT, MAGNALIUM_PLATE, MAGNALIUM_FOIL, MAGNALIUM_DUST, MAGNALIUM_RING, MAGNALIUM_ROTOR, MAGNALIUM_ROD,
@@ -611,7 +628,7 @@ public final class ModItems {
             COAL_DUST, SULFUR_DUST, MANGANESE_DUST, CHROMIUM_DUST, MANGANESE_INGOT, CHROMIUM_INGOT, CHROMIUM_FOIL, LASER_CORE, AIR_INTAKE, GLASS_DUST, GLASS_PLATE, GLASS_LENS,
             RAM_LENS, CPU_LENS, NAND_LENS, PMIC_LENS, ASIC_LENS, SOC_LENS,
             RUBBER_TREE_SAP, RUBBER_BAR, RUBBER_PLATE, SBR_BAR, SBR_PLATE,
-            OXYGEN_BUCKET, NITROGEN_BUCKET, HYDROGEN_BUCKET, ARGON_BUCKET, CHLORINE_BUCKET, LIQUID_RUBBER_BUCKET, LIQUID_GLASS_BUCKET, LIQUID_AIR_BUCKET,
+            OXYGEN_BUCKET, NITROGEN_BUCKET, HYDROGEN_BUCKET, ARGON_BUCKET, XENON_BUCKET, CHLORINE_BUCKET, LIQUID_RUBBER_BUCKET, LIQUID_GLASS_BUCKET, LIQUID_AIR_BUCKET,
             COKE, CREOSOTE_BUCKET, COKE_OVEN_CONTROLLER,
             Q_BALL_INGOT, Q_BALL_PLATE, Q_BALL_FOIL, Q_BALL_DUST, Q_BALL_RING, Q_BALL_ROTOR,
             BRONZE_INGOT, BRONZE_PLATE, BRONZE_FOIL, BRONZE_DUST, BRONZE_RING, BRONZE_ROTOR,
@@ -626,7 +643,7 @@ public final class ModItems {
             LV_PISTON, LV_ROBOT_ARM, LV_MOTOR, LV_CONVEYOR, LV_EMITTER,
             RESISTOR, DIODE, TRANSISTOR, CAPACITOR, INDUCTOR,
             SMD_RESISTOR, SMD_DIODE, SMD_TRANSISTOR, SMD_CAPACITOR, SMD_INDUCTOR,
-            WOODEN_CIRCUIT_BOARD, PLASTIC_CIRCUIT_BOARD, REINFORCED_PLASTIC_CIRCUIT_BOARD);
+            WOODEN_CIRCUIT_BOARD, COPPER_CLAD_LAMINATE, PLASTIC_CIRCUIT_BOARD, REINFORCED_PLASTIC_CIRCUIT_BOARD);
 
     private static Component orangeTooltip(String key) {
         return Component.translatable("tooltip.orionstech.s3_orange." + key)

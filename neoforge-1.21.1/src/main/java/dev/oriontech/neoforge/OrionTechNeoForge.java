@@ -115,11 +115,13 @@ public final class OrionTechNeoForge {
         dev.oriontech.neoforge.registry.ModLargeCombustionTurbine.initialize();
         dev.oriontech.neoforge.registry.ModDronePort.initialize();
         dev.oriontech.neoforge.registry.ModSolidCasings.initialize(); dev.oriontech.neoforge.registry.ModLaserPrecisionBlocks.initialize(); dev.oriontech.neoforge.registry.ModPrecisionLaserEngraver.initialize(); dev.oriontech.neoforge.registry.ModVacuumCooler.initialize(); dev.oriontech.neoforge.registry.ModLargeChemicalReactor.initialize();
-            dev.oriontech.neoforge.registry.ModMetalForming.initialize(); dev.oriontech.neoforge.registry.ModTower.initialize(); dev.oriontech.neoforge.registry.ModPetroleum.initialize();
+        dev.oriontech.neoforge.registry.ModLargeElectrolyzer.initialize();
+        dev.oriontech.neoforge.registry.ModMetalForming.initialize(); dev.oriontech.neoforge.registry.ModTower.initialize(); dev.oriontech.neoforge.registry.ModPetroleum.initialize();
         dev.oriontech.neoforge.registry.ModMineralDrills.initialize(); dev.oriontech.neoforge.registry.ModFluidDrill.initialize();
         dev.oriontech.neoforge.registry.ModWires.initialize();
         dev.oriontech.neoforge.registry.ModBronzeHatches.initialize();
         modEventBus.addListener(dev.oriontech.neoforge.registry.ModBronzeHatches::capabilities);
+        dev.oriontech.neoforge.registry.ModPlanetOres.initialize();
         dev.oriontech.neoforge.registry.ModOres.initialize();dev.oriontech.neoforge.registry.ModSulfurOre.initialize();
         dev.oriontech.neoforge.registry.ModOreProcessing.initialize();dev.oriontech.neoforge.registry.ModOreProcessing.LOOT.register(modEventBus);
         dev.oriontech.neoforge.registry.ModOreProcessing.SERIALIZERS.register(modEventBus);
@@ -159,6 +161,8 @@ public final class OrionTechNeoForge {
         modEventBus.addListener(dev.oriontech.neoforge.drill.VeinFinderSync::register);
         modEventBus.addListener(dev.oriontech.neoforge.databank.DataBankMenu::register);
         modEventBus.addListener(dev.oriontech.neoforge.heat.HeatMonitor::register);
+        modEventBus.addListener(dev.oriontech.neoforge.heat.CoolantCatalog::register);
+        NeoForge.EVENT_BUS.addListener(dev.oriontech.neoforge.heat.CoolantCatalog::sync);
         modEventBus.addListener(dev.oriontech.neoforge.creative.RegulatorMenu::register);
         modEventBus.addListener(dev.oriontech.neoforge.grid.EnergyRegulatorMenu::register);
         modEventBus.addListener(dev.oriontech.neoforge.wormhole.WormholeView::register);
@@ -237,6 +241,7 @@ public final class OrionTechNeoForge {
                     () -> dev.oriontech.neoforge.registry.ModDronePort.ITEM.get().getDefaultInstance());
             dev.oriontech.neoforge.vacuum.VacuumCoolerRuntime.register();
             dev.oriontech.neoforge.registry.ModLargeChemicalReactor.registerRuntime();
+            dev.oriontech.neoforge.registry.ModLargeElectrolyzer.registerRuntime();
             dev.oriontech.neoforge.registry.ModMetalForming.registerRuntime();
             dev.oriontech.neoforge.drill.MineralDrillRuntime.register(); dev.oriontech.neoforge.drill.FluidDrillRuntime.register();
             // 코일은 GE 기본 프로필에서 이미 등록되었다. CoilTier의 지연 초기화가
@@ -273,6 +278,7 @@ public final class OrionTechNeoForge {
         boolean vacuumCooler = clickedState.is(dev.oriontech.neoforge.registry.ModVacuumCooler.BLOCK.get());
         boolean chemicalReactor = clickedState.is(dev.oriontech.neoforge.registry.ModLargeChemicalReactor.BLOCK.get());
         if (precisionEngraver || vacuumCooler || chemicalReactor
+                || clickedState.is(dev.oriontech.neoforge.registry.ModLargeElectrolyzer.BLOCK.get())
                 || clickedState.is(dev.oriontech.neoforge.registry.ModMetalForming.BLOCK.get())) {
             if (!dev.oriontech.neoforge.menu.MachineInteractionRules.canOpenGui(event)) {
                 event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);

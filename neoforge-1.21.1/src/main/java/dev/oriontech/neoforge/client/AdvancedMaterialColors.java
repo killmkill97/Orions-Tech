@@ -49,11 +49,19 @@ public final class AdvancedMaterialColors {
   event.register((stack,index)->0xFF40384D,ModItems.FULLERENE_DUST.get());
   event.register((stack,index)->MetalTints.ZIRCONIUM,ModItems.ZIRCONIUM_INGOT.get(),ModItems.ZIRCONIUM_DUST.get(),ModOreProcessing.RAW_ZIRCONIUM.get());
   event.register((stack,index)->MetalTints.MAGNESIUM,ModOreProcessing.RAW_MAGNESIUM.get());
+  event.register((stack,index)->MetalTints.ILMENITE,ModOreProcessing.RAW_ILMENITE.get());
+  event.register((stack,index)->MetalTints.CHROMIUM,ModOreProcessing.RAW_CHROMIUM.get());
+  event.register((stack,index)->MetalTints.MANGANESE,ModOreProcessing.RAW_MANGANESE.get());
   event.register((stack,index)->MetalTints.PLATINUM,ModOreProcessing.RAW_PLATINUM.get());
   event.register((stack,index)->0xFFF2F1E8,ModItems.ALUMINA_DUST.get());
   event.register((stack,index)->0xFFC1E4F1,ModItems.HYDRATED_ALUMINA_DUST.get());
   event.register((stack,index)->0xFFEAD3A2,ModItems.ACTIVATED_ALUMINA_DUST.get());
   event.register((stack,index)->0xFFE3D7B6,ModItems.ZEOLITE_DUST.get());
+  event.register((stack,index)->MetalTints.FLUORITE,ModItems.FLUORITE_DUST.get());
+  event.register((stack,index)->0xFFF1EEE5,ModItems.CALCIUM_CARBONATE_DUST.get());
+  event.register((stack,index)->dev.oriontech.neoforge.registry.ModHvParts.ENDER_PEARL,ModItems.ENDER_PEARL_DUST.get());
+  event.register((stack,index)->0xFFDBDE9E,ModItems.END_STONE_DUST.get());
+  event.register((stack,index)->index==0?dev.oriontech.neoforge.registry.ModHvParts.ENDER_PEARL:0xFFD791E5,ModItems.ENDER_CATALYST.get());
   event.register((stack,index)->index==0?0xFFBD704B:0xFFD3DBD6,ModItems.COPPER_ZINC_ALUMINA_CATALYST.get());
   event.register((stack,index)->0xFFF5F3ED,ModItems.SALT_DUST.get());
   event.register((stack,index)->0xFFD3D0C6,ModItems.SODIUM_DUST.get());
@@ -75,6 +83,7 @@ public final class AdvancedMaterialColors {
       Map.entry("niobium",MetalTints.NIOBIUM),
       Map.entry("osmiridium",MetalTints.OSMIRIDIUM), Map.entry("rhodium",MetalTints.RHODIUM),
       Map.entry("palladium",MetalTints.PALLADIUM),
+      Map.entry("gallium",MetalTints.GALLIUM),
       Map.entry("platinum",MetalTints.PLATINUM), Map.entry("rhodium_platinum",MetalTints.RHODIUM_PLATINUM));
   for(var metal:colors.entrySet())for(String form:List.of("ingot","plate","foil","dust","ring","rotor","rod"))event.register((stack,index)->metal.getValue(),BuiltInRegistries.ITEM.get(ResourceLocation.parse("orionstech:"+metal.getKey()+"_"+form)));
   event.register((stack,index)->index==0?MetalTints.NEODYMIUM:0xFFFFFFFF,ModItems.NEODYMIUM_INGOT.get(),ModItems.NEODYMIUM_DUST.get(),ModItems.RAW_NEODYMIUM.get(),ModItems.NEODYMIUM_ROD.get(),ModItems.NEODYMIUM_MAGNETIC_ROD.get(),ModNeodymium.ORE_ITEM.get(),ModNeodymium.DEEPSLATE_ITEM.get());

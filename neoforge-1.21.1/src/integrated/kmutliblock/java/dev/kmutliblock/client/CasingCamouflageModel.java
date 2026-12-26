@@ -33,6 +33,18 @@ public final class CasingCamouflageModel extends BakedModelWrapper<BakedModel> {
 
     CasingCamouflageModel(BakedModel original) { super(original); }
 
+    /** Both the model and the color handler must use the same casing, even without a block entity. */
+    public static @Nullable BlockState hatchCasing(BlockAndTintGetter level, BlockPos pos) {
+        BlockState casing = level instanceof Preview preview ? preview.casing() : entityCasing(level.getBlockEntity(pos));
+        return casing == null || casing.isAir() ? null : casing;
+    }
+
+    private static @Nullable BlockState entityCasing(@Nullable BlockEntity entity) {
+        if (entity instanceof CasingCamouflagedHatchBlockEntity hatch) return hatch.multiblockCasingState();
+        if (entity instanceof dev.oriontech.neoforge.me.MeDeviceEntity device) return device.multiblockCasingState();
+        return null;
+    }
+
     static BakedModel withCamouflagedNeighbors(BakedModel original) {
         return new BakedModelWrapper<BakedModel>(original) {
             @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
@@ -45,10 +57,8 @@ public final class CasingCamouflageModel extends BakedModelWrapper<BakedModel> {
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
         ModelData original = super.getModelData(level, pos, state, data);
         Casing casing = null;
-        BlockState casingState = level instanceof Preview preview ? preview.casing()
-                : level.getBlockEntity(pos) instanceof CasingCamouflagedHatchBlockEntity hatch
-                ? hatch.multiblockCasingState() : null;
-        if (casingState != null && !casingState.isAir() && casingState.getBlock() != state.getBlock()) {
+        BlockState casingState = hatchCasing(level, pos);
+        if (casingState != null && casingState.getBlock() != state.getBlock()) {
             BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(casingState);
             casing = new Casing(casingState, model,
                     model.getModelData(new CamoView(level), pos, casingState, ModelData.EMPTY));
@@ -90,11 +100,13 @@ public final class CasingCamouflageModel extends BakedModelWrapper<BakedModel> {
             BlockState state = level.getBlockState(pos);
             if (!state.hasBlockEntity()) return state;
             if (state.is(dev.spacedcore.registry.NFContent.DATA_HATCH.get())) {
-                return dev.spacedcore.registry.NFContent.ASTRONOMICAL_CASING.get().defaultBlockState();
+                return switch (state.getValue(dev.spacedcore.block.MachinePartStateProperties.MACHINE_SKIN)) {
+                    case OBSERVATORY, CELESTIAL_CONTROL_TOWER ->
+                            dev.spacedcore.registry.NFContent.ASTRONOMICAL_CASING.get().defaultBlockState();
+                    default -> state;
+                };
             }
-            var entity = level.getBlockEntity(pos);
-            BlockState casing = entity instanceof CasingCamouflagedHatchBlockEntity hatch ? hatch.multiblockCasingState()
-                    : entity instanceof dev.oriontech.neoforge.me.MeDeviceEntity device ? device.multiblockCasingState() : null;
+            BlockState casing = entityCasing(level.getBlockEntity(pos));
             return casing == null ? state : casing;
         }
         @Override public BlockEntity getBlockEntity(BlockPos pos) { return level.getBlockEntity(pos); }

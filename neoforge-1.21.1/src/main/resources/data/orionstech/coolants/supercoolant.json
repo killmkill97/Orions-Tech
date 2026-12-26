@@ -1,0 +1,7 @@
+{
+  "fluid": "orionstech:supercoolant",
+  "thermal_conductivity": 150,
+  "specific_heat_capacity": 8,
+  "minimum_temperature": -271,
+  "maximum_temperature": 436
+}

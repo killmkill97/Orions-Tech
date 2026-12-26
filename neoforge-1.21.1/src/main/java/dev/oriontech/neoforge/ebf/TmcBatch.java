@@ -3,7 +3,6 @@ package dev.oriontech.neoforge.ebf;
 import dev.kmutliblock.block.entity.ApiMachineControllerBlockEntity;
 import dev.kmutliblock.recipe.MultiblockRecipe;
 import dev.oriontech.neoforge.multiblock.RecipeMultiblockOverclockRuntime;
-import dev.oriontech.neoforge.registry.ModMetalForming;
 import dev.kmutliblock.recipe.MultiblockRecipe.*;
 import java.util.function.Predicate;
 
@@ -12,15 +11,15 @@ public record TmcBatch(MultiblockRecipe recipe, int copies) {
     public static TmcBatch plan(ApiMachineControllerBlockEntity controller, MultiblockRecipe base,
                                 Predicate<TmcBatch> fits) {
         var best = new TmcBatch(base, 1);
-        boolean forming = ModMetalForming.ID.equals(base.multiblockId());
-        int high = forming ? RecipeMultiblockOverclockRuntime.parallelLimit(controller) : EbfRuntime.parallelLimit(controller);
+        boolean standardOverclock = RecipeMultiblockOverclockRuntime.supportsParallel(base.multiblockId());
+        int high = standardOverclock ? RecipeMultiblockOverclockRuntime.parallelLimit(controller) : EbfRuntime.parallelLimit(controller);
         if (high <= 1) return best;
-        long lane = forming
+        long lane = standardOverclock
                 ? RecipeMultiblockOverclockRuntime.power(base, RecipeMultiblockOverclockRuntime.selected(controller))
                 : EbfRuntime.cycle(controller, base, EbfRuntime.selected(controller)).power();
         if (lane > 0) {
             long capacity = 0;
-            for (var hatch : forming ? RecipeMultiblockOverclockRuntime.energyHatches(controller) : EbfRuntime.energyHatches(controller))
+            for (var hatch : standardOverclock ? RecipeMultiblockOverclockRuntime.energyHatches(controller) : EbfRuntime.energyHatches(controller))
                 capacity += Math.min(Long.MAX_VALUE - capacity, hatch.capacity());
             high = (int) Math.min(high, capacity / lane);
         }

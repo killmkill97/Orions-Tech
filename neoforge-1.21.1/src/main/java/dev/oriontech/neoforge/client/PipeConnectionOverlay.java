@@ -32,9 +32,10 @@ public final class PipeConnectionOverlay {
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)return;
         var mc=Minecraft.getInstance();
         if(mc.level==null||mc.player==null||!(mc.hitResult instanceof BlockHitResult hit)||hit.getType()!=HitResult.Type.BLOCK)return;
-        boolean rotating=MachineRotation.showing(mc.player);
         var pos=hit.getBlockPos();var state=mc.level.getBlockState(pos);
-        if(!rotating && !(state.getBlock() instanceof OpticalDataCable
+        boolean placing=PipePlacementItem.showsGrid(state.getBlock(),mc.player);
+        boolean rotating=!placing && MachineRotation.showing(mc.player);
+        if(!placing && !rotating && !(state.getBlock() instanceof OpticalDataCable
                 ? OpticalDataCable.showGrid(mc.player) : PipeBlock.showsConnectionGrid(mc.player)))return;
         RotationGrid grid=null;
         if(rotating){

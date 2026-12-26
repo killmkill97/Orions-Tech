@@ -1,0 +1,28 @@
+{
+  "multiblock": "orionstech:large_chemical_reactor",
+  "category": "large_chemical_reactor",
+  "hooks": {
+    "on_start": "orionstech:recipe_multiblock/start",
+    "on_processing_tick": "orionstech:recipe_multiblock/tick"
+  },
+  "item_inputs": [
+    {
+      "item": "orionstech:sulfur_dust",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 100
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:sulfuric_acid",
+      "amount": 100
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 100
+}

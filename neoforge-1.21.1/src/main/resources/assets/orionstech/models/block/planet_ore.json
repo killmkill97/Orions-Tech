@@ -1,0 +1,93 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "up": {
+          "cullface": "up",
+          "texture": "#base"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#base"
+        },
+        "down": {
+          "cullface": "down",
+          "texture": "#base"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#base"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#base"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#base"
+        }
+      },
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "from": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#ore",
+          "tintindex": 0,
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#ore",
+          "tintindex": 0,
+          "cullface": "north"
+        },
+        "down": {
+          "texture": "#ore",
+          "tintindex": 0,
+          "cullface": "down"
+        },
+        "south": {
+          "texture": "#ore",
+          "tintindex": 0,
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#ore",
+          "tintindex": 0,
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#ore",
+          "tintindex": 0,
+          "cullface": "west"
+        }
+      },
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "from": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ore": "orionstech:block/ore_overlay",
+    "base": "spaced_core:block/moon_rock",
+    "particle": "#base"
+  },
+  "render_type": "minecraft:cutout"
+}

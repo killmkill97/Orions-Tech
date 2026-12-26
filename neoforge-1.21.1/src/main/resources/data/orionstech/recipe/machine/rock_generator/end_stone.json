@@ -1,0 +1,36 @@
+{
+  "type": "orionstech:machine",
+  "machine": "rock_generator",
+  "item_inputs": [
+    {
+      "item": "minecraft:end_stone",
+      "count": 1,
+      "consumed": false
+    },
+    {
+      "item": "orionstech:ender_pearl_block",
+      "count": 1,
+      "consumed": false
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 1000,
+      "consumed": false
+    },
+    {
+      "fluid": "minecraft:lava",
+      "amount": 1000,
+      "consumed": false
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "minecraft:end_stone",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 20
+}

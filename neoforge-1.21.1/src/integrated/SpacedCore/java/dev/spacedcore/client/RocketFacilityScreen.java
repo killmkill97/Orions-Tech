@@ -118,7 +118,7 @@ public final class RocketFacilityScreen extends AbstractContainerScreen<RocketFa
         line(graphics, 78, "blocks", menu.value(4));
         line(graphics, 96, "engines", menu.value(5));
         line(graphics, 114, "computers", menu.value(6));
-        line(graphics, 132, "tanks", menu.value(7));
+        line(graphics, 132, "propellant_tanks", menu.value(7), menu.value(12));
         line(graphics, 150, "seats", menu.value(8));
         if (menu.satelliteInstallationSecondsRemaining() > 0) {
             graphics.drawString(font, Component.translatable(

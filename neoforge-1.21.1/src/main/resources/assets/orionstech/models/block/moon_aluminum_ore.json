@@ -1,0 +1,6 @@
+{
+  "parent": "orionstech:block/planet_ore",
+  "textures": {
+    "base": "spaced_core:block/moon_rock"
+  }
+}

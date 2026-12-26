@@ -197,13 +197,18 @@ public final class RocketFuelTankBlock extends BaseEntityBlock {
         }
     }
 
+    private static boolean joins(BlockState state, BlockState other) {
+        var oxidizer = NFContent.ROCKET_OXIDIZER_TANK.get();
+        return NFContent.isRocketTank(other) && state.is(oxidizer) == other.is(oxidizer);
+    }
+
     private static BlockState stateFor(BlockState state, LevelReader level, BlockPos pos) {
         if (!NFContent.isRocketTank(state)) {
             return state;
         }
 
-        boolean tankAbove = NFContent.isRocketTank(level.getBlockState(pos.above()));
-        boolean tankBelow = NFContent.isRocketTank(level.getBlockState(pos.below()));
+        boolean tankAbove = joins(state, level.getBlockState(pos.above()));
+        boolean tankBelow = joins(state, level.getBlockState(pos.below()));
         boolean engineBelow = NFContent.isRocketEngine(level.getBlockState(pos.below()));
         Segment segment;
         if (tankAbove && (tankBelow || engineBelow)) {

@@ -66,7 +66,7 @@ public final class NFClientEvents {
             if (level == null || pos == null) return base;
             var displayed = RocketFuelTankBlock.appearance(level, pos, state);
             return displayed.is(state.getBlock()) ? base : colors.getColor(displayed, level, pos, tintIndex);
-        }, NFContent.ROCKET_FUEL_TANK.get(), NFContent.CREATIVE_ROCKET_FUEL_TANK.get());
+        }, NFContent.ROCKET_FUEL_TANK.get(), NFContent.ROCKET_OXIDIZER_TANK.get(), NFContent.CREATIVE_ROCKET_FUEL_TANK.get());
         event.register((state, level, pos, tint) -> CREATIVE_ROCKET_TINT, NFContent.CREATIVE_ROCKET_ENGINE.get());
         event.register((state, level, pos, tintIndex) -> NFMaterial.TITANIUM_STEEL.color(), NFContent.SPACE_STRUCTURE_BLOCK.get());
         event.register(
@@ -91,7 +91,7 @@ public final class NFClientEvents {
     @SubscribeEvent
     public static void registerTankModels(ModelEvent.ModifyBakingResult event) {
         var tank = NFContent.ROCKET_FUEL_TANK.getId();
-        event.getModels().replaceAll((id, model) -> (id.id().equals(tank) || id.id().equals(NFContent.CREATIVE_ROCKET_FUEL_TANK.getId()))
+        event.getModels().replaceAll((id, model) -> (id.id().equals(tank) || id.id().equals(NFContent.ROCKET_OXIDIZER_TANK.getId()) || id.id().equals(NFContent.CREATIVE_ROCKET_FUEL_TANK.getId()))
                 && id.getVariant().contains("camo=true")
                 ? new RocketFuelTankModel(model) : model);
     }

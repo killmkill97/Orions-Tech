@@ -5,6 +5,9 @@ import dev.kmutliblock.block.entity.ItemBusBlockEntity;
 import dev.kmutliblock.recipe.MultiblockRecipe;
 import dev.oriontech.neoforge.machine.MachineKind;
 import dev.oriontech.neoforge.machine.PowerTier;
+import dev.oriontech.neoforge.me.ActiveCrafting;
+import dev.oriontech.neoforge.me.MeHatches;
+import dev.oriontech.neoforge.me.MePatternSpec;
 import dev.oriontech.neoforge.me.MeMultiblocks;
 import dev.oriontech.neoforge.registry.ModMetalForming;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,14 +55,62 @@ public final class MetalForming {
         }
     }
 
+    public static final ActiveCrafting.Adapter<MultiblockRecipe> CRAFTING = new ActiveCrafting.Adapter<>(
+            MetalForming::resolve, (device, recipe) -> MeMultiblocks.configured(device.controller(), recipe)
+                    && MeMultiblocks.roomForRequest(device, recipe));
+
+    private static MultiblockRecipe resolve(ApiMachineControllerBlockEntity controller, MePatternSpec spec) {
+        int tier = RecipeMultiblockOverclockRuntime.selected(controller);
+        for (var mode : MODES) {
+            var index = indices.get(mode);
+            if (index == null) continue;
+            var hits = new BitSet();
+            for (var input : spec.inputs()) {
+                if (input.key().isFluid()) continue;
+                var found = index.byInput.get(input.key().item().getItem());
+                if (found != null) hits.or(found);
+            }
+            for (int i = hits.nextSetBit(0); i >= 0; i = hits.nextSetBit(i + 1)) {
+                var recipe = index.recipes.get(i);
+                if (PowerTier.forRecipePower(recipe.energyPerTick()).ordinal() <= tier
+                        && ActiveCrafting.matches(spec, InheritedMachineRecipes.source(recipe))) return recipe;
+            }
+        }
+        return null;
+    }
+
+    public static int displayedMode(ApiMachineControllerBlockEntity controller, MultiblockRecipe recipe) {
+        if (recipe != null && controller.hasActiveCraftingModule()) {
+            for (int i = 0; i < MODES.size(); i++)
+                if (MODES.get(i).id().equals(recipe.category())) return i;
+        }
+        return mode(controller);
+    }
+
     public static List<MultiblockRecipe> candidates(ApiMachineControllerBlockEntity controller, List<ItemBusBlockEntity> buses) {
+        if (controller.hasActiveCraftingModule()) {
+            var requests = CRAFTING.routes(controller);
+            if (!requests.isEmpty()) {
+                var ready = requests.stream().filter(ActiveCrafting.Route::hasFullBatch)
+                        .map(ActiveCrafting.Route::recipe).distinct().toList();
+                if (!ready.isEmpty()) return ready;
+            }
+        }
         var index = indices.get(MODES.get(mode(controller)));
         if (index == null) return List.of();
         var hits = new BitSet();
-        if (MeMultiblocks.hasDevices(controller)) {
+        if (!controller.hasActiveCraftingModule() && MeMultiblocks.hasDevices(controller)) {
             // Pattern buffers can supply inputs independently of the physical buses.
             hits.set(0, index.recipes.size());
         } else {
+            for (var device : MeMultiblocks.devices(controller)) {
+                if (device.kind() != MeHatches.Kind.ITEM_INPUT) continue;
+                for (var stored : device.data().main.entries()) {
+                    if (stored.key().isFluid()) continue;
+                    var found = index.byInput.get(stored.key().item().getItem());
+                    if (found != null) hits.or(found);
+                }
+            }
             for (var bus : buses) for (var slot : bus.storedItems()) {
                 var found = index.byInput.get(slot.getValue().getItem());
                 if (found != null) hits.or(found);

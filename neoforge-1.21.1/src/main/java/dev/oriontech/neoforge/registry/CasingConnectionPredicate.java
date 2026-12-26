@@ -61,6 +61,8 @@ public final class CasingConnectionPredicate implements ConnectionPredicate {
 
     private static boolean isTransformerFrame(BlockState state) {
         return state.is(dev.oriontech.neoforge.substation.Substation.HIGH_CURRENT_CASING.get())
+                || state.is(ModSolidCasings.ELECTROLYTIC_CELL.block().get())
+                || state.is(ModLargeElectrolyzer.BLOCK.get())
                 || state.is(dev.oriontech.neoforge.substation.Substation.ACTIVE_TRANSFORMER.get());
     }
 
@@ -88,6 +90,7 @@ public final class CasingConnectionPredicate implements ConnectionPredicate {
             ready &= collect(blocks, ApiContent.FLUID_INPUT_HATCHES.values());
             ready &= collect(blocks, ApiContent.FLUID_OUTPUT_HATCHES.values());
             ready &= add(blocks,dev.oriontech.neoforge.heat.Heat.HATCH);
+            ready &= add(blocks,dev.oriontech.neoforge.me.MeHatches.ACTIVE_MODULE);
             for (var port:dev.oriontech.neoforge.pressure.Pressure.PORTS) ready &= add(blocks,port.block());
             ready &= collect(blocks, ApiContent.PARALLEL_HATCHES.values());
             ready &= add(blocks, ModAirCompressor.BLOCK);

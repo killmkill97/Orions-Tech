@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "mixer",
+  "item_inputs": [
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:sulfur_dust",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 2
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 100
+}

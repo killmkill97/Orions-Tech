@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "orionstech:mars",
+    "orionstech:great_land",
+    "orionstech:frozen_land"
+  ],
+  "features": [
+    "orionstech:mars_iron_ore",
+    "orionstech:mars_sulfur_ore",
+    "orionstech:mars_aluminum_ore",
+    "orionstech:mars_manganese_ore"
+  ],
+  "step": "underground_ores"
+}

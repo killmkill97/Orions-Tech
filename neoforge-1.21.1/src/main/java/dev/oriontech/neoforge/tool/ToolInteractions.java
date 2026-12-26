@@ -32,6 +32,7 @@ public final class ToolInteractions {
             ||block instanceof dev.oriontech.neoforge.databank.DataAccessHatch || block instanceof dev.spacedcore.snet.SNetHatch
             ||block instanceof dev.oriontech.neoforge.heat.HeatHatch || block instanceof dev.oriontech.neoforge.pressure.PressureHatch||block instanceof dev.oriontech.neoforge.pipe.NetworkPipe
             ||block instanceof dev.kmutliblock.block.ParallelHatchBlock
+            ||block instanceof dev.oriontech.neoforge.me.ActiveCraftingModule
             ||block instanceof dev.spacedcore.block.ItemBusBlock||block instanceof dev.spacedcore.block.FluidHatchBlock
             ||block instanceof dev.spacedcore.block.EnergyInputHatchBlock||block instanceof dev.spacedcore.block.RoomBridgeBlock;
     }

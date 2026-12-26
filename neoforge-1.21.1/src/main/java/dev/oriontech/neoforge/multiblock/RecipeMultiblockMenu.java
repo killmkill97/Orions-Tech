@@ -14,7 +14,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 
-/** Status and overclock controls for the precision engraver and vacuum cooler. */
+/** Status and overclock controls for recipe multiblocks. */
 public final class RecipeMultiblockMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final net.minecraft.resources.ResourceLocation machine;
@@ -30,7 +30,7 @@ public final class RecipeMultiblockMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.machine = machine;
         controller = inventory.player.level().getBlockEntity(pos) instanceof ApiMachineControllerBlockEntity c ? c : null;
-        int dataCount = metalForming() ? 25 : vacuumCooler() ? 14 : 10;
+        int dataCount = parallelMachine() ? 25 : vacuumCooler() ? 14 : 10;
         data = controller != null && !inventory.player.level().isClientSide ? new ContainerData() {
             private long cachedTick = Long.MIN_VALUE;
             private int[] values;
@@ -54,6 +54,7 @@ public final class RecipeMultiblockMenu extends AbstractContainerMenu {
     public int coolerOutputFluid() { return (value(12) & 0xFFFF) | (value(13) << 16); }
 
     public static final int MODE_BUTTON = 10;
+    public boolean parallelMachine() { return RecipeMultiblockOverclockRuntime.supportsParallel(machine); }
     public boolean metalForming() { return ModMetalForming.ID.equals(machine); }
     public boolean chemicalReactor() { return ModLargeChemicalReactor.ID.equals(machine); }
 

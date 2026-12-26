@@ -21,6 +21,7 @@
     "#c:dusts/invar",
     "#c:dusts/nickel",
     "#c:dusts/palladium",
+    "#c:dusts/gallium",
     "#c:dusts/zirconium",
     "#c:dusts/fullerene",
     "#c:dusts/silver",
@@ -66,6 +67,10 @@
     "#c:dusts/hydrated_alumina",
     "#c:dusts/activated_alumina",
     "#c:dusts/zeolite",
+    "#c:dusts/fluorite",
+    "#c:dusts/calcium_carbonate",
+    "#c:dusts/ender_pearl",
+    "#c:dusts/end_stone",
     "#c:dusts/salt",
     "#c:dusts/sodium"
   ]

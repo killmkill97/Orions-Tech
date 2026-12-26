@@ -23,7 +23,7 @@ public final class ModPipes {
             var block = ModBlocks.BLOCKS.register(id, () -> new PipeBlock(BlockBehaviour.Properties.of()
                     .strength(1.5F, 4F).sound(SoundType.METAL).noOcclusion(), material, size));
             BLOCKS.add(block);
-            ITEMS.add(ModItems.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties())));
+            ITEMS.add(ModItems.ITEMS.register(id, () -> new PipePlacementItem(block.get())));
         }
     }
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PipeBlockEntity>> PIPE_ENTITY =

@@ -37,6 +37,7 @@ public final class ModMetalForming {
     public static void registerRuntime() {
         ApiContent.registerDedicatedController(ID, () -> new ItemStack(ITEM.get()));
         RecipeMultiblockOverclockRuntime.register(ID);
+        dev.oriontech.neoforge.me.ActiveCrafting.register(ID, dev.oriontech.neoforge.multiblock.MetalForming.CRAFTING);
     }
 
     public static void initialize() {}

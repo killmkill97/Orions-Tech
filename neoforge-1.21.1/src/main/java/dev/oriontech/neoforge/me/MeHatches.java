@@ -55,6 +55,13 @@ public final class MeHatches {
     }
 
     public static final List<Entry> ENTRIES = Arrays.stream(Kind.values()).map(MeHatches::register).toList();
+    private static final String MODULE_ID = "active_crafting_module";
+    public static final DeferredBlock<ActiveCraftingModule> ACTIVE_MODULE = ModBlocks.BLOCKS.registerBlock(MODULE_ID,
+            ActiveCraftingModule::new, Block.Properties.of().strength(4, 12).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> ACTIVE_MODULE_ITEM = ModItems.ITEMS.registerSimpleBlockItem(MODULE_ID, ACTIVE_MODULE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ActiveCraftingModule.Entity>> ACTIVE_MODULE_ENTITY =
+            ModBlocks.BLOCK_ENTITIES.register(MODULE_ID, () -> BlockEntityType.Builder.of(
+                    ActiveCraftingModule.Entity::new, ACTIVE_MODULE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MeDeviceEntity>> ENTITY = ModBlocks.BLOCK_ENTITIES.register("me_device", () -> BlockEntityType.Builder.of(MeDeviceEntity::new, ENTRIES.stream().map(e -> e.block.get()).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<MeDeviceMenu>> MENU = ModMenus.MENUS.register("me_device", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inv, buf) -> new MeDeviceMenu(id, inv, buf)));
 

@@ -50,6 +50,7 @@ public final class RocketFacilityMenu extends AbstractContainerMenu {
                     case 9 -> scan == null || scan.pad() == null ? 0 : scan.pad().maxX() - scan.pad().minX() + 1;
                     case 10 -> scan == null || scan.pad() == null ? 0 : scan.pad().maxZ() - scan.pad().minZ() + 1;
                     case 11 -> scan == null ? 0 : scan.height();
+                    case 12 -> scan == null ? 0 : scan.oxidizerTanks();
                     case 14 -> {
                         var flight = facility.activeFlight();
                         yield flight == null ? 0 : flight.satelliteInstallationSecondsRemaining();

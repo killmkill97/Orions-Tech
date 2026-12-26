@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 200,
+  "item_inputs": [
+    {
+      "item": "orionstech:energy_input_hatch_ev_4a",
+      "count": 1
+    },
+    {
+      "item": "orionstech:space_casing",
+      "count": 1
+    },
+    {
+      "item": "orionstech:aluminum_wire_4mm",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:ev_rocket_energy_loader",
+      "count": 1
+    }
+  ]
+}

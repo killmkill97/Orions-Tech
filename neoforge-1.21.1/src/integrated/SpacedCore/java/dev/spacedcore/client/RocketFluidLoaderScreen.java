@@ -71,7 +71,8 @@ public final class RocketFluidLoaderScreen extends AbstractContainerScreen<Rocke
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         Component heading = menu.energyLoader() || menu.loading() ? title : Component.translatable(menu.fluidLoader()
-                ? "gui.orionstech.rocket.fluid_unloader" : "gui.orionstech.rocket.fuel_unloader");
+                ? "gui.orionstech.rocket.fluid_unloader" : menu.oxidizerLoader()
+                ? "gui.orionstech.rocket.oxidizer_unloader" : "gui.orionstech.rocket.fuel_unloader");
         g.drawString(font, heading, 8, 7, SpaceGui.TEXT, false);
         if (menu.energyLoader()) {
             for (int i = 0; i < 2; i++) {

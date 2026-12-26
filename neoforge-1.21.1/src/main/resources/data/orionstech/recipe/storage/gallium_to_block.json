@@ -1,0 +1,38 @@
+{
+  "result": {
+    "count": 1,
+    "id": "orionstech:gallium_block"
+  },
+  "category": "building",
+  "group": "orionstech:metal_storage",
+  "ingredients": [
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    },
+    {
+      "tag": "c:ingots/gallium"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

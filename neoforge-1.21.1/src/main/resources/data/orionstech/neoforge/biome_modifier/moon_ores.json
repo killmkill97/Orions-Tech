@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "orionstech:moon",
+    "orionstech:moon_back",
+    "orionstech:scorched_wastes"
+  ],
+  "features": [
+    "orionstech:moon_aluminum_ore",
+    "orionstech:moon_iron_ore",
+    "orionstech:moon_ilmenite_ore",
+    "orionstech:moon_magnesium_ore",
+    "orionstech:moon_chromium_ore",
+    "orionstech:moon_gallium_ore"
+  ],
+  "step": "underground_ores"
+}

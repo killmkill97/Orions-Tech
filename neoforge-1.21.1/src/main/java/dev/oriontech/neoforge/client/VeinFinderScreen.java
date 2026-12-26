@@ -48,7 +48,7 @@ public final class VeinFinderScreen extends AbstractContainerScreen<VeinFinderMe
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,title,10,8,0xFF303030,false);var north=Component.translatable("screen.orionstech.vein_finder.north");g.drawString(font,north,imageWidth-10-font.width(north),8,0xFF404040,false);
         g.drawString(font,Component.translatable("screen.orionstech.vein_finder.center",menu.survey().centerX(),menu.survey().centerZ()),10,22,0xFF404040,false);
-        var footer=Component.translatable(menu.survey().overworld()?(menu.survey().fluids()?"screen.orionstech.vein_finder.fluid_legend":"screen.orionstech.vein_finder.legend"):"command.orionstech.mineral_chunk.dimension");
+        var footer=Component.translatable(menu.survey().supported()?(menu.survey().fluids()?"screen.orionstech.vein_finder.fluid_legend":"screen.orionstech.vein_finder.legend"):(menu.survey().fluids()?"command.orionstech.fluid_chunk.dimension":"command.orionstech.mineral_chunk.dimension"));
         g.drawString(font,font.plainSubstrByWidth(footer.getString(),imageWidth-20),10,imageHeight-14,0xFF404040,false);
     }
     private int hovered(double x,double y){int col=(int)Math.floor((x-leftPos-GRID_X)/cell),row=(int)Math.floor((y-topPos-GRID_Y)/cell);return col<0||row<0||col>=VeinFinderData.SIDE||row>=VeinFinderData.SIDE?-1:row*VeinFinderData.SIDE+col;}
@@ -61,7 +61,7 @@ public final class VeinFinderScreen extends AbstractContainerScreen<VeinFinderMe
         var survey=menu.survey();var data=survey.cells().get(index);var lines=new ArrayList<Component>();
         lines.add(Component.translatable("screen.orionstech.drill.chunk",survey.chunkX(index),survey.chunkZ(index)));
         if(data.present()){lines.add(survey.fluids()?new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(data.ore()),1000).getHoverName():icons[index].isEmpty()?Component.literal(data.ore().toString()):icons[index].getHoverName());lines.add(Component.translatable(survey.fluids()?"screen.orionstech.vein_finder.fluid_rate":data.density().translation()));}
-        else lines.add(Component.translatable(survey.overworld()?"screen.orionstech.vein_finder.empty":"command.orionstech.mineral_chunk.dimension"));
+        else lines.add(Component.translatable(survey.supported()?"screen.orionstech.vein_finder.empty":(survey.fluids()?"command.orionstech.fluid_chunk.dimension":"command.orionstech.mineral_chunk.dimension")));
         g.renderComponentTooltip(font,lines,mx,my);
     }
 }

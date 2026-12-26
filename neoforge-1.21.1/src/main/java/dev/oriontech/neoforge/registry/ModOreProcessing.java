@@ -23,7 +23,7 @@ public final class ModOreProcessing {
             return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("orionstech",metal+"_dust"));
         }
         public Item product(){
-            if(metal.equals("ilmenite") || metal.equals("phosphorus") || metal.equals("boron") || metal.equals("redstone"))return dust();
+            if(metal.equals("ilmenite") || metal.equals("phosphorus") || metal.equals("boron") || metal.equals("fluorite") || metal.equals("redstone"))return dust();
             if(metal.equals("coal"))return Items.COAL;if(metal.equals("sulfur"))return ModItems.SULFUR_DUST.get();
             var registry=net.minecraft.core.registries.BuiltInRegistries.ITEM;var id=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("orionstech",metal+"_ingot");
             return registry.containsKey(id)?registry.get(id):registry.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(metal+"_ingot"));
@@ -41,6 +41,9 @@ public final class ModOreProcessing {
     public static final DeferredItem<Item> RAW_COAL=ModItems.ITEMS.registerSimpleItem("raw_coal");
     public static final DeferredItem<Item> RAW_SULFUR=ModItems.ITEMS.registerSimpleItem("raw_sulfur");
     public static final DeferredItem<Item> RAW_REDSTONE=ModItems.ITEMS.registerSimpleItem("raw_redstone");
+    public static final DeferredItem<Item> RAW_ILMENITE=ModItems.ITEMS.registerSimpleItem("raw_ilmenite");
+    public static final DeferredItem<Item> RAW_CHROMIUM=ModItems.ITEMS.registerSimpleItem("raw_chromium");
+    public static final DeferredItem<Item> RAW_MANGANESE=ModItems.ITEMS.registerSimpleItem("raw_manganese");
     public static final DeferredItem<Item> RAW_MAGNESIUM=ModItems.ITEMS.registerSimpleItem("raw_magnesium");
     public static final DeferredItem<Item> RAW_PLATINUM=ModItems.ITEMS.registerSimpleItem("raw_platinum");
     public static final DeferredItem<Item> RAW_ZIRCONIUM=ModItems.ITEMS.registerSimpleItem("raw_zirconium");
@@ -49,10 +52,9 @@ public final class ModOreProcessing {
         var result=new ArrayList<Source>();for(var ore:ModOres.ORES)result.add(new Source(ore.metal(),ore.tint(),()->ore.raw().get(),ore.crushed(),false));
         result.add(extra("iron",MetalTints.IRON,()->Items.RAW_IRON));result.add(extra("copper",0xFFD47A45,()->Items.RAW_COPPER));result.add(extra("gold",0xFFF2CC35,()->Items.RAW_GOLD));
         result.add(extra("neodymium",MetalTints.NEODYMIUM,()->ModItems.RAW_NEODYMIUM.get()));
-        result.add(byproduct("chromium",MetalTints.CHROMIUM));result.add(byproduct("manganese",MetalTints.MANGANESE));result.add(byproduct("molybdenum",MetalTints.MOLYBDENUM));
+        result.add(byproduct("chromium",MetalTints.CHROMIUM,RAW_CHROMIUM));result.add(byproduct("manganese",MetalTints.MANGANESE,RAW_MANGANESE));result.add(byproduct("molybdenum",MetalTints.MOLYBDENUM));
         result.add(byproduct("lithium",MetalTints.LITHIUM));
-        // Keep the existing magnesium byproduct yields when processing asteroid ore.
-        result.add(new Source("magnesium",MetalTints.MAGNESIUM,RAW_MAGNESIUM,ModItems.ITEMS.registerSimpleItem("crushed_raw_magnesium"),true));
+        result.add(byproduct("magnesium",MetalTints.MAGNESIUM,RAW_MAGNESIUM));
         result.add(extra("platinum",MetalTints.PLATINUM,RAW_PLATINUM));
         result.add(extra("zirconium",MetalTints.ZIRCONIUM,RAW_ZIRCONIUM));
         result.add(byproduct("antimony",MetalTints.ANTIMONY));
@@ -60,7 +62,8 @@ public final class ModOreProcessing {
         result.add(byproduct("niobium",MetalTints.NIOBIUM));
         result.add(byproduct("vanadium",MetalTints.VANADIUM));
         result.add(byproduct("boron",MetalTints.BORON));
-        result.add(byproduct("ilmenite",MetalTints.ILMENITE));
+        result.add(byproduct("fluorite",MetalTints.FLUORITE));
+        result.add(byproduct("ilmenite",MetalTints.ILMENITE,RAW_ILMENITE));
         result.add(byproduct("phosphorus",MetalTints.PHOSPHORUS));
         result.add(extra("coal",0xFF454545,()->RAW_COAL.get()));
         result.add(extra("sulfur",ModSulfurOre.TINT,()->RAW_SULFUR.get()));
@@ -68,7 +71,10 @@ public final class ModOreProcessing {
         return List.copyOf(result);
     }
     private static Source extra(String id,int tint,java.util.function.Supplier<? extends Item> raw){return new Source(id,tint,raw,ModItems.ITEMS.registerSimpleItem("crushed_raw_"+id),false);}
-    private static Source byproduct(String id,int tint){return new Source(id,tint,null,ModItems.ITEMS.registerSimpleItem("crushed_raw_"+id),true);}
+    private static Source byproduct(String id,int tint){return byproduct(id,tint,null);}
+    private static Source byproduct(String id,int tint,DeferredItem<Item> raw){
+        return new Source(id,tint,raw,ModItems.ITEMS.registerSimpleItem("crushed_raw_"+id),true);
+    }
     public static Source source(String metal){return SOURCES.stream().filter(source->source.metal().equals(metal)).findFirst().orElseThrow();}
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS=DeferredRegister.create(Registries.RECIPE_SERIALIZER,OrionTech.MOD_ID);
     public static final DeferredHolder<RecipeSerializer<?>,RecipeSerializer<OreCookingRecipes.Smelting>> SMELTING=SERIALIZERS.register("ore_smelting",()->OreCookingRecipes.smeltingSerializer());

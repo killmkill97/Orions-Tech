@@ -1,7 +1,8 @@
 package dev.oriontech.neoforge.client;
 
+import dev.oriontech.neoforge.heat.MachineHeat;
+import dev.oriontech.neoforge.registry.ModLargeElectrolyzer;
 import dev.oriontech.neoforge.machine.ParallelCosts;
-
 import dev.oriontech.neoforge.machine.PowerTier;
 import dev.oriontech.neoforge.multiblock.RecipeMultiblockMenu;
 import dev.oriontech.neoforge.multiblock.MetalForming;
@@ -10,7 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** Shared black terminal and overclock tab for the engraver and vacuum cooler. */
+/** Shared black terminal and overclock tab for recipe multiblocks. */
 public final class RecipeMultiblockScreen extends VoltageMachineScreen<RecipeMultiblockMenu> {
     private static final int SELECT_X = 176, SELECT_Y = 31, ROW = 17, WIDTH = 108;
     private boolean expanded;
@@ -19,7 +20,7 @@ public final class RecipeMultiblockScreen extends VoltageMachineScreen<RecipeMul
     public RecipeMultiblockScreen(RecipeMultiblockMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 300;
-        imageHeight = menu.metalForming() ? 208 : 160;
+        imageHeight = menu.metalForming() ? 208 : menu.parallelMachine() ? 192 : 160;
     }
 
     @Override protected int tier() { return Math.clamp(menu.value(3), 0, PowerTier.values().length - 1); }
@@ -28,7 +29,7 @@ public final class RecipeMultiblockScreen extends VoltageMachineScreen<RecipeMul
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         MultiblockTerminal.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
 
-        if (menu.metalForming() && menu.value(0) == 0) return;
+        if (menu.parallelMachine() && menu.value(0) == 0) return;
         MultiblockTerminal.progress(graphics, leftPos + 16, topPos + imageHeight - 28, imageWidth - 32, menu.value(1), menu.value(2));
     }
 
@@ -36,17 +37,17 @@ public final class RecipeMultiblockScreen extends VoltageMachineScreen<RecipeMul
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         MultiblockTerminal.title(graphics, font, title);
         MultiblockTerminal.formation(graphics, font, menu.value(0) > 0);
-        if (menu.metalForming() && menu.value(0) == 0) {
+        if (menu.parallelMachine() && menu.value(0) == 0) {
             expanded = false;
             return;
         }
         int y = 52;
         int status = menu.value(5);
-        var label = status == 9 ? Component.translatable("screen.orionstech.forming.trip")
-                : Component.translatable("screen.orionstech.ebf.status." + Math.clamp(status, 0, 8));
+        var label = status == 9 && menu.metalForming() ? Component.translatable("screen.orionstech.forming.trip")
+                : Component.translatable("screen.orionstech.ebf.status." + Math.clamp(status, 0, 9));
         graphics.drawString(font, label, 16, y, status == 9 ? 0xFFFF6868 : TEXT, false);
         y += 16;
-        if (menu.vacuumCooler() || menu.metalForming()) {
+        if (menu.vacuumCooler() || menu.parallelMachine()) {
             Component operation = Component.translatable("screen.orionstech.recipe_multiblock.vacuum", coolerOutput());
             graphics.drawString(font, font.split(operation, imageWidth - 32).getFirst(), 16, y, TEXT, false);
         } else {
@@ -79,10 +80,10 @@ public final class RecipeMultiblockScreen extends VoltageMachineScreen<RecipeMul
         String profile = PowerTier.values()[tier()].label() + "  /  " + power + " FE/t";
         graphics.drawString(font, Component.translatable("screen.orionstech.recipe_multiblock.power", profile),
                 16, 116, TEXT, false);
-        if (menu.metalForming()) renderForming(graphics, mouseX - leftPos, mouseY - topPos);
+        if (menu.parallelMachine()) renderParallel(graphics, mouseX - leftPos, mouseY - topPos);
     }
 
-    private void renderForming(GuiGraphics g, int x, int y) {
+    private void renderParallel(GuiGraphics g, int x, int y) {
         int pressure = (menu.value(18) & 65535) | (menu.value(19) << 16);
         int temp = menu.value(17);
         int lanes = menu.value(21);
@@ -90,13 +91,17 @@ public final class RecipeMultiblockScreen extends VoltageMachineScreen<RecipeMul
         int rate = (menu.value(23) & 65535) | (menu.value(24) << 16);
         g.drawString(font, Component.translatable("screen.orionstech.forming.parallel", menu.value(15), menu.value(16)),
                 SELECT_X, 116, TEXT, false);
-        g.drawString(font, Component.translatable("screen.orionstech.forming.pressure", pressure, rate).append(costs.pressureMark()),
+        if (menu.metalForming()) g.drawString(font, Component.translatable("screen.orionstech.forming.pressure", pressure, rate).append(costs.pressureMark()),
                 16, 132, pressure < 2000 ? 0xFFFF6868 : TEXT, false);
-        boolean hot = temp >= MetalForming.NORMAL * 10;
+        boolean hot = menu.metalForming() ? temp >= MetalForming.NORMAL * 10 : temp > MachineHeat.NORMAL * 10;
+        int heat = menu.metalForming() ? costs.heatMultiplier(lanes) * MetalForming.BASE_HEAT
+                : lanes > 0 ? ModLargeElectrolyzer.HEAT_PER_TICK : 0;
+        int heatY = menu.metalForming() ? 148 : 132;
         g.drawString(font, Component.translatable("screen.orionstech.forming.heat",
-                (temp / 10) + "." + temp % 10, costs.heatMultiplier(lanes) * MetalForming.BASE_HEAT).append(costs.heatMark()), 16, 148, hot ? 0xFFFF6868 : TEXT, false);
+                (temp / 10) + "." + temp % 10, heat).append(costs.heatMark()), 16, heatY, hot ? 0xFFFF6868 : TEXT, false);
         if (hot) g.drawString(font, Component.translatable("screen.orionstech.forming.overheat", menu.value(20)),
-                16, 164, 0xFFFF6868, false);
+                16, heatY + 16, 0xFFFF6868, false);
+        if (!menu.metalForming()) return;
         int selected = Math.clamp(menu.value(14), 0, MetalForming.MODES.size()-1);
         int hover = row(x, y);
         for (int i = 0; i <= (expanded ? MetalForming.MODES.size() : 0); i++) {

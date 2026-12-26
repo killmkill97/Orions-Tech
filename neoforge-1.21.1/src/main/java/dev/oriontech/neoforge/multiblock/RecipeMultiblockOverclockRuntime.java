@@ -15,6 +15,7 @@ import dev.oriontech.neoforge.ebf.EbfRuntime;
 import dev.oriontech.neoforge.ebf.EbfData;
 import dev.oriontech.neoforge.registry.ModLargeChemicalReactor;
 import dev.oriontech.neoforge.registry.ModMetalForming;
+import dev.oriontech.neoforge.registry.ModLargeElectrolyzer;
 import dev.kmutliblock.block.entity.ParallelHatchBlockEntity;
 import dev.oriontech.neoforge.heat.ThermalBody;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,7 +80,7 @@ public final class RecipeMultiblockOverclockRuntime {
                     }
                 }
                 ENERGY_POSITIONS.put(controller, List.copyOf(energy));
-                MultiblockCamouflage.track(controller, structure, ModMetalForming.ID.equals(id) ? structure.casing() : null);
+                MultiblockCamouflage.track(controller, structure, supportsParallel(id) ? structure.casing() : null);
                 return null;
             }
 
@@ -94,6 +95,8 @@ public final class RecipeMultiblockOverclockRuntime {
                 if (advance && ModMetalForming.ID.equals(id)) {
                     advance = controller.thermal.workFixed(ThermalBody.UNIT * MetalForming.BASE_HEAT
                             * recipe.parallelCosts().heatMultiplier(controller.batchParallel()));
+                } else if (advance && ModLargeElectrolyzer.ID.equals(id)) {
+                    advance = controller.thermal.work(recipe, 0);
                 }
                 controller.setFunctionRecipeEnergyPerTick(0);
                 int step = speed(recipe, selected);
@@ -130,7 +133,11 @@ public final class RecipeMultiblockOverclockRuntime {
 
     public static boolean owns(ApiMachineControllerBlockEntity controller) {
         ResourceLocation id = controller.targetDefinitionId();
-        return LASER_ID.equals(id) || COOLER_ID.equals(id) || ModLargeChemicalReactor.ID.equals(id) || ModMetalForming.ID.equals(id);
+        return LASER_ID.equals(id) || COOLER_ID.equals(id) || ModLargeChemicalReactor.ID.equals(id) || supportsParallel(id);
+    }
+
+    public static boolean supportsParallel(ResourceLocation id) {
+        return ModMetalForming.ID.equals(id) || ModLargeElectrolyzer.ID.equals(id);
     }
 
     public static MultiblockRecipe current(ApiMachineControllerBlockEntity controller) {
@@ -236,7 +243,7 @@ public final class RecipeMultiblockOverclockRuntime {
             speed = 1;
         }
         int item = 0, fluid = 0;
-        if (recipe != null && (COOLER_ID.equals(recipe.multiblockId()) || ModMetalForming.ID.equals(recipe.multiblockId()))) {
+        if (recipe != null && (COOLER_ID.equals(recipe.multiblockId()) || supportsParallel(recipe.multiblockId()))) {
             if (!recipe.itemOutputs().isEmpty())
                 item = BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(recipe.itemOutputs().getFirst().itemId()));
             if (!recipe.fluidOutputs().isEmpty())
@@ -247,9 +254,9 @@ public final class RecipeMultiblockOverclockRuntime {
                 duration, selected, maximum, status(controller), speed,
                 (int) power, (int) (power >>> 16), grade,
                 item & 0xFFFF, item >>> 16, fluid & 0xFFFF, fluid >>> 16};
-        if (!ModMetalForming.ID.equals(controller.targetDefinitionId())) return common;
+        if (!supportsParallel(controller.targetDefinitionId())) return common;
         var data = java.util.Arrays.copyOf(common, 25);
-        data[14] = MetalForming.mode(controller);
+        if (ModMetalForming.ID.equals(controller.targetDefinitionId())) data[14] = MetalForming.displayedMode(controller, recipe);
         data[15] = recipe == null ? 0 : lanes;
         data[16] = parallelLimit(controller);
         data[17] = (int) Math.floor(controller.thermal.body.temperature() * 10);
@@ -266,6 +273,7 @@ public final class RecipeMultiblockOverclockRuntime {
     }
 
     private static String tierVariable(ApiMachineControllerBlockEntity controller) {
+        if (ModLargeElectrolyzer.ID.equals(controller.targetDefinitionId())) return "large_electrolyzer_tier";
         if (ModMetalForming.ID.equals(controller.targetDefinitionId())) return "forming_tier";
         if (ModLargeChemicalReactor.ID.equals(controller.targetDefinitionId())) return "large_chemical_reactor_tier";
         return COOLER_ID.equals(controller.targetDefinitionId()) ? COOLER_TIER : LASER_TIER;

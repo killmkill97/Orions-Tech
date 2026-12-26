@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_blasting",
+  "cookingtime": 100,
+  "ingredient": {
+    "item": "orionstech:concentrated_gallium_ore"
+  },
+  "result": {
+    "count": 8,
+    "id": "orionstech:gallium_ingot"
+  },
+  "category": "misc"
+}

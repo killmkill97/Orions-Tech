@@ -15,7 +15,8 @@ public enum PartRole {
     PARALLEL_HATCH("parallel_hatch"),
     CONFIGURATION("configuration"),
     DATA_ACCESS_INPUT("data_access_input"),
-    DATA_ACCESS_OUTPUT("data_access_output");
+    DATA_ACCESS_OUTPUT("data_access_output"),
+    ACTIVE_CRAFTING("active_crafting_module");
 
     private final String id;
 

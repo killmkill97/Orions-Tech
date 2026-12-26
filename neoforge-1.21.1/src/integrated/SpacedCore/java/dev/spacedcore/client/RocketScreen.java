@@ -8,6 +8,7 @@ import dev.spacedcore.network.RocketSpeedPayload;
 import dev.spacedcore.rocket.RocketSpeed;
 import net.minecraft.client.gui.components.EditBox;
 import net.neoforged.neoforge.network.PacketDistributor;
+import dev.spacedcore.rocket.IonDrive;
 import dev.spacedcore.rocket.RocketFlight;
 import dev.spacedcore.rocket.RocketMenu;
 import java.util.List;
@@ -33,7 +34,7 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
     private Button disassemble;
     private Button buildStation;
     private RocketMenu.LaunchType launchType;
-    private boolean missingFuel;
+    private String launchWarning;
     private static final int BAR_WIDTH = 10;
     private ScrollBar dragging;
     private double grabOffset;
@@ -61,7 +62,7 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
             cruise.setResponder(this::changeSpeed);
         }
         launchType = menu.launchType();
-        missingFuel = missingLaunchFuel();
+        launchWarning = launchWarningKey();
         flight = addRenderableWidget(Button.builder(flightLabel(), b -> button(RocketMenu.BUTTON_FLIGHT))
                 .bounds(leftPos + LEFT, topPos + imageHeight - 30, RIGHT - LEFT - 8, 20).build());
         returnHome = addRenderableWidget(Button.builder(Component.translatable("gui.orionstech.rocket.return_home"),
@@ -98,7 +99,7 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
     }
 
     private Component flightLabel() {
-        if (missingFuel) return Component.translatable("message.orionstech.rocket.no_fuel");
+        if (launchWarning != null) return Component.translatable(launchWarning);
         return Component.translatable(switch (launchType) {
             case PLANET -> "gui.orionstech.rocket.explore_planet";
             case SATELLITE, ORBIT -> "gui.orionstech.rocket.deploy_satellite";
@@ -108,19 +109,26 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
         });
     }
 
-    private boolean missingLaunchFuel() {
+    private String launchWarningKey() {
         int phase = menu.value(4);
-        return !menu.hasInfiniteFuel() && menu.value(2) <= 0 && (phase == RocketFlight.Phase.READY.ordinal() || phase == RocketFlight.Phase.LANDED.ordinal());
+        if (phase != RocketFlight.Phase.READY.ordinal() && phase != RocketFlight.Phase.LANDED.ordinal()) return null;
+        if (menu.ionPowered()) {
+            if (menu.cellEnergy() < (long) menu.value(1) * IonDrive.FE_PER_TICK) return "message.orionstech.rocket.no_drive_power";
+            return !menu.hasInfiniteFuel() && !menu.hasXenon() ? "message.orionstech.rocket.no_xenon" : null;
+        }
+        if (menu.hasInfiniteFuel()) return null;
+        if (menu.value(2) <= 0) return "message.orionstech.rocket.no_fuel";
+        return menu.oxidizerUnits() <= 0 ? "message.orionstech.rocket.no_oxidizer" : null;
     }
 
     @Override protected void containerTick() {
         super.containerTick();
         updateButtons();
         var type = menu.launchType();
-        boolean empty = missingLaunchFuel();
-        if (launchType != type || missingFuel != empty) {
+        String warning = launchWarningKey();
+        if (launchType != type || !java.util.Objects.equals(launchWarning, warning)) {
             launchType = type;
-            missingFuel = empty;
+            launchWarning = warning;
             flight.setMessage(flightLabel());
         }
     }
@@ -207,25 +215,37 @@ public final class RocketScreen extends AbstractContainerScreen<RocketMenu> {
     }
 
     private void drawTelemetry(GuiGraphics g) {
-        int weightLimit = menu.value(1) * RocketFlight.BLOCKS_PER_ENGINE;
+        int weightLimit = menu.liftLimit();
         List<FormattedCharSequence> warning = !menu.hasCreativeEngine() && menu.value(0) > weightLimit
                 ? font.split(Component.translatable("gui.spaced_core.rocket.overweight"), textWidth()) : List.of();
-        int lines = 8 + warning.size();
+        int stats = menu.hasInfiniteFuel() && !menu.ionPowered() ? 8 : 9;
+        int lines = stats + warning.size();
         int height = terminalBottom() - TERMINAL_TOP;
         int gap = Math.min(18, (height - 4) / lines);
         int y = TERMINAL_TOP + (height - (lines - 1) * gap - font.lineHeight) / 2;
         line(g, y, "weight", menu.value(0), menu.hasCreativeEngine() ? "∞" : weightLimit);
         if (menu.hasInfiniteFuel()) {
             fitted(g, Component.translatable("gui.orionstech.rocket.infinite_fuel"), RIGHT + 6, y + gap, textWidth(), MultiblockTerminal.TEXT);
-        } else line(g, y + gap, "fuel", String.format(Locale.ROOT, "%.1f", menu.value(2) / 2.0), menu.value(3));
+        } else if (menu.ionPowered()) {
+            line(g, y + gap, "xenon", String.format(Locale.ROOT, "%.3f", (menu.xenonUnits() - menu.burnFraction()) / IonDrive.TICKS_PER_MB), menu.value(3));
+        } else line(g, y + gap, "fuel", String.format(Locale.ROOT, "%.1f", Math.max(0, menu.value(2) - menu.burnFraction()) / 2.0), menu.value(3));
+        if (menu.ionPowered()) {
+            line(g, y + 2 * gap, "cell_energy", menu.cellEnergy());
+            y += gap;
+        } else if (!menu.hasInfiniteFuel()) {
+            line(g, y + 2 * gap, "oxidizer", String.format(Locale.ROOT, "%.2f", Math.max(0, menu.oxidizerUnits() - menu.burnFraction()) / 4.0), menu.oxidizerCapacity());
+            y += gap;
+        }
         boolean asteroid = launchType == RocketMenu.LaunchType.MINING;
-        line(g, y + 2 * gap, "consumption", asteroid || menu.hasInfiniteFuel() ? 0 : menu.value(0) * 10);
+        if (menu.ionPowered()) {
+            line(g, y + 2 * gap, "ion_cost", menu.hasInfiniteFuel() ? 0 : String.format(Locale.ROOT, "%.4g", menu.xenonRate()), menu.value(1) * IonDrive.FE_PER_TICK);
+        } else line(g, y + 2 * gap, "consumption", asteroid || menu.hasInfiniteFuel() ? 0 : menu.value(0) * 10);
         line(g, y + 3 * gap, "altitude", String.format(Locale.ROOT, "%.2f", menu.value(5) / 100.0));
         if (asteroid) {
             fitted(g, Component.translatable("gui.orionstech.mining.drills", menu.miningDrills()), RIGHT + 6, y + 4 * gap,
                     textWidth(), menu.miningDrills() == 0 ? 0xFFFF7878 : 0xFF8DE0AE);
         } else {
-            line(g, y + 4 * gap, "max_flight", menu.hasInfiniteFuel() ? "∞" : String.format(Locale.ROOT, "%.1f", menu.value(11) / 100.0));
+            line(g, y + 4 * gap, "max_flight", menu.hasInfiniteFuel() && !menu.ionPowered() ? "∞" : String.format(Locale.ROOT, "%.1f", menu.value(11) / 100.0));
         }
         line(g, y + 5 * gap, "speed", String.format(Locale.ROOT, "%.2f", menu.value(6) / 100.0));
         var phases = RocketFlight.Phase.values();

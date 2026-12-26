@@ -160,7 +160,7 @@ public final class OrbitDimensions {
                     planet.radiusEarths(), planet.mapColor(), planet.orbitalDistanceAu(),
                     planet.orbitalSpeedKmPerSecond(), planet.orbitalPhaseRadians());
             if (moon == null) return parent;
-            // A moon can itself have a satellite, for instance Discedo around Usia.
+            // A moon can itself have a satellite.
             if (!moon.parentPlanet().equals(planet.name())) {
                 for (var candidate : planet.moons()) {
                     if (candidate.name().equals(moon.parentPlanet())) {

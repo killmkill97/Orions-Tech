@@ -79,9 +79,9 @@ public final class OrbitScenes {
         boolean coasting = rocket.guidanceStage() == 6;
         for (boolean arrival : new boolean[]{false, true}) {
             if (arrival) {
-                if (!rocket.arrivingInOrbit() || !coasting || (1 - progress) * rocket.spaceTravelDurationTicks() > 100) continue;
+                if (!rocket.arrivingInOrbit() || !coasting || (1 - progress) * rocket.spaceTravelDurationTicks() > rocket.stationSceneTicks()) continue;
             } else if (!rocket.departingOrbit() || rocket.guidanceStage() != 1
-                    && !(coasting && progress <= 0.5 && progress * rocket.spaceTravelDurationTicks() < 100)) continue;
+                    && !(coasting && progress <= 0.5 && progress * rocket.spaceTravelDurationTicks() < rocket.stationSceneTicks())) continue;
             var endpoint = arrival ? route.destination() : route.origin();
             var level = source.getServer().getLevel(endpoint.dimension());
             if (level == null) continue;
@@ -145,7 +145,7 @@ public final class OrbitScenes {
                 continue;
             }
             if (!view.key.arrival && rocket.guidanceStage() == 6 && (rocket.spaceTravelProgress(0) > 0.5
-                    || rocket.spaceTravelProgress(0) * rocket.spaceTravelDurationTicks() >= 100)) {
+                    || rocket.spaceTravelProgress(0) * rocket.spaceTravelDurationTicks() >= rocket.stationSceneTicks())) {
                 view.close();
                 VIEWS.remove(view.key);
                 continue;

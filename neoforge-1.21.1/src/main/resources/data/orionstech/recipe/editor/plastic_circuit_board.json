@@ -1,24 +1,16 @@
 {
   "type": "orionstech:machine",
-  "machine": "assembler",
-  "energy_per_tick": 768,
-  "duration_ticks": 300,
+  "machine": "chemical_reactor",
   "item_inputs": [
     {
-      "item": "orionstech:polypropylene_plate",
+      "item": "orionstech:copper_clad_laminate",
       "count": 1
-    },
+    }
+  ],
+  "fluid_inputs": [
     {
-      "item": "orionstech:gold_foil",
-      "count": 2
-    },
-    {
-      "item": "gridengineering:electrum_wire",
-      "count": 4
-    },
-    {
-      "item": "orionstech:aluminum_wire",
-      "count": 4
+      "fluid": "orionstech:ferric_chloride",
+      "amount": 500
     }
   ],
   "item_outputs": [
@@ -27,10 +19,6 @@
       "count": 1
     }
   ],
-  "fluid_inputs": [
-    {
-      "fluid": "orionstech:polyethylene",
-      "amount": 288
-    }
-  ]
+  "energy_per_tick": 1024,
+  "duration_ticks": 160
 }

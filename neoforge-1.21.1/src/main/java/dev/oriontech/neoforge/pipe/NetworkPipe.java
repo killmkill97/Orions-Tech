@@ -5,11 +5,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 /** Six-sided connection geometry and wrench controls shared by pressure and heat pipes. */
@@ -42,9 +47,19 @@ public abstract class NetworkPipe extends Block {
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
         SIDES.values().forEach(builder::add);
     }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (!(asItem() instanceof PipePlacementItem)) return super.getStateForPlacement(context);
+        var source = PipePlacementItem.source(this, context);
+        return source == null ? defaultBlockState() : defaultBlockState().setValue(SIDES.get(source), true);
+    }
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+            BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (PipePlacementItem.matches(this, stack)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext ctx) {
         if (ctx instanceof EntityCollisionContext entity && entity.getEntity() instanceof Player player
-                && dev.oriontech.neoforge.pipe.PipeBlock.showsConnectionGrid(player)) return Shapes.block();
+                && (PipeBlock.showsConnectionGrid(player) || PipePlacementItem.showsGrid(this, player))) return Shapes.block();
         return getCollisionShape(state,level,pos,ctx);
     }
     @Override protected VoxelShape getCollisionShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext ctx) {
@@ -84,12 +99,14 @@ public abstract class NetworkPipe extends Block {
     }
     @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving) {
         if (level instanceof ServerLevel server && !old.is(this)) {
+            if (!moving && asItem() instanceof PipePlacementItem) PipePlacementItem.placed(server,pos,state);
             level.scheduleTick(pos,this,1);
             changed(server,pos);
         }
     }
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
         if (level instanceof ServerLevel server && !next.is(this)) {
+            if (asItem() instanceof PipePlacementItem) PipePlacementItem.removed(server,pos,this);
             connections(server).remove(pos);
             changed(server,pos);
         }

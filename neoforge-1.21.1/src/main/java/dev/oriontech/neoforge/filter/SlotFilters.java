@@ -26,6 +26,18 @@ public final class SlotFilters {
     static Set<String> configuredSlots(BlockEntity be) { return be.getPersistentData().getCompound(KEY).getAllKeys(); }
     private static final Map<BlockEntity,Map<Integer,SlotRule>> CACHE=new WeakHashMap<>();
     public static void invalidate(BlockEntity be){CACHE.remove(be);}
+    public static void expandReactorInputs(BlockEntity be) {
+        invalidate(be);
+        expandReactorInputs(be.getPersistentData().getCompound(KEY));
+    }
+    static void expandReactorInputs(CompoundTag rules) {
+        for (int slot = 4; slot >= 2; slot--) {
+            String key = Integer.toString(slot);
+            if (!rules.contains(key)) continue;
+            rules.put(Integer.toString(slot + 1), rules.getCompound(key));
+            rules.remove(key);
+        }
+    }
     static void clear(BlockEntity owner) {
         invalidate(owner);
         owner.getPersistentData().remove(KEY);

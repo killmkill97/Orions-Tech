@@ -1,0 +1,57 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "connections": {
+    "type": "fusion:is_same_block"
+  },
+  "textures": {
+    "particle": "#casing",
+    "casing": "spaced_core:block/casing/space_casing",
+    "overlay": "orionstech:block/optical_sensor"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#casing",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#casing",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#casing",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#casing",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#casing",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#casing",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [0, 0, -0.02],
+      "to": [16, 16, 0],
+      "faces": {
+        "north": {
+          "texture": "#overlay",
+          "uv": [0, 0, 16, 16],
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

@@ -26,7 +26,7 @@ import static net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction
 /** Physical pipes survive chunk unload. Only fully primed, contiguous runs share a thermal body. */
 @EventBusSubscriber(modid="orionstech")
 public final class HeatNetworks extends SavedData {
-    static final int VOLUME = 100;
+    public static final int VOLUME = 100;
     private static final Direction[] SIDES = Direction.values();
     private static final Map<ServerLevel,HeatNetworks> LEVELS = new IdentityHashMap<>();
     private final Map<BlockPos,Node> pipes = new HashMap<>();

@@ -14,7 +14,7 @@ public final class Heat {
     public static final DeferredBlock<HeatHatch> HATCH = ModBlocks.BLOCKS.register("heat_hatch", HeatHatch::new);
     public static final Map<PowerTier, DeferredBlock<CoolingFan>> FANS = new EnumMap<>(PowerTier.class);
     static {
-        ModItems.ITEMS.registerSimpleBlockItem("heat_exchange_pipe", PIPE);
+        ModItems.ITEMS.register("heat_exchange_pipe", () -> new dev.oriontech.neoforge.pipe.PipePlacementItem(PIPE.get()));
         ModItems.ITEMS.registerSimpleBlockItem("heat_hatch", HATCH);
         for (var tier : PowerTier.values()) {
             String id = tier.name().toLowerCase(Locale.ROOT) + "_cooling_fan";

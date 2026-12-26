@@ -34,14 +34,17 @@ public class RocketFacilityBlockEntity extends BlockEntity implements MenuProvid
     private int configuredFluidSides;
     private boolean refreshPipes = true;
     private final FluidTank tank = new FluidTank(RocketFlight.LOADER_CAPACITY,
-            stack -> fluidLoader() || stack.is(NFContent.ROCKET_FUEL.fluid().get())) {
+            stack -> fluidLoader() || (oxidizerLoader()
+                    ? stack.is(dev.oriontech.neoforge.registry.ModPetroleum.LIQUID_OXYGEN.fluid().get())
+                    : stack.is(NFContent.ROCKET_FUEL.fluid().get()) || stack.is(dev.oriontech.neoforge.registry.ModFluids.XENON.get()))) {
         @Override
         protected void onContentsChanged() { setChanged(); }
     };
 
     public static RocketFacilityBlockEntity create(BlockPos pos, BlockState state) {
-        var tier = ((RocketFacilityBlock)state.getBlock()).powerTier;
-        return tier == null ? new RocketFacilityBlockEntity(pos, state) : new RocketEnergyLoader(pos, state, tier.voltage());
+        var facility = (RocketFacilityBlock) state.getBlock();
+        return facility.powerTier == null ? new RocketFacilityBlockEntity(pos, state)
+                : new RocketEnergyLoader(pos, state, facility.powerTier.voltage(), facility.powerAmps);
     }
 
     RocketEntity docked() { return hasDockedRocket() ? target : null; }
@@ -52,6 +55,13 @@ public class RocketFacilityBlockEntity extends BlockEntity implements MenuProvid
 
     public boolean loader() {
         return !getBlockState().is(NFContent.ROCKET_ASSEMBLER.get());
+    }
+    public boolean oxidizerLoader() {
+        return getBlockState().is(NFContent.ROCKET_OXIDIZER_LOADER.get());
+    }
+    private net.minecraft.world.level.material.Fluid propellant(RocketEntity rocket) {
+        return oxidizerLoader() ? dev.oriontech.neoforge.registry.ModPetroleum.LIQUID_OXYGEN.fluid().get()
+                : rocket.fuelType();
     }
     public boolean fluidLoader() {
         return getBlockState().is(NFContent.ROCKET_FLUID_LOADER.get());
@@ -128,6 +138,9 @@ public class RocketFacilityBlockEntity extends BlockEntity implements MenuProvid
         refreshScan();
         if (scan.status() != RocketStructure.Status.READY) return;
         status = RocketStructure.assemble(server, scan) == null ? RocketStructure.Status.FAILED : RocketStructure.Status.ASSEMBLED;
+        if (status == RocketStructure.Status.ASSEMBLED) {
+            NFContent.ROCKET_ASSEMBLER.get().showAssembly(server, worldPosition, getBlockState());
+        }
         lastScan = level.getGameTime();
         setChanged();
     }
@@ -173,7 +186,7 @@ public class RocketFacilityBlockEntity extends BlockEntity implements MenuProvid
             if (facility.loading() && !facility.tank.isEmpty()) {
                 net.neoforged.neoforge.fluids.FluidStack supplied = facility.tank.getFluid();
                 int filled = rocket.fillFluid(supplied, Math.min(1000, supplied.getAmount()));
-                if (filled <= 0 && supplied.is(NFContent.ROCKET_FUEL.fluid().get()) && rocket.fluidTankGroupCount() == 0) {
+                if (filled <= 0 && supplied.is(rocket.fuelType()) && rocket.fluidTankGroupCount() == 0) {
                     filled = rocket.fillFuel(Math.min(1000, supplied.getAmount()));
                 }
                 if (filled > 0) facility.tank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
@@ -184,22 +197,26 @@ public class RocketFacilityBlockEntity extends BlockEntity implements MenuProvid
                         : facility.tank.getFluid().copyWithAmount(space);
                 net.neoforged.neoforge.fluids.FluidStack drained = rocket.drainFluid(request, space);
                 if (drained.isEmpty() && rocket.fluidTankGroupCount() == 0
-                        && (request.isEmpty() || request.is(NFContent.ROCKET_FUEL.fluid().get()))) {
+                        && (request.isEmpty() || request.is(rocket.fuelType()))) {
                     int fuel = rocket.drainFuel(space);
-                    if (fuel > 0) drained = new net.neoforged.neoforge.fluids.FluidStack(NFContent.ROCKET_FUEL.fluid().get(), fuel);
+                    if (fuel > 0) drained = new net.neoforged.neoforge.fluids.FluidStack(rocket.fuelType(), fuel);
                 }
                 if (!drained.isEmpty()) facility.tank.fill(drained, IFluidHandler.FluidAction.EXECUTE);
             }
             return;
         }
+        var propellant = facility.propellant(rocket);
+        if (!facility.tank.isEmpty() && !facility.tank.getFluid().is(propellant)) return;
         if (facility.loading() && !facility.tank.isEmpty()) {
-            int filled = rocket.fillFuel(Math.min(1000, facility.tank.getFluidAmount()));
+            int amount = Math.min(1000, facility.tank.getFluidAmount());
+            int filled = facility.oxidizerLoader() ? rocket.fillOxidizer(amount) : rocket.fillFuel(amount);
             facility.tank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
         } else if (!facility.loading() && facility.tank.getFluidAmount() < facility.tank.getCapacity()) {
             int space = facility.tank.getCapacity() - facility.tank.getFluidAmount();
-            int drained = rocket.drainFuel(Math.min(1000, space));
+            int amount = Math.min(1000, space);
+            int drained = facility.oxidizerLoader() ? rocket.drainOxidizer(amount) : rocket.drainFuel(amount);
             if (drained > 0) facility.tank.fill(
-                    new net.neoforged.neoforge.fluids.FluidStack(NFContent.ROCKET_FUEL.fluid().get(), drained),
+                    new net.neoforged.neoforge.fluids.FluidStack(propellant, drained),
                     IFluidHandler.FluidAction.EXECUTE
             );
         }

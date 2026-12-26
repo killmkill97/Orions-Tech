@@ -29,7 +29,8 @@ public abstract class SlotFilterControllerMixin {
                 &&!dev.oriontech.neoforge.precision.PrecisionLaserEngraverRuntime.hasCatalyst(recipe,itemBuses(level,PartRole.ITEM_INPUT))){result.setReturnValue(false);return;}
         if(dev.oriontech.neoforge.vacuum.VacuumCoolerRuntime.requiresAirIntake(recipe) && !MeMultiblocks.hasDevices(c)
                 &&!dev.oriontech.neoforge.vacuum.VacuumCoolerRuntime.hasCatalyst(recipe,itemBuses(level,PartRole.ITEM_INPUT))){result.setReturnValue(false);return;}
-        if (dev.oriontech.neoforge.registry.ModLargeChemicalReactor.ID.equals(c.targetDefinitionId())
+        if ((dev.oriontech.neoforge.registry.ModLargeChemicalReactor.ID.equals(c.targetDefinitionId())
+                || dev.oriontech.neoforge.registry.ModLargeElectrolyzer.ID.equals(c.targetDefinitionId()))
                 && dev.oriontech.neoforge.machine.PowerTier.forRecipePower(recipe.energyPerTick()).ordinal()
                     > dev.oriontech.neoforge.multiblock.RecipeMultiblockOverclockRuntime.selected(c)) {
             result.setReturnValue(false);

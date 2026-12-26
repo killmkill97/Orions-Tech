@@ -46,13 +46,15 @@
     "allowed": [
       "item_input",
       "item_output",
-      "energy_input"
+      "energy_input",
+      "active_crafting_module"
     ],
     "key_allowed": {
       "B": [
         "item_input",
         "item_output",
-        "energy_input"
+        "energy_input",
+        "active_crafting_module"
       ]
     },
     "minimum_blocks": {
@@ -63,6 +65,8 @@
       "item_output": 1,
       "energy_input": 1
     },
-    "maximum": {}
+    "maximum": {
+      "active_crafting_module": 1
+    }
   }
 }

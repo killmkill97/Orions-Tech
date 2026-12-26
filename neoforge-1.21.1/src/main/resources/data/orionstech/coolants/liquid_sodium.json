@@ -1,0 +1,7 @@
+{
+  "fluid": "orionstech:liquid_sodium",
+  "thermal_conductivity": 70,
+  "specific_heat_capacity": 1.3,
+  "minimum_temperature": 98,
+  "maximum_temperature": 850
+}

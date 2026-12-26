@@ -46,6 +46,8 @@ public final class ModFluids {
     public static final DeferredHolder<Fluid, NFGasFluid> NITROGEN = FLUIDS.register("nitrogen", () -> new NFGasFluid(NITROGEN_TYPE, () -> ModItems.NITROGEN_BUCKET.get()));
     public static final DeferredHolder<FluidType, FluidType> HYDROGEN_TYPE = FLUID_TYPES.register("hydrogen", () -> new NFGasFluidType(FluidType.Properties.create().temperature(293).density(-1).viscosity(100), 0xFFE7EDF0));
     public static final DeferredHolder<Fluid, NFGasFluid> HYDROGEN = FLUIDS.register("hydrogen", () -> new NFGasFluid(HYDROGEN_TYPE, () -> ModItems.HYDROGEN_BUCKET.get()));
+    public static final DeferredHolder<FluidType, FluidType> XENON_TYPE = FLUID_TYPES.register("xenon", () -> new NFGasFluidType(FluidType.Properties.create().temperature(293).density(-1).viscosity(100), 0xFF9DDCFF));
+    public static final DeferredHolder<Fluid, NFGasFluid> XENON = FLUIDS.register("xenon", () -> new NFGasFluid(XENON_TYPE, () -> ModItems.XENON_BUCKET.get()));
     public static final DeferredHolder<FluidType, FluidType> ARGON_TYPE = FLUID_TYPES.register("argon", () -> new NFGasFluidType(FluidType.Properties.create().temperature(293).density(-1).viscosity(100), 0xFFE6E8EF));
     public static final DeferredHolder<FluidType, FluidType> CHLORINE_TYPE = FLUID_TYPES.register("chlorine", () -> new NFGasFluidType(FluidType.Properties.create().temperature(293).density(-1).viscosity(100), 0xFFB5FF66));
     public static final DeferredHolder<Fluid, NFGasFluid> ARGON = FLUIDS.register("argon", () -> new NFGasFluid(ARGON_TYPE, () -> ModItems.ARGON_BUCKET.get()));

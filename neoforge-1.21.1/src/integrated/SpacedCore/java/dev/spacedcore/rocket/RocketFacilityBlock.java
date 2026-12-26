@@ -28,14 +28,17 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.minecraft.server.level.ServerPlayer;
 
-public final class RocketFacilityBlock extends RocketLoaderBlock {
+public class RocketFacilityBlock extends RocketLoaderBlock {
     private static final MapCodec<RocketFacilityBlock> CODEC = simpleCodec(RocketFacilityBlock::new);
 
     final dev.oriontech.neoforge.machine.PowerTier powerTier;
-    public RocketFacilityBlock(Properties properties) { this(properties, null); }
-    public RocketFacilityBlock(Properties properties, dev.oriontech.neoforge.machine.PowerTier tier) {
+    final int powerAmps;
+
+    public RocketFacilityBlock(Properties properties) { this(properties, null, 0); }
+    public RocketFacilityBlock(Properties properties, dev.oriontech.neoforge.machine.PowerTier tier, int amps) {
         super(properties);
         powerTier = tier;
+        powerAmps = amps;
     }
 
     @Override
@@ -84,7 +87,7 @@ public final class RocketFacilityBlock extends RocketLoaderBlock {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if ((state.is(NFContent.ROCKET_FUEL_LOADER.get())
+        if ((state.is(NFContent.ROCKET_FUEL_LOADER.get()) || state.is(NFContent.ROCKET_OXIDIZER_LOADER.get())
                 || state.is(NFContent.ROCKET_FLUID_LOADER.get()))
                 && FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);

@@ -27,6 +27,7 @@ public final class ModMoltenMetals {
         register("rhodium",MetalTints.RHODIUM,1964),
         register("platinum",MetalTints.PLATINUM,1768),
         register("palladium",MetalTints.PALLADIUM,1555),
+        register("gallium",MetalTints.GALLIUM,30),
         register("rhodium_platinum",MetalTints.RHODIUM_PLATINUM,1850),
         register("battery_alloy",MetalTints.BATTERY_ALLOY,300),
         register("inconel_718",MetalTints.INCONEL_718,1350),

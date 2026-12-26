@@ -1,0 +1,18 @@
+{
+  "type": "orionstech:machine",
+  "machine": "extractor",
+  "item_inputs": [
+    {
+      "item": "orionstech:sodium_dust",
+      "count": 1
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:liquid_sodium",
+      "amount": 144
+    }
+  ],
+  "energy_per_tick": 4,
+  "duration_ticks": 100
+}

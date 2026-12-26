@@ -99,7 +99,7 @@ public final class OrbitSkyRenderer {
             if (route == null || !route.isSurfaceTransfer()) return false;
             key = OrbitDimensions.isOrbit(route.origin().dimension()) ? route.origin().dimension() : route.destination().dimension();
             if (!OrbitDimensions.isOrbit(key)) return false;
-            var sample = SpaceTravelTrajectory.flight(route, seconds, rocket.spaceTravelProgress(partialTick), rocket.hasCreativeEngine());
+            var sample = SpaceTravelTrajectory.flight(route, seconds, rocket.spaceTravelProgress(partialTick), rocket.hasCreativeEngine(), rocket.spaceTravelDurationTicks());
             height = sample.observer().y - sample.origin().y - PlanetModel.forBody(route.origin()).radiusOr(route.origin().radiusEarths());
         }
         if (sky == null || !key.equals(sky.key)) {

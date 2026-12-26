@@ -1,0 +1,15 @@
+{
+  "multiblock": "orionstech:vacuum_cooler",
+  "required_structure": "main",
+  "category": "vacuum_cooler",
+  "duration_ticks": 200,
+  "energy_per_tick": 512,
+  "on_start": "orionstech:recipe_multiblock/start",
+  "on_processing_tick": "orionstech:recipe_multiblock/tick",
+  "fluid_inputs": [
+    {"fluid": "orionstech:oxygen", "amount": 1000}
+  ],
+  "fluid_outputs": [
+    {"fluid": "orionstech:liquid_oxygen", "amount": 1000}
+  ]
+}

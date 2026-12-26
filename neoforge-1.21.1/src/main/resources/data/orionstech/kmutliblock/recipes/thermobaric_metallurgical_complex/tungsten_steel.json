@@ -1,21 +1,22 @@
 {
-  "multiblock": "orionstech:electric_blast_furnace",
+  "multiblock": "orionstech:thermobaric_metallurgical_complex",
   "required_structure": "main",
   "category": "blast_furnace",
   "required_coil_grade": 3,
+  "restrict_input_smelting": true,
   "hooks": {
     "on_start": "orionstech:ebf/start",
     "on_processing_tick": "orionstech:ebf/tick"
   },
   "item_inputs": [
     {
-      "item": "orionstech:tungsten_dust",
+      "item": "orionstech:tungsten_steel_dust",
       "count": 1
     }
   ],
   "item_outputs": [
     {
-      "item": "orionstech:tungsten_ingot",
+      "item": "orionstech:tungsten_steel_ingot",
       "count": 1
     }
   ],

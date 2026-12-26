@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "electrolyzer",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:r_22",
+      "amount": 200
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:tetrafluoroethylene",
+      "amount": 100
+    },
+    {
+      "fluid": "orionstech:hydrochloric_acid",
+      "amount": 200
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 160
+}

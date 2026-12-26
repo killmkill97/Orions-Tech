@@ -34,8 +34,14 @@ vec2 rotate(vec2 v, float a) {
     return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
 }
 
-// 웜홀 렌즈. 반환값은 (색, 알파)
-vec4 wormholeLens(vec2 p, float r, float holeEdge) {
+// Do not pull foreground blocks into the visible part of the halo by refraction.
+vec3 backgroundAt(vec2 w, float cutoff) {
+    vec2 uv = clamp(Center + w * Radius, vec2(0.0), vec2(1.0));
+    if (cutoff > 0.0 && texture(SceneDepth, uv).r < cutoff) uv = screenUV;
+    return texture(Scene, uv).rgb;
+}
+
+vec4 wormholeLens(vec2 p, float r, float holeEdge, float cutoff) {
     float ang = r > 0.00001 ? atan(p.y, p.x) : 0.0;
     vec2 dir = p / max(r, 0.0001);
 
@@ -64,9 +70,9 @@ vec4 wormholeLens(vec2 p, float r, float holeEdge) {
         // 색수차: 구 근처에서 채널별로 반지름을 살짝 달리한다.
         float split = 0.012 * exp(-(r - e) * 6.0);
         vec3 col = vec3(
-            sceneAt(d * rs * (1.0 + split)).r,
-            sceneAt(d * rs).g,
-            sceneAt(d * max(e, rs * (1.0 - split))).b);
+            backgroundAt(d * rs * (1.0 + split), cutoff).r,
+            backgroundAt(d * rs, cutoff).g,
+            backgroundAt(d * max(e, rs * (1.0 - split)), cutoff).b);
 
         // 구 가장자리 바로 바깥의 광자 고리와 완만한 광휘
         float photon = exp(-pow(abs(r - e * 1.075) / 0.018, 2.0));
@@ -160,18 +166,19 @@ void main() {
     float holeEdge = InnerRadius > 0.001 ? InnerRadius * 1.045 : 0.0;
     if (InnerRadius > 0.001 && r < holeEdge) discard;
 
-    // 렌즈가 지형 뒤로 가려지도록 깊이를 비교한다. (원본 그대로)
-    if (DepthTest > 0.5 && r <= 1.0) {
-        float depth = texture(SceneDepth, screenUV).r;
-        float ndc = depth * 2.0 - 1.0;
-        float sceneDepth = (2.0 * NearPlane * FarPlane) / (FarPlane + NearPlane - ndc * (FarPlane - NearPlane));
-        float lensSurface = CenterDepth - WorldRadius * sqrt(max(0.0, 1.0 - r * r));
-        if (sceneDepth + max(0.04, CenterDepth * 0.001) < lensSurface) discard;
+    float cutoff = 0.0;
+    if (DepthTest > 0.5) {
+        // Begin at the front of the aperture so the portal's own depth does not mask its rim.
+        float distanceFromRim = (r - holeEdge) / (1.0 - holeEdge);
+        float lensSurface = CenterDepth - WorldRadius * sqrt(max(0.0, 1.0 - distanceFromRim * distanceFromRim));
+        float limit = max(NearPlane, lensSurface - max(0.04, CenterDepth * 0.001));
+        cutoff = FarPlane * (1.0 - NearPlane / limit) / (FarPlane - NearPlane);
+        if (texture(SceneDepth, screenUV).r < cutoff) discard;
     }
 
     vec4 result;
     if (Wormhole > 0.5) {
-        result = wormholeLens(p, r, holeEdge);
+        result = wormholeLens(p, r, holeEdge, cutoff);
     } else {
         result = bubbleLens(p, r);
     }

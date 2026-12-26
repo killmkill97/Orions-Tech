@@ -1,0 +1,14 @@
+{
+    "loader": "fusion:model",
+    "type": "fusion:connecting",
+    "parent": "spaced_core:block/single_machine_front_layered",
+    "render_type": "minecraft:cutout",
+    "textures": {
+        "particle": "spaced_core:block/casing/space_casing",
+        "casing": "spaced_core:block/casing/space_casing",
+        "overlay": "orionstech:block/machine_front/rocket_assembler_active"
+    },
+    "connections": {
+        "type": "fusion:is_same_block"
+    }
+}

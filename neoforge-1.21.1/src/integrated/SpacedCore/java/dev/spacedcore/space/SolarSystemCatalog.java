@@ -8,8 +8,7 @@ import java.util.List;
 /** Real Solar System scale values: Earth radius = 1, distance in AU, speed in km/s. */
 public final class SolarSystemCatalog {
     public static final int EARTH_INDEX = 2;
-    /** Eight real planets plus the six fixed fictional Oort-cloud destinations. */
-    public static final int SOLAR_PLANET_COUNT = 14;
+    public static final int SOLAR_PLANET_COUNT = 8;
     /** The Sun is always visible; Earth is the only planet known before observation. */
     public static final int DEFAULT_REVEALED_PLANET_MASK = 1 << EARTH_INDEX;
     private static final double KILOMETERS_PER_AU = 149_597_870.7D;
@@ -47,27 +46,7 @@ public final class SolarSystemCatalog {
                         planet("jupiter", 11.209D, 5.2044D, 13.07D, Math.toRadians(34.40438D), 0xD8C19F, 2_528, -110, 0),
                         planet("saturn", 9.449D, 9.5826D, 9.68D, Math.toRadians(49.94432D), 0xDCCB87, 1_065, -140, 0),
                         planet("uranus", 4.007D, 19.2184D, 6.80D, Math.toRadians(313.23218D), 0x77C8D5, 886, -195, 0),
-                        planet("neptune", 3.883D, 30.11D, 5.43D, Math.toRadians(304.88003D), 0x4C72C9, 1_137, -200, 0),
-                        // Fixed fictional destinations. Their distances keep them in the
-                        // observatory's Oort-cloud band (2,000-100,000 AU) and their
-                        // orbital speeds use the same solar Kepler approximation as the
-                        // procedural catalog. Nox and Mox deliberately share a nearby
-                        // phase so they appear as a paired system on the map.
-                        // Nox and Mox are intentionally near-equal worlds: Nox is
-                        // about 1.49x the mass of Mox, so their barycenter lies between them.
-                        fictionalPlanet("nox", 1.20D, 3_230.0D, 1.18D, 0x252A45,
-                                "orionstech:oort_dark", 1_200, -230),
-                        fictionalPlanet("mox", 0.88D, 3_230.0D, 1.18D, 0x765B9A,
-                                "orionstech:oort_dwarf", 1_500, -250),
-                        fictionalPlanet("nitraum", 1.80D, 4_800.0D, 2.34D, 0xB94C67,
-                                "orionstech:toxic_chemical", 2_200, -120),
-                        // Correct canonical name: Bariteus (not Bariteum).
-                        fictionalPlanet("bariteus", 0.78D, 7_500.0D, 3.06D, 0xBFD8E8,
-                                "orionstech:cryogenic", 650, -270),
-                        fictionalPlanet("obnubilatio", 7.50D, 15_000.0D, 4.64D, 0x5C6578,
-                                "orionstech:supercritical_gas", 2_800, -60),
-                        fictionalPlanet("farthest_planet", 0.90D, 90_000.0D, 5.86D, 0xB8D8F0,
-                                "orionstech:outer_icy", 720, -273)
+                        planet("neptune", 3.883D, 30.11D, 5.43D, Math.toRadians(304.88003D), 0x4C72C9, 1_137, -200, 0)
                 )
         );
     }
@@ -85,33 +64,6 @@ public final class SolarSystemCatalog {
         return planetIndex >= 0
                 && planetIndex < SOLAR_PLANET_COUNT
                 && (sanitizeRevealMask(revealMask) & (1 << planetIndex)) != 0;
-    }
-
-    /** Returns the physical binary orbit for Nox or Mox, or {@code null} otherwise. */
-    public static BinaryOrbit binaryOrbit(String memberName) {
-        if (!"nox".equals(memberName) && !"mox".equals(memberName)) {
-            return null;
-        }
-        double noxMass = CelestialMass.fromPlanetParameters(1_200, 1.20D).doubleValue();
-        double moxMass = CelestialMass.fromPlanetParameters(1_500, 0.88D).doubleValue();
-        double totalMass = noxMass + moxMass;
-        double separationAu = 0.020D;
-        double separationKilometers = separationAu * KILOMETERS_PER_AU;
-        double relativeAngularVelocity = Math.sqrt(
-                GRAVITATIONAL_CONSTANT_KM3_PER_KG_S2.doubleValue() * totalMass
-                        / Math.pow(separationKilometers, 3.0D)
-        );
-        boolean nox = "nox".equals(memberName);
-        double bodySemimajorAxisAu = separationAu * (nox ? moxMass : noxMass) / totalMass;
-        return new BinaryOrbit(
-                3_230.0D,
-                29.78D / Math.sqrt(3_230.0D),
-                1.18D,
-                separationAu,
-                bodySemimajorAxisAu,
-                relativeAngularVelocity,
-                nox ? 0.30D : 0.30D + Math.PI
-        );
     }
 
     private static PlanetSnapshot planet(
@@ -155,45 +107,6 @@ public final class SolarSystemCatalog {
         );
     }
 
-    /** Builds one immutable fixed entry for the fictional Oort-cloud destinations. */
-    private static PlanetSnapshot fictionalPlanet(
-            String name,
-            double radiusEarths,
-            double distanceAu,
-            double phase,
-            int color,
-            String planetType,
-            int gravityMilliG,
-            int temperatureCelsius
-    ) {
-        BigInteger mass = CelestialMass.fromPlanetParameters(gravityMilliG, radiusEarths);
-        net.minecraft.resources.ResourceLocation typeId = net.minecraft.resources.ResourceLocation.parse(planetType);
-        return new PlanetSnapshot(
-                name,
-                "",
-                "sun",
-                radiusEarths,
-                mass,
-                distanceAu,
-                29.78D / Math.sqrt(distanceAu),
-                phase,
-                color,
-                planetType,
-                "orionstech:balanced",
-                PlanetEnvironment.OVERWORLD,
-                gravityMilliG,
-                temperatureCelsius,
-                0,
-                false,
-                0,
-                0,
-                0,
-                0,
-                PlanetOreProfile.generate(name.hashCode(), typeId, mass),
-                List.of()
-        );
-    }
-
     /**
      * Mean satellite values from JPL Solar System Dynamics physical-parameter and
      * mean-element tables. Distances are converted from km to AU and speed is the
@@ -234,14 +147,6 @@ public final class SolarSystemCatalog {
                     // NASA tabulated estimate used with its measured 170 km radius.
                     moon("nereid", "neptune", 170.00D, 2.06D, 5_513_900.0D, 360.133039D, 318.5D, 0x7C7A86)
             );
-            case "obnubilatio" -> List.of(
-                    // Usia is deliberately distant from its supercritical-gas primary.
-                    moon("usia", "obnubilatio", 6_050.0D, 352_000.0D, 0.18D * KILOMETERS_PER_AU,
-                            1_282.486D, 218.0D, 0x78A9C5),
-                    // Discedo is a lunar-mass descendant orbiting Usia comparatively close.
-                    moon("discedo", "usia", 1_737.4D, 4_902.800D, 384_400.0D,
-                            27.322D, 42.0D, 0xB4B8C2)
-            );
             default -> List.of();
         };
     }
@@ -278,17 +183,6 @@ public final class SolarSystemCatalog {
         return BigDecimal.valueOf(gmKilometersCubedPerSecondSquared)
                 .divide(GRAVITATIONAL_CONSTANT_KM3_PER_KG_S2, 0, RoundingMode.HALF_UP)
                 .toBigInteger();
-    }
-
-    public record BinaryOrbit(
-            double centerDistanceAu,
-            double centerOrbitalSpeedKmPerSecond,
-            double centerOrbitalPhaseRadians,
-            double separationAu,
-            double bodySemimajorAxisAu,
-            double relativeAngularVelocityRadiansPerSecond,
-            double relativePhaseRadians
-    ) {
     }
 
     private static String solarPlanetType(String name) {

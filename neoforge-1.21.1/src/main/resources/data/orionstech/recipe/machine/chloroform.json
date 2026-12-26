@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:methane",
+      "amount": 100
+    },
+    {
+      "fluid": "orionstech:chlorine",
+      "amount": 300
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:chloroform",
+      "amount": 100
+    },
+    {
+      "fluid": "orionstech:hydrochloric_acid",
+      "amount": 300
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 160
+}

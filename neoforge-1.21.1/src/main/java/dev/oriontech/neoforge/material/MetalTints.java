@@ -45,8 +45,10 @@ public final class MetalTints {
     public static final int MAGNESIUM_DIBORIDE=0xFF76CAC0;
     public static final int BISMUTH=0xFFD4A1BF;
     public static final int PALLADIUM=0xFFB8B4C9;
+    public static final int GALLIUM=0xFFABC6E0;
     public static final int VANADIUM=0xFF8694AB;
     public static final int BORON=0xFF74564D;
+    public static final int FLUORITE=0xFF85DDB4;
     public static final int BATTERY_ALLOY=0xFF827D9B;
     public static final int LITHIUM=0xFFDCE8EA;
     private MetalTints() {}

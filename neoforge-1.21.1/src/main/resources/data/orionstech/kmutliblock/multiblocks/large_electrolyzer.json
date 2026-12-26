@@ -1,0 +1,30 @@
+{
+  "display_name": "대형 전해 분리기",
+  "machine_nbt": "orionstech:large_electrolyzer",
+  "casing": "orionstech:high_current_safety_casing",
+  "heat_capacity": 10000,
+  "controller_offset": [2, 1, 0],
+  "layers": [
+    ["AAAAA", "AAAAA", "AAAAA", "AAAAA"],
+    ["AA#AA", "ABBBA", "ABBBA", "AAAAA"],
+    ["AAAAA", "ABBBA", "ABBBA", "AAAAA"]
+  ],
+  "keys": {
+    "A": {"blocks": ["orionstech:high_current_safety_casing"]},
+    "B": {"blocks": ["orionstech:electrolytic_cell"]},
+    "#": {"controller": true}
+  },
+  "parts": {
+    "replaceable_keys": ["A"],
+    "allowed": [
+      "item_input", "item_output", "fluid_input", "fluid_output",
+      "energy_input", "heat_hatch", "parallel_hatch"
+    ],
+    "minimum_blocks": {"A": 5},
+    "minimum": {"energy_input": 1},
+    "maximum": {"parallel_hatch": 1}
+  },
+  "variables": {
+    "large_electrolyzer_tier": {"type": "int", "default": -1}
+  }
+}

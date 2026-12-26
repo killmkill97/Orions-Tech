@@ -1,12 +1,10 @@
 package dev.oriontech.neoforge.heat;
 
 import dev.oriontech.neoforge.registry.ModMenus;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -31,13 +29,13 @@ public final class HeatMonitor extends Item {
     private void open(Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer server)) return;
         ItemStack stack = server.getItemInHand(hand);
-        var catalog = new java.util.TreeMap<String, Coolants.Properties>();
-        Coolants.entries().forEach((fluid, stats) -> catalog.put(BuiltInRegistries.FLUID.getKey(fluid).toString(), stats));
-        if (catalog.isEmpty() || catalog.size() > 1024) {
+        var snapshot = CoolantCatalog.snapshot();
+        var catalog = snapshot.values();
+        if (catalog.isEmpty()) {
             server.displayClientMessage(net.minecraft.network.chat.Component.translatable("monitor.orionstech.catalog_error"), true);
             return;
         }
-        String fallback = catalog.containsKey("minecraft:water") ? "minecraft:water" : catalog.firstKey();
+        String fallback = catalog.containsKey("minecraft:water") ? "minecraft:water" : catalog.keySet().iterator().next();
         var saved = HeatPlan.decode(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getString(SETTINGS));
         HeatPlan plan = saved == null ? HeatPlan.initial(fallback) : catalog.containsKey(saved.fluid()) ? saved
                 : new HeatPlan(fallback, saved.pipes(), saved.sources(), saved.sinks());
@@ -47,12 +45,7 @@ public final class HeatMonitor extends Item {
             buffer.writeEnum(hand);
             buffer.writeUUID(session);
             buffer.writeUtf(plan.encode(), HeatPlan.MAX_LENGTH);
-            buffer.writeVarInt(catalog.size());
-            catalog.forEach((key, stats) -> {
-                buffer.writeUtf(key, 256);
-                buffer.writeDouble(stats.conductivity()).writeDouble(stats.specificHeat());
-                buffer.writeDouble(stats.minimum()).writeDouble(stats.maximum()).writeDouble(stats.failure());
-            });
+            CoolantCatalog.CODEC.encode(buffer, snapshot);
         });
     }
 
@@ -81,12 +74,8 @@ public final class HeatMonitor extends Item {
         }
 
         private static Map<String, Coolants.Properties> readCatalog(RegistryFriendlyByteBuf b) {
-            int count = b.readVarInt();
-            if (count <= 0 || count > 1024) throw new IllegalArgumentException("Invalid coolant catalog");
-            var result = new LinkedHashMap<String, Coolants.Properties>();
-            for (int i = 0; i < count; i++)
-                result.put(b.readUtf(256), new Coolants.Properties(b.readDouble(), b.readDouble(),
-                        b.readDouble(), b.readDouble(), b.readDouble()));
+            var result = CoolantCatalog.CODEC.decode(b).values();
+            if (result.isEmpty()) throw new IllegalArgumentException("Empty coolant catalog");
             return result;
         }
 

@@ -9,11 +9,7 @@
   "textures": {
     "particle": "#casing",
     "casing": "spaced_core:block/casing/space_casing",
-    "frame": "minecraft:block/gray_concrete",
-    "glass": "minecraft:block/black_concrete",
-    "radar": "minecraft:block/diamond_block",
-    "lamp": "minecraft:block/sea_lantern",
-    "trace": "minecraft:block/cyan_concrete"
+    "overlay": "orionstech:block/deep_space_transceiver"
   },
   "elements": [
     {
@@ -47,192 +43,13 @@
       }
     },
     {
-      "from": [1, 2, -0.012],
-      "to": [15, 14, 0],
+      "from": [0, 0, -0.02],
+      "to": [16, 16, 0],
       "faces": {
         "north": {
-          "texture": "#frame",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [2, 3, -0.024],
-      "to": [14, 13, 0],
-      "faces": {
-        "north": {
-          "texture": "#glass",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [6, 4, -0.036],
-      "to": [10, 5, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [6, 11, -0.036],
-      "to": [10, 12, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [4, 6, -0.036],
-      "to": [5, 10, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [11, 6, -0.036],
-      "to": [12, 10, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [5, 5, -0.036],
-      "to": [6, 6, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [5, 10, -0.036],
-      "to": [6, 11, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [10, 5, -0.036],
-      "to": [11, 6, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [10, 10, -0.036],
-      "to": [11, 11, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [4, 7.75, -0.036],
-      "to": [12, 8.25, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [7.75, 4, -0.036],
-      "to": [8.25, 12, 0],
-      "faces": {
-        "north": {
-          "texture": "#trace",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [7, 7, -0.048],
-      "to": [8, 8, 0],
-      "faces": {
-        "north": {
-          "texture": "#radar",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [6, 8, -0.048],
-      "to": [7, 9, 0],
-      "faces": {
-        "north": {
-          "texture": "#radar",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [5, 9, -0.048],
-      "to": [6, 10, 0],
-      "faces": {
-        "north": {
-          "texture": "#radar",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [4, 10, -0.048],
-      "to": [5, 11, 0],
-      "faces": {
-        "north": {
-          "texture": "#radar",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [9, 6, -0.06],
-      "to": [10, 7, 0],
-      "faces": {
-        "north": {
-          "texture": "#lamp",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [12, 11, -0.06],
-      "to": [13, 12, 0],
-      "faces": {
-        "north": {
-          "texture": "#lamp",
-          "uv": [0, 0, 16, 16]
-        }
-      }
-    },
-    {
-      "from": [2, 2, -0.06],
-      "to": [6, 2.5, 0],
-      "faces": {
-        "north": {
-          "texture": "#radar",
-          "uv": [0, 0, 16, 16]
+          "texture": "#overlay",
+          "uv": [0, 0, 16, 16],
+          "cullface": "north"
         }
       }
     }

@@ -26,12 +26,27 @@ public final class RocketCargoContainer implements Container {
         this.allowExtract = allowExtract;
     }
 
-    private IItemHandler insertHandler() {
-        return rocket.cargoItemHandler(allowInsert.getAsBoolean());
+    private IItemHandler extractHandler() {
+        return rocket.cargoItemHandler(false);
     }
 
-    private IItemHandler extractHandler() {
-        return rocket.cargoItemHandler(!allowExtract.getAsBoolean());
+    boolean mayTake(int slot) {
+        ItemStack existing = getItem(slot);
+        return allowExtract.getAsBoolean() && !rocket.cargoLocked()
+                && !existing.isEmpty() && rocket.freight.mayUnload(existing, null);
+    }
+
+    // Vanilla merges stacks in place, including during shift-click. Limit the final
+    // count before it splits the cursor stack, charging only for newly added items.
+    int placementLimit(int slot, ItemStack stack) {
+        if (slot < 0 || slot >= getContainerSize() || stack.isEmpty()) return 0;
+        ItemStack existing = getItem(slot);
+        boolean merge = ItemStack.isSameItemSameComponents(existing, stack);
+        int current = merge ? existing.getCount() : 0;
+        if (!allowInsert.getAsBoolean() || rocket.cargoLocked()) return current;
+        if (!merge && !existing.isEmpty() && !mayTake(slot)) return 0;
+        int space = Math.min(getMaxStackSize(), stack.getMaxStackSize()) - current;
+        return space <= 0 ? current : current + (int) rocket.freight.allow(stack, null, space);
     }
 
     @Override
@@ -69,12 +84,13 @@ public final class RocketCargoContainer implements Container {
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (slot < 0 || slot >= getContainerSize()) return;
-        if (allowExtract.getAsBoolean()) {
-            extractHandler().extractItem(slot, Integer.MAX_VALUE, false);
-        }
-        if (allowInsert.getAsBoolean() && !stack.isEmpty()) {
-            insertHandler().insertItem(slot, stack.copy(), false);
-        }
+        // This is an absolute slot replacement, not an extraction followed by a new load.
+        ItemStack existing = getItem(slot);
+        if (!existing.isEmpty() && (stack.getCount() < existing.getCount()
+                || !ItemStack.isSameItemSameComponents(existing, stack)) && !mayTake(slot)) return;
+        if (!stack.isEmpty() && stack.getCount() > placementLimit(slot, stack)) return;
+        rocket.setCargoItem(slot, stack);
+        rocket.freight.activity();
     }
 
     @Override
@@ -98,9 +114,8 @@ public final class RocketCargoContainer implements Container {
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return allowInsert.getAsBoolean()
-                && slot >= 0
-                && slot < getContainerSize()
-                && !stack.isEmpty();
+        ItemStack existing = getItem(slot);
+        int current = ItemStack.isSameItemSameComponents(existing, stack) ? existing.getCount() : 0;
+        return placementLimit(slot, stack) > current;
     }
 }

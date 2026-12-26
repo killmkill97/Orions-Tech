@@ -205,15 +205,15 @@ public final class OpticalNetworks {
     }
 
     private void transfer(ServerLevel level, Network net, Map<BlockPos, Set<BlockPos>> routes) {
-        var inputs = new ArrayList<Endpoint>();
-        var outputs = new ArrayList<Endpoint>();
+        var sources = new ArrayList<Endpoint>();
+        var destinations = new ArrayList<Endpoint>();
         for (var entry : net.hatches.entrySet()) {
             var pos = entry.getKey();
             var entity = level.hasChunkAt(pos) ? level.getBlockEntity(pos) : null;
             if (entity instanceof DataAccessHatch.Entity port && !port.isRemoved()) {
                 boolean supplies = port.output();
-                if (entry.getValue().contains(supplies ? PipePort.INPUT : PipePort.OUTPUT) && port.capacity() > 0)
-                    (supplies ? inputs : outputs).add(new Endpoint(port.node(), port));
+                if (entry.getValue().contains(supplies ? PipePort.OUTPUT : PipePort.INPUT) && port.capacity() > 0)
+                    (supplies ? sources : destinations).add(new Endpoint(port.node(), port));
                 continue;
             }
             if (!(entity instanceof ItemBusBlockEntity bus)
@@ -226,33 +226,33 @@ public final class OpticalNetworks {
             var storage = level.getCapability(RduCapabilities.BLOCK, pos, null);
             if (storage == null || storage.capacity() <= 0) continue;
             var endpoint = new Endpoint(pos, storage);
-            if (entry.getValue().contains(PipePort.INPUT)) inputs.add(endpoint);
-            if (entry.getValue().contains(PipePort.OUTPUT)) outputs.add(endpoint);
+            if (entry.getValue().contains(PipePort.OUTPUT)) sources.add(endpoint);
+            if (entry.getValue().contains(PipePort.INPUT)) destinations.add(endpoint);
         }
-        if (outputs.isEmpty()) return;
-        for (var source : inputs) {
-            var input = source.storage();
-            var data = input.contents().orElse(null);
+        if (destinations.isEmpty()) return;
+        for (var source : sources) {
+            var sender = source.storage();
+            var data = sender.contents().orElse(null);
             if (data == null || data.amount() == 0) continue;
-            int start = net.cursor % outputs.size();
-            for (int i = 0; i < outputs.size() && data.amount() > 0; i++) {
-                int index = (start + i) % outputs.size();
-                var destination = outputs.get(index);
+            int start = net.cursor % destinations.size();
+            for (int i = 0; i < destinations.size() && data.amount() > 0; i++) {
+                int index = (start + i) % destinations.size();
+                var destination = destinations.get(index);
                 if (loopsBack(routes, source.pos(), destination.pos())) continue;
-                var output = destination.storage();
+                var receiver = destination.storage();
                 long offer = data.amount();
-                if (input instanceof DataAccessHatch.Entity port && output instanceof RduCapabilities.Hatch)
-                    offer = Math.min(offer, port.allowance(output));
+                if (sender instanceof DataAccessHatch.Entity port && receiver instanceof RduCapabilities.Hatch)
+                    offer = Math.min(offer, port.allowance(receiver));
                 if (offer <= 0) continue;
-                long accepted = output.insert(data.withAmount(offer), true);
+                long accepted = receiver.insert(data.withAmount(offer), true);
                 if (accepted <= 0) continue;
-                long extracted = input.extract(data.withAmount(accepted), false);
+                long extracted = sender.extract(data.withAmount(accepted), false);
                 if (extracted <= 0) continue;
-                long moved = output.insert(data.withAmount(extracted), false);
+                long moved = receiver.insert(data.withAmount(extracted), false);
                 if (moved < extracted) {
                     var refund = data.withAmount(extracted - moved);
-                    if (input instanceof DataAccessHatch.Entity port) port.refund(refund);
-                    else input.insert(refund, false);
+                    if (sender instanceof DataAccessHatch.Entity port) port.refund(refund);
+                    else sender.insert(refund, false);
                 }
                 if (moved > 0) {
                     routes.computeIfAbsent(source.pos(), key -> new HashSet<>()).add(destination.pos());

@@ -2,7 +2,12 @@
   "replace": false,
   "values": [
     "orionstech:space_oxygen",
+    "orionstech:xenon",
     "orionstech:carbon_monoxide",
+    "orionstech:methane",
+    "orionstech:hydrogen_fluoride",
+    "orionstech:r_22",
+    "orionstech:tetrafluoroethylene",
     "orionstech:dimethyl_ether",
     "orionstech:nitrous_oxide",
     "orionstech:isobutene",

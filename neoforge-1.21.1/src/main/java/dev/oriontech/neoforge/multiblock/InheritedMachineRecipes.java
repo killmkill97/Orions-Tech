@@ -1,14 +1,19 @@
 package dev.oriontech.neoforge.multiblock;
 
 import dev.kmutliblock.block.entity.ApiMachineControllerBlockEntity;
+import dev.kmutliblock.block.entity.ItemBusBlockEntity;
+import dev.kmutliblock.block.entity.FluidHatchBlockEntity;
 import dev.kmutliblock.recipe.MultiblockRecipe;
 import dev.kmutliblock.recipe.MultiblockRecipeRegistry;
+import dev.oriontech.neoforge.heat.ThermalBody;
+import dev.oriontech.neoforge.machine.ParallelCosts;
 import dev.oriontech.neoforge.machine.MachineKind;
 import dev.oriontech.neoforge.machine.PowerTier;
 import dev.oriontech.neoforge.machine.ProcessingRecipe;
 import dev.oriontech.neoforge.machine.ProcessingRecipes;
 import dev.oriontech.neoforge.registry.ModLargeChemicalReactor;
 import dev.oriontech.neoforge.registry.ModMetalForming;
+import dev.oriontech.neoforge.registry.ModLargeElectrolyzer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +34,7 @@ public final class InheritedMachineRecipes {
     private static Map<ResourceLocation, ProcessingRecipe> sources = Map.of();
 
     public static boolean isInherited(MultiblockRecipe recipe) {
-        return ModMetalForming.ID.equals(recipe.multiblockId()) && sources.containsKey(recipe.id())
+        return (ModMetalForming.ID.equals(recipe.multiblockId()) || ModLargeElectrolyzer.ID.equals(recipe.multiblockId())) && sources.containsKey(recipe.id())
                 || CATEGORY.equals(recipe.category()) && ModLargeChemicalReactor.ID.equals(recipe.multiblockId());
     }
 
@@ -45,7 +50,12 @@ public final class InheritedMachineRecipes {
         return adapt(recipe, ModMetalForming.ID, mode.id(), mode.id());
     }
 
+    public static MultiblockRecipe electrolyzer(ProcessingRecipe recipe) {
+        return adapt(recipe, ModLargeElectrolyzer.ID, MachineKind.ELECTROLYZER.id(), "from_single");
+    }
+
     private static MultiblockRecipe adapt(ProcessingRecipe recipe, ResourceLocation machine, String category, String path) {
+        boolean electrolyzer = ModLargeElectrolyzer.ID.equals(machine);
         var id = machine.withSuffix("/" + path + "/" + recipe.id());
         // The registry shows representative IDs. Input matching uses the original alternatives and tags.
         var items = recipe.itemsIn().stream().flatMap(input -> java.util.stream.Stream.concat(
@@ -60,7 +70,9 @@ public final class InheritedMachineRecipes {
                 recipe.fluidsOut().stream().map(stack ->
                         new MultiblockRecipe.FluidOutput(BuiltInRegistries.FLUID.getKey(stack.getFluid()), stack.getAmount())).toList(),
                 recipe.duration(), recipe.fePerTick(), "orionstech:recipe_multiblock/start",
-                "orionstech:recipe_multiblock/tick", "", "", "", null, -1, recipe.parallelCosts());
+                "orionstech:recipe_multiblock/tick", "", "", "", null, -1,
+                electrolyzer ? ModLargeElectrolyzer.HEAT_PER_TICK * ThermalBody.UNIT : -1,
+                electrolyzer ? ParallelCosts.FIXED : recipe.parallelCosts());
     }
 
     public static void rebuild(RecipeManager manager) {
@@ -68,6 +80,11 @@ public final class InheritedMachineRecipes {
         var originals = new LinkedHashMap<ResourceLocation, ProcessingRecipe>();
         for (var source : ProcessingRecipes.forMachine(MachineKind.CHEMICAL_REACTOR, manager, false)) {
             var entry = adapt(source);
+            entries.put(entry.id(), entry);
+            originals.put(entry.id(), source);
+        }
+        for (var source : ProcessingRecipes.forMachine(MachineKind.ELECTROLYZER, manager, false)) {
+            var entry = electrolyzer(source);
             entries.put(entry.id(), entry);
             originals.put(entry.id(), source);
         }
@@ -81,6 +98,31 @@ public final class InheritedMachineRecipes {
         sources = Map.copyOf(originals);
         MetalForming.rebuild(entries.values());
         MultiblockRecipeRegistry.replaceInherited(entries);
+    }
+
+    // Skip expensive inventory and output simulations for absent ingredients. The full matcher
+    // still handles quantities, alternative inputs, catalysts, and parallel reservations.
+    public static List<MultiblockRecipe> electrolyzerCandidates(List<ItemBusBlockEntity> buses,
+                                                               List<FluidHatchBlockEntity> hatches) {
+        var items = new ArrayList<ItemStack>();
+        for (var bus : buses) for (var slot : bus.storedItems()) items.add(slot.getValue());
+        var fluids = new ArrayList<FluidStack>();
+        for (var hatch : hatches) {
+            var stack = hatch.storedFluid();
+            if (!stack.isEmpty()) fluids.add(stack);
+        }
+        var candidates = new ArrayList<MultiblockRecipe>();
+        for (var recipe : MultiblockRecipeRegistry.forMultiblock(ModLargeElectrolyzer.ID)) {
+            var source = source(recipe);
+            if (source != null) {
+                if (!source.itemsIn().isEmpty() && (items.isEmpty()
+                        || items.stream().noneMatch(source.itemsIn().getFirst()::matches))) continue;
+                if (!source.fluidIngredients().isEmpty() && (fluids.isEmpty()
+                        || fluids.stream().noneMatch(source.fluidIngredients().getFirst()::matches))) continue;
+            }
+            candidates.add(recipe);
+        }
+        return candidates;
     }
 
     private static final String ROLLED_ITEMS = "orionstech_lcr_rolled_items";
@@ -111,8 +153,10 @@ public final class InheritedMachineRecipes {
         }
         if (!source.chanceFluids().isEmpty()) {
             var rolled = new ListTag();
-            for (var chance : source.chanceFluids())
-                if (level.random.nextDouble() < chance.chance()) rolled.add(chance.stack().save(level.registryAccess()));
+            for (int lane = 0; lane < controller.batchParallel(); lane++) {
+                for (var chance : source.chanceFluids())
+                    if (level.random.nextDouble() < chance.chance()) rolled.add(chance.stack().save(level.registryAccess()));
+            }
             data.put(ROLLED_FLUIDS, rolled);
         }
     }
@@ -134,8 +178,11 @@ public final class InheritedMachineRecipes {
 
     public static List<FluidStack> fluids(ApiMachineControllerBlockEntity controller, MultiblockRecipe recipe) {
         var source = source(recipe);
-        if (source.chanceFluids().isEmpty()) return source.fluidsOut();
-        var result = new ArrayList<>(source.fluidsOut());
+        int copies = controller.batchParallel();
+        var outputs = copies == 1 ? source.fluidsOut() : source.fluidsOut().stream()
+                .map(s -> s.copyWithAmount(Math.multiplyExact(s.getAmount(), copies))).toList();
+        if (source.chanceFluids().isEmpty()) return outputs;
+        var result = new ArrayList<>(outputs);
         if (controller.currentRecipeId().equals(recipe.id().toString())) {
             var list = controller.getPersistentData().getList(ROLLED_FLUIDS, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++)

@@ -83,6 +83,7 @@ public final class NFClientEvents {
                     || path.startsWith("energy_input_hatch_") || path.startsWith("energy_output_hatch_")
                     || path.startsWith("laser_input_hatch_") || path.startsWith("laser_output_hatch_")
                     || path.equals("data_access_input_hatch") || path.equals("data_access_output_hatch") || path.equals("snet_hatch")
+                    || path.equals("active_crafting_module")
                     || path.equals("heat_hatch") || path.startsWith("pressure_input_hatch_") || path.startsWith("pressure_output_hatch_")
                     || path.startsWith("laser_collector_input_hatch_")
                     || path.startsWith("parallel_hatch_") || path.equals("redstone_control_hatch") || path.equals("configuration_hatch");

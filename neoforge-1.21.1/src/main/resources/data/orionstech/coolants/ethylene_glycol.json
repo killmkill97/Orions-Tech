@@ -1,0 +1,7 @@
+{
+  "fluid": "orionstech:ethylene_glycol",
+  "thermal_conductivity": 0.25,
+  "specific_heat_capacity": 2.38,
+  "minimum_temperature": -13,
+  "maximum_temperature": 197
+}

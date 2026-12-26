@@ -1,13 +1,14 @@
 package dev.spacedcore.rocket;
 
-/** Tick-based vertical flight; one fuel unit is half a millibucket. */
+/** Vertical motion treats available fuel and the cost of one burn in the same units. */
 public final class RocketFlight {
-    public static final int BLOCKS_PER_ENGINE = 15;
+    public static final int BLOCKS_PER_ENGINE = 30;
     public static final int TANK_CAPACITY = 16_000;
     public static final int LOADER_CAPACITY = 64_000;
     /** Fuel is stored internally as half-millibucket units: 2,000 units equal 1 bucket. */
     public static final long FUEL_UNITS_PER_WEIGHT_BLOCK = 2_000L;
     public static final double TARGET_Y = 2000.0;
+    public static final int ASCENT_TICKS = 20 * 20;
     public static final double GRAVITY = 0.04;
     public static final double THRUST = 0.12;
     public static final double NET_ACCELERATION = THRUST - GRAVITY;
@@ -19,6 +20,24 @@ public final class RocketFlight {
     public record Step(double velocity, long fuelUnits, Phase phase, boolean burning) {}
 
     private RocketFlight() {}
+
+    /** All launch modes ease away from the pad and level off before cruise or descent. */
+    static double ascentY(double start, double target, int ticks) {
+        if (ticks >= ASCENT_TICKS) return target;
+        double t = ticks / (double) ASCENT_TICKS;
+        return start + (target - start) * t * t * (3 - 2 * t);
+    }
+
+    /** Recover the closest preceding tick for rockets saved before the shared launch clock. */
+    static int resumeAscent(double start, double target, double current) {
+        int low = 0, high = ASCENT_TICKS;
+        while (low + 1 < high) {
+            int mid = (low + high) / 2;
+            if (ascentY(start, target, mid) <= current) low = mid;
+            else high = mid;
+        }
+        return low;
+    }
 
     /** Logarithmic ease-in: starts gently and approaches full movement near the end. */
     public static double logarithmicEaseIn(double progress) {
@@ -34,62 +53,57 @@ public final class RocketFlight {
     }
 
     public static boolean canLift(int blocks, int engines) {
-        return blocks > 0 && engines > 0 && blocks <= (long) engines * BLOCKS_PER_ENGINE;
+        return blocks > 0 && blocks <= RocketGravity.liftLimit(engines, false, RocketGravity.EARTH);
     }
 
-    /** Returns the whole-block weight contributed by the current fuel load. */
-    public static int fuelWeightBlocks(long fuelUnits) {
-        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, fuelUnits) / FUEL_UNITS_PER_WEIGHT_BLOCK);
+    // Fuel and oxidizer use half and quarter millibuckets respectively.
+    private static final long QUARTERS_PER_BLOCK = 2 * FUEL_UNITS_PER_WEIGHT_BLOCK * RocketGravity.EARTH;
+
+    public static int propellantWeightBlocks(long fuelUnits, int oxidizerUnits) {
+        return propellantWeightBlocks(fuelUnits, oxidizerUnits, 0);
     }
 
-    /** Combines the structural block count with the fuel's one-block-per-bucket weight. */
-    public static int totalWeightBlocks(int blocks, long fuelUnits) {
-        long structuralBlocks = Math.max(0, blocks);
-        return (int) Math.min(Integer.MAX_VALUE, structuralBlocks + fuelWeightBlocks(fuelUnits));
+    static int propellantWeightBlocks(long fuelUnits, int oxidizerUnits, int fraction) {
+        long fuel = Math.max(0, fuelUnits * RocketGravity.EARTH - fraction);
+        long oxygen = Math.max(0, (long) oxidizerUnits * RocketGravity.EARTH - fraction);
+        return (int) ((2 * fuel + oxygen) / QUARTERS_PER_BLOCK);
     }
 
-    public static boolean canLift(int blocks, int engines, long fuelUnits) {
-        return canLift(totalWeightBlocks(blocks, fuelUnits), engines);
+    public static double maximumFlightSeconds(int structuralBlocks, int engines, long fuelUnits, int oxidizerUnits) {
+        return maximumFlightSeconds(structuralBlocks, RocketGravity.liftLimit(engines, false, RocketGravity.EARTH),
+                fuelUnits, oxidizerUnits, 0, RocketGravity.EARTH);
     }
 
-    /**
-     * Returns the maximum powered flight time for the current structural and
-     * fuel load.  Fuel consumption is the same one-unit-per-weight-block rule
-     * used by {@link #step}; the calculation also accounts for the fuel weight
-     * dropping by one block for every bucket that is burned.
-     */
-    public static double maximumFlightSeconds(int structuralBlocks, int engines, long fuelUnits) {
-        long fuel = Math.max(0L, fuelUnits);
-        if (fuel <= 0L || !canLift(structuralBlocks, engines, fuel)) {
-            return 0.0D;
-        }
-
-        long ticks = 0L;
-        int safety = 0;
-        while (fuel > 0L && safety++ < 1_000_000) {
-            int weight = totalWeightBlocks(structuralBlocks, fuel);
-            if (weight <= 0) {
-                break;
-            }
-            long fuelBucketStart = (long) fuelWeightBlocks(fuel) * FUEL_UNITS_PER_WEIGHT_BLOCK;
-            long unitsUntilWeightDrop = fuel - fuelBucketStart + 1L;
-            long ticksUntilEmpty = (fuel + weight - 1L) / weight;
-            long ticksUntilDrop = (unitsUntilWeightDrop + weight - 1L) / weight;
-            long stepTicks = Math.max(1L, Math.min(ticksUntilEmpty, ticksUntilDrop));
-            ticks += stepTicks;
-            long consumed = stepTicks >= (fuel + weight - 1L) / weight
-                    ? fuel
-                    : stepTicks * (long) weight;
-            fuel -= consumed;
+    /** Skip runs of identical weight. Each burn removes two fuel quarters and one oxygen quarter per unit. */
+    static double maximumFlightSeconds(int structuralBlocks, int liftLimit, long fuelUnits, int oxidizerUnits,
+                                       int fraction, int gravity) {
+        long available = Math.min(fuelUnits, oxidizerUnits) * RocketGravity.EARTH - fraction;
+        if (available <= 0 || structuralBlocks <= 0) return 0;
+        long quarters = (2 * fuelUnits + oxidizerUnits) * RocketGravity.EARTH - 3L * fraction;
+        if (structuralBlocks + quarters / QUARTERS_PER_BLOCK > liftLimit) return 0;
+        long ticks = 0;
+        while (available > 0) {
+            long cost = (structuralBlocks + quarters / QUARTERS_PER_BLOCK) * gravity;
+            long untilDrop = (quarters % QUARTERS_PER_BLOCK) / (3 * cost) + 1;
+            long batch = Math.min(untilDrop, Math.ceilDiv(available, cost));
+            ticks += batch;
+            long burned = Math.min(available, batch * cost);
+            available -= burned;
+            quarters -= 3 * burned;
         }
         return ticks / 20.0D;
     }
 
-    public static Step step(double y, double velocity, double groundY, int blocks, long fuelUnits, Phase phase) {
+    static Step step(double y, double velocity, double groundY, long burnCost, long fuelUnits, Phase phase,
+                     double launchY, int ascentTicks) {
         if (phase == Phase.READY || phase == Phase.LANDED) {
             return new Step(0, fuelUnits, phase, false);
         }
-        if (phase == Phase.ASCENDING && (y >= TARGET_Y || fuelUnits <= 0)) {
+        if (phase == Phase.ASCENDING) {
+            if (y < TARGET_Y && fuelUnits > 0 && burnCost > 0) {
+                double nextY = ascentY(launchY, TARGET_Y, ascentTicks);
+                return new Step(nextY - y, Math.max(0L, fuelUnits - burnCost), phase, true);
+            }
             phase = Phase.COASTING;
         }
         double distance = Math.max(0, y - groundY);
@@ -98,14 +112,7 @@ public final class RocketFlight {
             phase = Phase.BRAKING;
         }
         double thrust = 0;
-        if (phase == Phase.ASCENDING) {
-            double ascentProgress = Math.clamp(
-                    distance / Math.max(1.0D, TARGET_Y - groundY), 0.0D, 1.0D
-            );
-            // Keep enough thrust to lift on the first tick, then ramp up on a
-            // logarithmic curve instead of applying the full force instantly.
-            thrust = THRUST * (0.4D + 0.6D * logarithmicEaseIn(ascentProgress));
-        } else if (phase == Phase.BRAKING) {
+        if (phase == Phase.BRAKING) {
             // Reserve thrust headroom for discrete ticks and changes in terrain height.
             double desired = -Math.max(0.05, Math.sqrt(2 * LANDING_ACCELERATION * Math.max(0, distance - 0.75)));
             double approach = Math.clamp(1.0D - distance
@@ -113,10 +120,10 @@ public final class RocketFlight {
             double easing = 0.35D + 0.65D * logarithmicEaseIn(approach);
             thrust = Math.clamp(desired - (velocity - GRAVITY), 0, THRUST) * easing;
         }
-        boolean burning = thrust > 0 && fuelUnits > 0 && blocks > 0;
+        boolean burning = thrust > 0 && fuelUnits > 0 && burnCost > 0;
         if (burning) {
-            long used = Math.min(fuelUnits, blocks);
-            thrust *= (double) used / blocks;
+            long used = Math.min(fuelUnits, burnCost);
+            thrust *= (double) used / burnCost;
             fuelUnits -= used;
         } else {
             thrust = 0;

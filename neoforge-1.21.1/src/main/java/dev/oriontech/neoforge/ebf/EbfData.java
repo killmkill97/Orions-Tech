@@ -12,7 +12,7 @@ import java.util.*;
 public final class EbfData {
     private static volatile Map<ResourceLocation,Integer> coils=Map.of(),requirements=Map.of();
     private static volatile List<String> wireRecipes=List.of();
-    private static volatile Set<ResourceLocation> reagentRecipes = Set.of();
+    private static volatile Map<ResourceLocation,Boolean> smeltingRestrictions = Map.of();
     public record Coil(ResourceLocation block, int grade) {}
     public record Display(dev.kmutliblock.recipe.MultiblockRecipe recipe,int grade,boolean restrictInputSmelting,ResourceLocation coilBlock,List<Coil> options){
         public Component coilName() {
@@ -20,10 +20,12 @@ public final class EbfData {
         }
     }
     private static boolean restrictInputSmelting(JsonObject recipe) {
-        return !recipe.has("restrict_input_smelting") || recipe.get("restrict_input_smelting").getAsBoolean();
+        // Direct TMC alloy recipes must not lock their individual ingredients by default.
+        return recipe.has("restrict_input_smelting") ? recipe.get("restrict_input_smelting").getAsBoolean()
+                : EbfRuntime.ID.toString().equals(recipe.get("multiblock").getAsString());
     }
-    public static boolean restrictInputSmelting(ResourceLocation recipe) {
-        return !reagentRecipes.contains(EbfGasRecipes.original(recipe));
+    public static boolean restrictInputSmelting(dev.kmutliblock.recipe.MultiblockRecipe recipe) {
+        return smeltingRestrictions.getOrDefault(EbfGasRecipes.original(recipe.id()), EbfRuntime.ID.equals(recipe.multiblockId()));
     }
     private static volatile List<Display> clientRecipes;
     public static List<String> wireRecipes() {
@@ -67,18 +69,21 @@ public final class EbfData {
         if(clientRecipes!=null)return clientRecipes;
         try{
             var bundled=new ArrayList<Display>();
-            for(String name:List.of("aluminum","silicon","silicon_boule","solder_alloy","stainless_steel","kanthal","nichrome","hot_titanium","tungsten","inconel_718","chromoly_steel","magnalium","nickel_aluminide",
+            for(String name:List.of("aluminum","silicon","silicon_boule","solder_alloy","stainless_steel","kanthal","nichrome","hot_titanium","inconel_718","chromoly_steel","magnalium","nickel_aluminide",
                     "duralumin","titanium_palladium","aluminum_bronze","silumin","naval_brass","manganese_steel")){
-                var recipe=bundledRecipe(name);if(recipe!=null)bundled.add(recipe);
+                var recipe=bundledRecipe(EbfRuntime.ID,name);if(recipe!=null)bundled.add(recipe);
+            }
+            for(String name:List.of("tungsten","tungsten_steel")){
+                var recipe=bundledRecipe(EbfRuntime.TMC,name);if(recipe!=null)bundled.add(recipe);
             }
             return List.copyOf(bundled);
         }catch(java.io.IOException error){throw new IllegalStateException(error);}
     }
-    private static Display bundledRecipe(String name)throws java.io.IOException{
-        try(var stream=EbfData.class.getResourceAsStream("/data/orionstech/kmutliblock/recipes/electric_blast_furnace/"+name+".json")){
+    private static Display bundledRecipe(ResourceLocation machine,String name)throws java.io.IOException{
+        try(var stream=EbfData.class.getResourceAsStream("/data/orionstech/kmutliblock/recipes/"+machine.getPath()+"/"+name+".json")){
             if(stream==null)return null;
             var o=JsonParser.parseReader(new java.io.InputStreamReader(stream,java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            var id=ResourceLocation.parse("orionstech:electric_blast_furnace/"+name);
+            var id=machine.withSuffix("/"+name);
             return new Display(dev.kmutliblock.recipe.MultiblockRecipeJsonReloadListener.parseRecipe(id,o),o.get("required_coil_grade").getAsInt(),restrictInputSmelting(o), null,List.of());
         }
     }
@@ -117,7 +122,8 @@ public final class EbfData {
     };}
     public static SimpleJsonResourceReloadListener recipeListener(){return new SimpleJsonResourceReloadListener(new Gson(),"kmutliblock/recipes"){
         @Override protected void apply(Map<ResourceLocation,JsonElement> json,ResourceManager manager,ProfilerFiller profiler){requirements=parseRequirements(json);
-            reagentRecipes=requirements.keySet().stream().filter(id -> !restrictInputSmelting(json.get(id).getAsJsonObject())).collect(java.util.stream.Collectors.toUnmodifiableSet());
+            smeltingRestrictions=requirements.keySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                    id -> id, id -> restrictInputSmelting(json.get(id).getAsJsonObject())));
             wireRecipes=requirements.keySet().stream().sorted().map(id->{var copy=json.get(id).getAsJsonObject().deepCopy();copy.addProperty("_id",id.toString());return copy.toString();}).toList();}
     };}
     private EbfData(){}

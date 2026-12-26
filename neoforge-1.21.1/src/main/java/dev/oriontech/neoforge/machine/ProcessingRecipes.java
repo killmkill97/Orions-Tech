@@ -124,9 +124,15 @@ public final class ProcessingRecipes {
             var metal = ore.metal();
             var raw = tagged("raw_materials/" + metal, 1, ore.raw().get());
             crusher.add(rawCrushing("raw_" + metal, raw, ore.crushed().get()));
-            var blocks = List.of("minecraft:", "orionstech:").stream()
-                    .flatMap(ns -> java.util.stream.Stream.of(ns + metal + "_ore", ns + "deepslate_" + metal + "_ore"))
-                    .map(ProcessingRecipes::optionalItem).filter(item -> item != Items.AIR).toList();
+            var blocks = new ArrayList<Item>();
+            for (String ns : List.of("minecraft:", "orionstech:")) {
+                for (String host : List.of("", "deepslate_")) {
+                    var block = optionalItem(ns + host + metal + "_ore");
+                    if (block != Items.AIR) blocks.add(block);
+                }
+            }
+            for (var variant : dev.oriontech.neoforge.registry.ModPlanetOres.ORES)
+                if (variant.metal().equals(metal)) blocks.add(variant.item().get());
             if (!blocks.isEmpty()) crusher.add(rawCrushing("ore/" + metal,
                     new ProcessingRecipe.ItemInput(blocks, List.of(), 1), ore.crushed().get()));
         }

@@ -11,7 +11,7 @@ import java.util.Set;
 /** BlockEntity의 NeoForge persistent data로 사용자가 선택한 정지를 저장한다. */
 public final class MachineWorkControl {
     private static final String KEY="orionstech:work_paused";
-    private static final Set<String> CONTROLLERS=Set.of("large_gas_turbine","large_combustion_generator","air_compressor","fluid_drill","distillation_tower","steam_furnace","coke_oven","electric_blast_furnace","thermobaric_metallurgical_complex","large_metal_forming_complex","large_furnace","mineral_drill","large_mineral_drill","large_chemical_reactor");
+    private static final Set<String> CONTROLLERS=Set.of("large_gas_turbine","large_combustion_generator","air_compressor","fluid_drill","distillation_tower","steam_furnace","coke_oven","electric_blast_furnace","thermobaric_metallurgical_complex","large_metal_forming_complex","large_electrolyzer","large_furnace","mineral_drill","large_mineral_drill","large_chemical_reactor");
     public static boolean supports(BlockEntity be){
         if(be instanceof dev.oriontech.neoforge.battery.TurboChargerBlockEntity)return true;
         if(be instanceof dev.oriontech.neoforge.battery.BatteryBufferBlockEntity)return true;

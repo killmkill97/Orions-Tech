@@ -10,15 +10,20 @@ public final class FluidInputPlan {
     }
 
     public static int[] tagged(List<ProcessingRecipe.FluidInput> inputs, List<net.neoforged.neoforge.fluids.FluidStack> fluids) {
+        return tagged(inputs, fluids, 1);
+    }
+
+    public static int[] tagged(List<ProcessingRecipe.FluidInput> inputs, List<net.neoforged.neoforge.fluids.FluidStack> fluids, int copies) {
         int count = fluids.size();
         int firstTank=1+inputs.size(), sink=firstTank+count;
         int[][] remaining=new int[sink+1][sink+1];
         for(int i=0;i<inputs.size();i++) {
             var input=inputs.get(i);
-            remaining[0][i+1]=input.amount();
+            int amount = input.consumed() ? Math.multiplyExact(input.amount(), copies) : input.amount();
+            remaining[0][i+1]=amount;
             for(int t=0;t<count;t++) {
                 var fluid=fluids.get(t);
-                if(!fluid.isEmpty() && input.matches(fluid)) remaining[i+1][firstTank+t]=input.amount();
+                if(!fluid.isEmpty() && input.matches(fluid)) remaining[i+1][firstTank+t]=amount;
             }
         }
         for(int t=0;t<count;t++) remaining[firstTank+t][sink]=fluids.get(t).getAmount();

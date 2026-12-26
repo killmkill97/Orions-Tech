@@ -6,7 +6,7 @@
     "textures": {
         "particle": "spaced_core:block/casing/space_casing",
         "casing": "spaced_core:block/casing/space_casing",
-        "overlay": "spaced_core:block/machine_front/default"
+        "overlay": "orionstech:block/machine_front/rocket_assembler"
     },
     "connections": {
         "type": "fusion:is_same_block"

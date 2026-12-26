@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:iron_dust",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:hydrochloric_acid",
+      "amount": 500
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:ferric_chloride",
+      "amount": 500
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 200
+}

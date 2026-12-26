@@ -1,6 +1,7 @@
 package dev.oriontech.neoforge.compat.emi;
 
 import dev.kmutliblock.client.CasingCamouflageModel;
+import dev.oriontech.neoforge.client.BronzeHatchModel;
 import dev.oriontech.neoforge.multiblock.StructureSync.Plan;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -39,7 +40,8 @@ final class StructureView implements CasingCamouflageModel.Preview {
             var block=plan.palette().get(i);
             var state=(block==base?selected:block).defaultBlockState();
             states[i]=state;
-            neighbors[i]=!casing().isAir() && renderer.getBlockModel(state) instanceof CasingCamouflageModel
+            var model=renderer.getBlockModel(state);
+            neighbors[i]=!casing().isAir() && (model instanceof CasingCamouflageModel || model instanceof BronzeHatchModel)
                     ? casing() : state;
         }
     }

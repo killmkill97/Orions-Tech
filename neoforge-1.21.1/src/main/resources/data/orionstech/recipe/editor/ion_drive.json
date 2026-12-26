@@ -1,0 +1,30 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 2048,
+  "duration_ticks": 300,
+  "item_inputs": [
+    {
+      "item": "orionstech:inconel_718_frame",
+      "count": 1
+    },
+    {
+      "item": "orionstech:molybdenum_plate",
+      "count": 4
+    },
+    {
+      "item": "orionstech:tungsten_wire",
+      "count": 8
+    },
+    {
+      "tag": "c:circuits/ev",
+      "count": 1
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:ion_drive",
+      "count": 1
+    }
+  ]
+}

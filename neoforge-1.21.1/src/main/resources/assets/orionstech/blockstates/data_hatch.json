@@ -1,6 +1,7 @@
 {
   "multipart": [
-    { "apply": { "model": "orionstech:block/astronomical_casing" } },
+    { "when": { "machine_skin": "!observatory|celestial_control_tower" }, "apply": { "model": "orionstech:block/ev_casing" } },
+    { "when": { "machine_skin": "observatory|celestial_control_tower" }, "apply": { "model": "orionstech:block/astronomical_casing" } },
     { "when": { "facing": "north" }, "apply": { "model": "orionstech:block/space_hatch/data_hatch" } },
     { "when": { "facing": "east" }, "apply": { "model": "orionstech:block/space_hatch/data_hatch", "y": 90 } },
     { "when": { "facing": "south" }, "apply": { "model": "orionstech:block/space_hatch/data_hatch", "y": 180 } },

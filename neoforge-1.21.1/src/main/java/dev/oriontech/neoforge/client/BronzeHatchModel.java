@@ -1,6 +1,6 @@
 package dev.oriontech.neoforge.client;
 
-import dev.kmutliblock.block.entity.CasingCamouflagedHatchBlockEntity;
+import dev.kmutliblock.client.CasingCamouflageModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
@@ -22,9 +22,7 @@ public final class BronzeHatchModel extends BakedModelWrapper<BakedModel> {
     public BronzeHatchModel(BakedModel original){super(original);}
     @Override public ModelData getModelData(BlockAndTintGetter level,BlockPos pos,BlockState state,ModelData data){
         var original=super.getModelData(level,pos,state,data);Casing casing=null;
-        var entity=level.getBlockEntity(pos);
-        var skin=entity instanceof CasingCamouflagedHatchBlockEntity hatch?hatch.multiblockCasingState():
-                entity instanceof dev.oriontech.neoforge.me.MeDeviceEntity device?device.multiblockCasingState():null;
+        var skin=CasingCamouflageModel.hatchCasing(level,pos);
         if(skin!=null&&skin.getBlock()!=state.getBlock()){
             var model=Minecraft.getInstance().getBlockRenderer().getBlockModel(skin);
             casing=new Casing(skin,model,model.getModelData(level,pos,skin,ModelData.EMPTY));

@@ -78,7 +78,7 @@
   "textures": {
     "particle": "orionstech:block/computing_casing",
     "all": "orionstech:block/computing_casing",
-    "overlay": "orionstech:block/machine_front/contoller_front_default1_active"
+    "overlay": "spaced_core:block/machine_front/observatory_front_active"
   },
   "render_type": "minecraft:cutout"
 }

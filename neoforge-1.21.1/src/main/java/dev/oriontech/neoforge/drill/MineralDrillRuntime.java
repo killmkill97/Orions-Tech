@@ -43,7 +43,7 @@ public final class MineralDrillRuntime {
                     int minimum=drill.large()?20:5;if(casings<minimum)return Component.translatable("message.orionstech.drill.casings",minimum,casings);
                     var center=MultiblockValidator.toWorldPos(c.getBlockPos(),facing,structure.controllerOffset(),structure.width()/2,0,structure.depth()/2);
                     MineralChunks.Deposit deposit=null;
-                    if(level.dimension().equals(Level.OVERWORLD)){
+                    if(MineralChunkData.supports(level)){
                         if(previous!=null&&previous.seed()==level.getSeed()&&previous.dimension().equals(level.dimension())&&previous.center().equals(center))deposit=previous.mineral();
                         else deposit=MineralChunkData.get(level).query(level.getSeed(),center.getX()>>4,center.getZ()>>4);
                     }
@@ -128,7 +128,7 @@ public final class MineralDrillRuntime {
         return dev.oriontech.neoforge.redstone.Control.Sample.percent(data.getInt("progress"),data.getInt("duration"));
     }
     public static int status(ApiMachineControllerBlockEntity c){
-        if(!c.isFormed())return 2;if(MachineWorkControl.paused(c))return 7;if(c.getLevel()==null||!c.getLevel().dimension().equals(Level.OVERWORLD))return 8;
+        if(!c.isFormed())return 2;if(MachineWorkControl.paused(c))return 7;if(c.getLevel()==null||!MineralChunkData.supports(c.getLevel()))return 8;
         var mineral=deposit(c);if(mineral==null)return 3;if(BuiltInRegistries.ITEM.get(mineral.ore())==Items.AIR)return 9;int chosen=selected(c);if(chosen<DrillPower.MIN_TIER)return 4;
         var batch=batch(c);int tier=batch==null?chosen:batch.getInt("tier");if(tier<DrillPower.MIN_TIER||tier>maximum(c))return 4;
         if(batch!=null&&room(outputs(c),output(batch))<batch.getInt("count"))return 6;

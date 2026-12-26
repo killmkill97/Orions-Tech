@@ -287,6 +287,7 @@ public final class MultiblockConstructionTerminalItem extends Item {
             case DATA_ACCESS_INPUT -> dev.oriontech.neoforge.registry.ModDataBank.INPUT.get().defaultBlockState();
             case DATA_ACCESS_OUTPUT -> dev.oriontech.neoforge.registry.ModDataBank.OUTPUT.get().defaultBlockState();
             case HEAT -> dev.oriontech.neoforge.heat.Heat.HATCH.get().defaultBlockState();
+            case ACTIVE_CRAFTING -> dev.oriontech.neoforge.me.MeHatches.ACTIVE_MODULE.get().defaultBlockState();
             case PRESSURE_INPUT, PRESSURE_OUTPUT -> dev.oriontech.neoforge.pressure.Pressure.PORTS.stream()
                     .filter(port -> port.role()==role && (range==null || range.contains(port.tier())))
                     .map(port -> port.block().get().defaultBlockState()).findFirst().orElse(null);

@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:superconcentrated_fluorite_ore"
+  },
+  "result": {
+    "id": "orionstech:fluorite_dust",
+    "count": 8
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

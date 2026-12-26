@@ -62,12 +62,12 @@ public final class OpticalDataCable extends NetworkPipe {
         return state.is(NFContent.DATA_HATCH.get()) || state.getBlock() instanceof DataAccessHatch;
     }
 
-    // Directions are relative to the cable. A hatch output supplies a cable input.
+    // Optical ports are named from the attached device: red sends, green receives.
     static PipePort effectivePort(BlockState state, PipePort configured) {
         var explicit = explicitPort(state, configured);
         if (explicit != PipePort.NONE) return explicit;
         if (state.getBlock() instanceof DataAccessHatch hatch)
-            return hatch.output ? PipePort.INPUT : PipePort.OUTPUT;
+            return hatch.output ? PipePort.OUTPUT : PipePort.INPUT;
         return state.is(NFContent.DATA_HATCH.get()) ? PipePort.INPUT : PipePort.NONE;
     }
 

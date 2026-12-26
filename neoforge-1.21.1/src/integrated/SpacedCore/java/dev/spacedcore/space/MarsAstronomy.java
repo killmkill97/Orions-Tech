@@ -18,7 +18,7 @@ public final class MarsAstronomy {
     private static final double MARS_OBLIQUITY = Math.toRadians(25.19D);
     private static final double EARTH_OBLIQUITY = Math.toRadians(23.4392911D);
 
-    private static final List<PlanetSnapshot> PLANETS = SolarSystemCatalog.snapshot().planets().subList(0, 8);
+    private static final List<PlanetSnapshot> PLANETS = SolarSystemCatalog.snapshot().planets();
     private static final PlanetSnapshot MARS = PLANETS.stream()
             .filter(planet -> "mars".equals(planet.name()))
             .findFirst()

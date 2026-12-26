@@ -43,6 +43,24 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class RocketRenderer extends EntityRenderer<RocketEntity> {
     private final Map<RocketEntity, Snapshot> snapshots = new WeakHashMap<>();
 
+    // The 8 px nozzle has a one-pixel rim around its 6 px opening.
+    private static final float ION_RADIUS = 3.0F / 16;
+    private static final float ION_EXIT_Y = 8.0F / 16 - 0.001F;
+
+    // Keep the beam in local space so it follows both pitch and yaw during flight.
+    private static void plume(com.mojang.blaze3d.vertex.VertexConsumer out, org.joml.Matrix4f matrix,
+                              BlockPos engine, float radius, float endRadius, float length, int r, int g, int b, int a) {
+        float x = engine.getX() + 0.5F, z = engine.getZ() + 0.5F, y = engine.getY() + ION_EXIT_Y;
+        for (int i = 0; i < 4; i++) {
+            int dx = i == 0 || i == 3 ? -1 : 1, dz = i < 2 ? -1 : 1;
+            int nx = -dz, nz = dx;
+            out.addVertex(matrix, x + dx * radius, y, z + dz * radius).setColor(r, g, b, a);
+            out.addVertex(matrix, x + nx * radius, y, z + nz * radius).setColor(r, g, b, a);
+            out.addVertex(matrix, x + nx * endRadius, y - length, z + nz * endRadius).setColor(r, g, b, 0);
+            out.addVertex(matrix, x + dx * endRadius, y - length, z + dz * endRadius).setColor(r, g, b, 0);
+        }
+    }
+
     public RocketRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
 
     @Override
@@ -83,6 +101,23 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
             pose.popPose();
         }
         snapshot.renderLayers(true, pose, buffers, random);
+        if (rocket.ionPowered() && rocket.burning()) {
+            var vertices = buffers.getBuffer(RenderType.lightning());
+            var matrix = pose.last().pose();
+            for (BlockPos engine : rocket.enginePositions()) {
+                float time = rocket.tickCount + partialTick + engine.getX() * 3 + engine.getZ() * 7;
+                float r = ION_RADIUS;
+                float x = engine.getX() + 0.5F, z = engine.getZ() + 0.5F, y = engine.getY() + ION_EXIT_Y;
+                vertices.addVertex(matrix, x - r, y, z - r).setColor(75, 218, 255, 234);
+                vertices.addVertex(matrix, x + r, y, z - r).setColor(75, 218, 255, 234);
+                vertices.addVertex(matrix, x + r, y, z + r).setColor(75, 218, 255, 234);
+                vertices.addVertex(matrix, x - r, y, z + r).setColor(75, 218, 255, 234);
+                float length = r * (9.6F + 0.56F * (float) Math.sin(time * 1.4F) + 0.35F * (float) Math.cos(time * 2.3F));
+                plume(vertices, matrix, engine, r, r * 1.65F, length, 12, 141, 255, 76);
+                plume(vertices, matrix, engine, r * 0.78F, r * 0.49F, length * 0.82F, 30, 210, 255, 140);
+                plume(vertices, matrix, engine, r * 0.60F, r * 0.17F, length * 0.46F, 183, 249, 255, 214);
+            }
+        }
         if (rotateRocket) pose.popPose();
         super.render(rocket, yaw, partialTick, pose, buffers, light);
     }

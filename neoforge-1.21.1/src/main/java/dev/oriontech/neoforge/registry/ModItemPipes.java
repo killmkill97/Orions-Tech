@@ -2,6 +2,7 @@ package dev.oriontech.neoforge.registry;
 
 import dev.oriontech.neoforge.itempipe.*;
 import dev.oriontech.neoforge.pipe.PipeSize;
+import dev.oriontech.neoforge.pipe.PipePlacementItem;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -17,7 +18,7 @@ public final class ModItemPipes {
         for(var material:MATERIALS)for(var size:PipeSize.values()){
             String id=material.id()+"_"+size.id+"_item_pipe";
             var block=ModBlocks.BLOCKS.register(id,()->new ItemPipeBlock(Block.Properties.of().strength(1.5F,4F).sound(SoundType.METAL).noOcclusion(),material,size));
-            var item=ModItems.ITEMS.register(id,()->new BlockItem(block.get(),new Item.Properties()));entries.add(new Entry(material,size,block,item));
+            DeferredItem<BlockItem> item=ModItems.ITEMS.register(id,()->new PipePlacementItem(block.get()));entries.add(new Entry(material,size,block,item));
         }return List.copyOf(entries);
     }
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ItemPipeBlockEntity>> ENTITY=ModBlocks.BLOCK_ENTITIES.register("item_pipe_control",()->BlockEntityType.Builder.of(ItemPipeBlockEntity::new,PIPES.stream().map(e->e.block().get()).toArray(Block[]::new)).build(null));

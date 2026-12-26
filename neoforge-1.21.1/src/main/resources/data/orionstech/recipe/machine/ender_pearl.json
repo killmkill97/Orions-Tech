@@ -1,0 +1,29 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:calcium_carbonate_dust",
+      "count": 1
+    },
+    {
+      "item": "orionstech:ender_catalyst",
+      "count": 1,
+      "consumed": false
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 160
+}

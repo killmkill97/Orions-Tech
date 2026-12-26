@@ -32,7 +32,7 @@ public final class RocketStructure {
 
     public enum Status {
         READY, NO_PAD, INVALID_PAD, NO_FRAME, TOO_LARGE, UNLOADED,
-        NO_ENGINE, NO_COMPUTER, NO_TANK, DISCONNECTED, ASSEMBLED, OCCUPIED, FAILED, NO_STATION
+        NO_ENGINE, NO_COMPUTER, NO_TANK, DISCONNECTED, ASSEMBLED, OCCUPIED, FAILED, NO_STATION, MIXED_ENGINES
     }
 
     public record Pad(int minX, int maxX, int y, int minZ, int maxZ) {
@@ -76,7 +76,10 @@ public final class RocketStructure {
     }
 
     public record Scan(Status status, Pad pad, int height, List<Part> parts, int engines, int computers, int tanks,
-                       int seats, int flightId) {
+                       int seats, int flightId, int oxidizerTanks) {
+        public Scan(Status status, Pad pad, int height, List<Part> parts, int engines, int computers, int tanks, int seats, int flightId) {
+            this(status, pad, height, parts, engines, computers, tanks, seats, flightId, 0);
+        }
         public Scan(Status status, Pad pad, int height, List<Part> parts, int engines, int computers, int tanks, int seats) {
             this(status, pad, height, parts, engines, computers, tanks, seats, 0);
         }
@@ -222,8 +225,10 @@ public final class RocketStructure {
             return empty(Status.OCCUPIED, pad, height);
         }
         Map<BlockPos, Part> parts = new LinkedHashMap<>();
-        int engines = 0, computers = 0, tanks = 0, seats = 0;
+        int engines = 0, computers = 0, tanks = 0, oxidizerTanks = 0, seats = 0;
         BlockPos engine = null;
+        Block engineType = null;
+        boolean mixedEngines = false;
         for (BlockPos cursor : BlockPos.betweenClosed(pad.minX, pad.y + 1, pad.minZ, pad.maxX, pad.y + height, pad.maxZ)) {
             if (!level.hasChunkAt(cursor)) return empty(Status.UNLOADED, pad, height);
             BlockState state = level.getBlockState(cursor);
@@ -232,14 +237,21 @@ public final class RocketStructure {
             BlockEntity blockEntity = level.getBlockEntity(cursor);
             parts.put(relative, new Part(relative, state, blockEntity == null ? new CompoundTag() : blockEntity.saveWithFullMetadata(level.registryAccess())));
             if (parts.size() > MAX_ROCKET_BLOCKS) return empty(Status.TOO_LARGE, pad, height);
-            if (NFContent.isRocketEngine(state)) { engines++; engine = relative; }
+            if (NFContent.isRocketEngine(state)) {
+                engines++;
+                if (engineType == null) engineType = state.getBlock();
+                else if (!state.is(engineType)) mixedEngines = true;
+                engine = relative;
+            }
             if (state.is(NFContent.GUIDANCE_COMPUTER.get())) computers++;
-            if (NFContent.isRocketTank(state)) tanks++;
+            if (state.is(NFContent.ROCKET_OXIDIZER_TANK.get())) oxidizerTanks++;
+            else if (NFContent.isRocketTank(state)) tanks++;
             if (state.is(NFContent.ROCKET_SEAT.get())) seats++;
         }
         Status status = engines == 0 ? Status.NO_ENGINE : computers == 0 ? Status.NO_COMPUTER : tanks == 0 ? Status.NO_TANK : Status.READY;
         if (engine != null && !connected(parts.keySet(), engine)) status = Status.DISCONNECTED;
-        return new Scan(status, pad, height, List.copyOf(parts.values()), engines, computers, tanks, seats);
+        if (mixedEngines) status = Status.MIXED_ENGINES;
+        return new Scan(status, pad, height, List.copyOf(parts.values()), engines, computers, tanks, seats, 0, oxidizerTanks);
     }
 
     public static boolean connected(Set<BlockPos> positions, BlockPos start) {

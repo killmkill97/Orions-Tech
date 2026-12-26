@@ -102,7 +102,7 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
             boolean lunarSurface,
             boolean marsSurface
     ) {
-        super(biomeSource, ignored -> BiomeGenerationSettings.EMPTY);
+        super(biomeSource, biome -> marsSurface ? biome.value().getGenerationSettings() : BiomeGenerationSettings.EMPTY);
         this.environment = environment == null ? dev.spacedcore.space.PlanetEnvironment.OVERWORLD : environment;
         this.profile = profile == null
                 ? PlanetGenerationSettings.legacy("dynamic_fallback", 1_000, 15, 0)

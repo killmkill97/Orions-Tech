@@ -17,10 +17,14 @@ public final class ModOres {
         register("nickel",MetalTints.NICKEL,2,-64,32,6,6),
         register("silver",MetalTints.SILVER,1,-64,32,4,5),
         register("palladium",MetalTints.PALLADIUM,1,-64,32,4,5),
+        registerUnplaced("gallium",MetalTints.GALLIUM,1),
         register("aluminum",MetalTints.ALUMINUM,2,-16,128,8,8),
         register("zinc",MetalTints.ZINC,1,-32,80,8,7),
         register("lead",MetalTints.LEAD,2,-48,48,8,7),
         register("tungsten",MetalTints.TUNGSTEN,2,-56,16,1,3,128));
+    private static Ore registerUnplaced(String metal,int tint,int rawTexture){
+        return register(metal,tint,rawTexture,0,0,0,0);
+    }
     private static Ore register(String metal,int tint,int rawTexture,int minY,int maxY,int veins,int size){
         return register(metal,tint,rawTexture,minY,maxY,veins,size,1);
     }

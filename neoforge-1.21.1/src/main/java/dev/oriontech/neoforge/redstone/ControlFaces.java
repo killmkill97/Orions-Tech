@@ -25,6 +25,17 @@ public final class ControlFaces {
     }
     public Control get(Direction side){return ports[local(side)];}
     public void set(Direction side,Control control){ports[local(side)]=control;}
+    public void expandReactorInputs() {
+        for (var port : ports) {
+            if (port == null) continue;
+            var stock = port.stock();
+            for (int i = 0; i < StockRules.SIZE; i++) {
+                var rule = stock.get(i);
+                if (rule == null || rule.fluid() || rule.slot() < 2) continue;
+                stock.set(i, new StockRules.Rule(false, rule.id(), rule.slot() + 1, rule.reverse(), rule.start(), rule.stop()));
+            }
+        }
+    }
     public void restoreMixerLayout() {
         for (var port : ports) {
             if (port == null) continue;

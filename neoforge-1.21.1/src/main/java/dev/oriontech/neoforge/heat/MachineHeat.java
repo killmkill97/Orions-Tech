@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 
 public final class MachineHeat {
-    static final int NORMAL = 180, TRIP = 360;
+    public static final int NORMAL = 180, TRIP = 360;
     private final ApiMachineControllerBlockEntity owner;
     private final List<HeatHatch.Entity> ports = new ArrayList<>();
     public ThermalBody body = new ThermalBody(1);

@@ -1,0 +1,22 @@
+{
+  "type": "orionstech:machine",
+  "machine": "assembler",
+  "energy_per_tick": 8,
+  "duration_ticks": 40,
+  "item_inputs": [
+    {
+      "item": "orionstech:inconel_718_rod",
+      "count": 2
+    },
+    {
+      "item": "orionstech:titanium_rod",
+      "count": 2
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:space_structure_block",
+      "count": 1
+    }
+  ]
+}

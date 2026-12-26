@@ -66,10 +66,11 @@ public final class MeMultiblocks {
         if(c.batchParallel()>1)r=MultiblockRecipeRegistry.get(r.id()).orElseThrow();
         for(var d:devices(c)){
             if(d.kind()!=MeHatches.Kind.PATTERN||d.data().hasExtraOutputs()||!d.data().job.isEmpty())continue;
+            if (c.hasActiveCraftingModule() && d.controller() != c) continue;
             for(int i=0;i<18;i++){
-                if(d.data().returning[i]||d.data().hasCancelPending(i))continue;
+                if(d.data().returning[i]||d.data().hasCancelPending(i)||d.data().inputs[i].isEmpty())continue;
                 var spec=d.spec(i);
-                if(spec!=null&&(MeLegacyWork.applies(c)?MeLegacyWork.plan(c,spec)!=null:matches(spec,r)&&catalystAvailable(c,r,spec))&&d.data().inputs[i].consume(spec.inputs(),false)){
+                if(spec!=null&&(MeLegacyWork.applies(c)?MeLegacyWork.plan(c,spec)!=null:matchesRequest(c,spec,r)&&catalystAvailable(c,r,spec))&&d.data().inputs[i].consume(spec.inputs(),false)){
                     PREPARED.put(c,new Prepared(r.id().toString(),new Selection(d,i)));
                     return;
                 }
@@ -78,7 +79,24 @@ public final class MeMultiblocks {
         PREPARED.put(c,new Prepared(r.id().toString(),null));
     }
     public static Selection selection(ApiMachineControllerBlockEntity c,MultiblockRecipe r){if(c.getPersistentData().contains(ORIGIN))return origin(c);var p=PREPARED.get(c);if(p==null||!p.recipe.equals(r.id().toString())){prepare(c,r);p=PREPARED.get(c);}return p==null?null:p.selection;}
-    public static boolean canProcess(MeDeviceEntity be,MePatternSpec spec){var c=be.controller();if(c==null||be.data()==null||be.data().hasExtraOutputs()||!(c.getLevel() instanceof ServerLevel level))return false;if(!be.data().job.isEmpty()&&!ownsDeviceJob(c,be))return false;if(MeLegacyWork.applies(c))return MeLegacyWork.canProcess(be,spec);if(dev.oriontech.neoforge.largefurnace.LargeFurnaceRuntime.owns(c))return MeLargeFurnace.canProcess(be,spec);for(var r:MultiblockRecipeRegistry.forMultiblock(c.targetDefinitionId()))if(matches(spec,r)&&catalystAvailable(c,r,spec)&&configured(c,r)&&roomForRequest(be,r))return true;return false;}
+    private static boolean matchesRequest(ApiMachineControllerBlockEntity c, MePatternSpec spec, MultiblockRecipe recipe) {
+        if (c.hasActiveCraftingModule() && InheritedMachineRecipes.isInherited(recipe))
+            return ActiveCrafting.matches(spec, InheritedMachineRecipes.source(recipe));
+        return matches(spec, recipe);
+    }
+
+    public static boolean canProcess(MeDeviceEntity be, MePatternSpec spec) {
+        var c = be.controller();
+        if (c == null || be.data() == null || be.data().hasExtraOutputs() || !(c.getLevel() instanceof ServerLevel)) return false;
+        if (!be.data().job.isEmpty() && !ownsDeviceJob(c, be)) return false;
+        var adapter = ActiveCrafting.adapter(c);
+        if (adapter != null) return adapter.canProcess(be, spec);
+        if (MeLegacyWork.applies(c)) return MeLegacyWork.canProcess(be, spec);
+        if (dev.oriontech.neoforge.largefurnace.LargeFurnaceRuntime.owns(c)) return MeLargeFurnace.canProcess(be, spec);
+        for (var r : MultiblockRecipeRegistry.forMultiblock(c.targetDefinitionId()))
+            if (matchesRequest(c, spec, r) && catalystAvailable(c, r, spec) && configured(c, r) && roomForRequest(be, r)) return true;
+        return false;
+    }
     public static boolean ownsDeviceJob(ApiMachineControllerBlockEntity c,MeDeviceEntity be){var tag=c.getPersistentData().getCompound(ORIGIN);return tag.hasUUID("id")&&tag.getUUID("id").equals(be.id())&&MeJobState.owns(c);}
 
     private static final Map<MePatternSpec,IdentityHashMap<MultiblockRecipe,Boolean>> MATCHES=new WeakHashMap<>();
@@ -175,7 +193,7 @@ public final class MeMultiblocks {
     private static List<InputSlot> slots(MeDeviceEntity be,MeBuffer buffer){var slots=new ArrayList<InputSlot>();for(int i=0;i<MeBuffer.SIZE;i++){int index=i;slots.add(new InputSlot(()->buffer.key(index),()->buffer.amount(index),n->{buffer.extract(index,n,false);be.changed();}));}return slots;}
     private static List<InputSlot> regularInputs(ApiMachineControllerBlockEntity c,List<ItemBusBlockEntity> buses,List<FluidHatchBlockEntity> hatches){var out=new ArrayList<InputSlot>();for(var b:buses)for(var entry:b.storedItems()){int index=entry.getKey();out.add(new InputSlot(()->MeKey.of(b.getItem(index)),()->b.getItem(index).getCount(),n->b.removeItem(index,(int)n)));}for(var h:hatches)out.add(new InputSlot(()->MeKey.of(h.storedFluid()),()->h.storedFluid().getAmount(),n->{if(!h.drainFluid(h.storedFluid().getFluid(),(int)n,true))throw new IllegalStateException("Validated native fluid input changed");}));for(var d:devices(c))if(d.kind().input())out.addAll(slots(d,d.data().main));return out;}
     private static boolean requirements(MeBuffer buffer,MultiblockRecipe recipe,boolean execute){var slots=new ArrayList<InputSlot>();for(int i=0;i<MeBuffer.SIZE;i++){int index=i;slots.add(new InputSlot(()->buffer.key(index),()->buffer.amount(index),n->buffer.extract(index,n,false)));}return consume(slots,recipe,execute,1);}
-    private static long[] patternConsumption(MePatternSpec pattern, ProcessingRecipe recipe) {
+    static long[] patternConsumption(MePatternSpec pattern, ProcessingRecipe recipe) {
         long needed = recipe.itemsIn().stream().mapToLong(ProcessingRecipe.ItemInput::count).sum()
                 + recipe.fluidIngredients().stream().mapToLong(ProcessingRecipe.FluidInput::amount).sum();
         if (pattern.inputs().stream().mapToLong(MeBuffer.Stack::amount).sum() != needed) return null;
@@ -208,7 +226,7 @@ public final class MeMultiblocks {
                 fluids.add(key.fluid().copyWithAmount((int)Math.min(Integer.MAX_VALUE, slot.amount.getAsLong())));
                 indices.add(i);
             }
-            var drained = FluidInputPlan.tagged(recipe.fluidIngredients(), fluids);
+            var drained = FluidInputPlan.tagged(recipe.fluidIngredients(), fluids, copies);
             if (drained == null) return null;
             for (int i = 0; i < drained.length; i++) spent[indices.get(i)] = drained[i];
         }

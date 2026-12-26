@@ -10,6 +10,7 @@ public final class ModPetroleum {
  public static final Product SBR=register("styrene_butadiene_rubber",0xFF4D4745,940);
  public static final Product COAL_TAR=register("coal_tar",0xFF33252A,1180);
  public static final Product PHOTORESIST=register("photoresist",0xFFAE512A,1050);
+ public static final Product LIQUID_OXYGEN=register("liquid_oxygen",0xFF90C8FF,1141,90);
  public static final List<Product> PRODUCTS=List.of(register("diesel",0xFFB59A4D,830),register("sulfuric_acid",0xFFE1DA91,1840),register("polyethylene",0x80FFFFFF,920),register("salt_water",0xFF89BCCB,1025),register("crude_oil",0xFF29231C,900),register("refinery_gas",0xFFC8C5A0,2),register("naphtha",0xFFD4C88B,750),register("light_oil",0xFFBD9C44,850),register("heavy_oil",0xFF4B3928,980),register("benzene",0xFFD3CB9B,879),register("ethylene",0xFFD5E0CF,1),
         register("titanium_tetrachloride",0xFFE5ECED,1730),
         register("butane",0xFFACB9C6,3),
@@ -21,8 +22,20 @@ public final class ModPetroleum {
         register("styrene",0xFFC197AB,910),
         SBR,
         register("lpg",0xFF8EA4B5,2),
+        LIQUID_OXYGEN,
         register("distilled_water",0xFFA8DFF6,1000),
+        register("ethylene_glycol",0xFF9CDEBB,1110),
+        register("silicone_oil",0xFFF4EACC,960),
+        register("liquid_sodium",0xFFD8DCEA,930,371),
+        register("supercoolant",0xFF32EAF5,1000),
         register("carbon_monoxide",0xFFA7B2B9,1),
+        register("methane",0xFFC3DED9,1),
+        register("chloroform",0xFFD9E4C6,1480),
+        register("hydrochloric_acid",0xFFE1ED95,1180),
+        register("ferric_chloride",0xFFAC591E,1400),
+        register("hydrogen_fluoride",0xFFBBE7BF,1),
+        register("r_22",0xFF90CADE,4),
+        register("tetrafluoroethylene",0xFFC2EEF4,4),
         register("dimethyl_ether",0xFFB5EBD4,2),
         register("gasoline",0xFFF6C465,740),
         register("kerosene",0xFFF1D998,800),
@@ -48,7 +61,10 @@ public final class ModPetroleum {
         register("polytetrafluoroethylene",dev.oriontech.neoforge.material.MetalTints.POLYTETRAFLUOROETHYLENE,2200),
         register("polypropylene",dev.oriontech.neoforge.material.MetalTints.POLYPROPYLENE,900));
  private static Product register(String id,int color,int density){
-  DeferredHolder<FluidType,FluidType> type=ModFluids.FLUID_TYPES.register(id,()->new FluidType(FluidType.Properties.create().temperature(293).density(density).viscosity(1000)){});
+  return register(id,color,density,293);
+ }
+ private static Product register(String id,int color,int density,int temperature){
+  DeferredHolder<FluidType,FluidType> type=ModFluids.FLUID_TYPES.register(id,()->new FluidType(FluidType.Properties.create().temperature(temperature).density(density).viscosity(1000)){});
   var fluid=ModFluids.FLUIDS.register(id,()->new StoredLiquid(type,()->net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("orionstech:"+id+"_bucket"))));
   DeferredItem<Item> bucket=ModItems.ITEMS.register(id+"_bucket",()->new StoredLiquidBucketItem(fluid.get(),new Item.Properties().stacksTo(1).craftRemainder(Items.BUCKET)));
   return new Product(id,color,type,fluid,bucket);

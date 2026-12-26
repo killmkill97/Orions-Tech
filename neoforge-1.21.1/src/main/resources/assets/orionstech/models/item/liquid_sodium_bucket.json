@@ -1,0 +1,5 @@
+{
+  "parent": "minecraft:item/bucket",
+  "loader": "neoforge:fluid_container",
+  "fluid": "orionstech:liquid_sodium"
+}

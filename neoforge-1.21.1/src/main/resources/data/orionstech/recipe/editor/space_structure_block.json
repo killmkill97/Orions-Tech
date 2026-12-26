@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:space_structure_block",
+    "count": 2
+  },
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "orionstech:inconel_718_rod"
+    },
+    "B": {
+      "item": "orionstech:titanium_rod"
+    },
+    "C": {
+      "item": "orionstech:inconel_718_rod"
+    },
+    "D": {
+      "item": "orionstech:titanium_rod"
+    },
+    "E": {
+      "tag": "c:wrenches"
+    },
+    "F": {
+      "item": "orionstech:titanium_rod"
+    },
+    "G": {
+      "item": "orionstech:inconel_718_rod"
+    },
+    "H": {
+      "item": "orionstech:titanium_rod"
+    },
+    "I": {
+      "item": "orionstech:inconel_718_rod"
+    }
+  }
+}

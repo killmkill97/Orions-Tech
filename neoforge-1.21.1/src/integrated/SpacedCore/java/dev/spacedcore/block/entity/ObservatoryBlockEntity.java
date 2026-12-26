@@ -26,6 +26,7 @@ import dev.spacedcore.network.SpaceNetwork;
 import dev.spacedcore.network.ObservatoryScreenStatePayload;
 import dev.spacedcore.registry.NFContent;
 import dev.spacedcore.space.CelestialMass;
+import dev.spacedcore.space.OrbitDimensions;
 import dev.spacedcore.space.OrbitalResourceStore;
 import dev.spacedcore.space.PlanetData;
 import dev.spacedcore.space.PlanetSnapshot;
@@ -245,13 +246,19 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         boolean working = observatory.observing || observatory.analyzing || observatory.mining;
         observatory.powerBlocked = working && !observatory.consumeInfrastructureEnergy(serverLevel, OPERATING_FE);
         observatory.setMachineActive(serverLevel, working && !observatory.powerBlocked);
-        if (observatory.powerBlocked) return;
+        if (!working || observatory.powerBlocked) return;
+
+        int workTicks = OrbitDimensions.isOrbit(serverLevel.dimension()) ? 2 : 1;
+        int previousAnalysis = observatory.analysisProgress;
+        if (observatory.observing) observatory.observationProgress += workTicks;
+        if (observatory.analyzing) observatory.analysisProgress += workTicks;
         if (observatory.searchingAsteroid || observatory.scanningAsteroid != null) {
             observatory.tickAsteroid(serverLevel);
             return;
         }
         if (observatory.analyzing) {
-            if (++observatory.analysisProgress % 20 == 0
+            // Charge once per second of analysis work, including saves resumed on an odd tick.
+            if (observatory.analysisProgress / 20 > previousAnalysis / 20
                     && !observatory.consumeAnalysisData(ANALYSIS_RDU_PER_SECOND)) {
                 observatory.analyzing = false;
                 observatory.analysisProgress = 0;
@@ -279,7 +286,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
             observatory.setChanged();
             return;
         }
-        if (observatory.observing && ++observatory.observationProgress >= OBSERVATION_TIME) {
+        if (observatory.observing && observatory.observationProgress >= OBSERVATION_TIME) {
             SpaceSavedData space = SpaceSavedData.get(serverLevel);
             if (observatory.view == VIEW_SOLAR && space.hasUnrevealedSolarPlanet()) {
                 int revealedIndex = space.revealNextSolarPlanet();
@@ -1162,7 +1169,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     private void tickAsteroid(ServerLevel server) {
         if (searchingAsteroid) {
-            if (++observationProgress >= OBSERVATION_TIME) {
+            if (observationProgress >= OBSERVATION_TIME) {
                 var belt = SpaceSavedData.asteroidBelt(server);
                 if (autoSearchLimit <= 0 || belt.bodies().stream().filter(body -> !body.exhausted()).count() < autoSearchLimit)
                     belt.discover(server.getRandom(), discoverySource, discardedTypes);
@@ -1170,7 +1177,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                 searchingAsteroid = observing = false;
                 observationProgress = 0;
             }
-        } else if (++analysisProgress >= ANALYSIS_TIME) {
+        } else if (analysisProgress >= ANALYSIS_TIME) {
             SpaceSavedData.asteroidBelt(server).scan(scanningAsteroid);
             scanningAsteroid = null;
             analyzing = false;
@@ -1537,7 +1544,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
     public net.minecraft.resources.ResourceKey<Level> selectedOrbit() {
         if (!availableForMissions() || !(level instanceof ServerLevel server)) return null;
         var body = selectedAnalysisTarget(SpaceSavedData.get(server));
-        return body == null ? null : dev.spacedcore.space.OrbitDimensions.key(body.systemName(), body.displayName());
+        return body == null ? null : OrbitDimensions.key(body.systemName(), body.displayName());
     }
 
     @Nullable
@@ -1596,7 +1603,7 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         if (amount <= 0) return true;
         var request = RduStack.astronomical(amount, analysisSourceSystem, analysisSourcePlanet);
         var hatches = dataHatches();
-        // Verify the entire second's cost before consuming from any device.
+        // Verify the entire interval's cost before consuming from any device.
         for (boolean simulate : new boolean[]{true, false}) {
             long remaining = amount;
             for (var hatch : hatches) {
@@ -1776,10 +1783,9 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
 
     private void clampSelection(SpaceSavedData space) {
         if (this.view == VIEW_SOLAR) {
-            int solarPlanetCount = SolarSystemCatalog.snapshot().planets().size();
-            this.selectedPlanet = Math.max(0, Math.min(this.selectedPlanet, solarPlanetCount - 1));
             if (!space.isSolarPlanetRevealed(this.selectedPlanet)) {
                 this.selectedPlanet = SolarSystemCatalog.EARTH_INDEX;
+                this.selectedMoon = -1;
             }
             PlanetSnapshot planet = SolarSystemCatalog.snapshot().planets().get(this.selectedPlanet);
             if (this.selectedMoon < 0 || this.selectedMoon >= planet.moons().size()) {
@@ -1990,6 +1996,10 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.selectedSystem = Math.max(0, tag.getInt("SelectedSystem"));
         this.selectedPlanet = Math.max(0, tag.getInt("SelectedPlanet"));
         this.selectedMoon = tag.contains("SelectedMoon") ? tag.getInt("SelectedMoon") : -1;
+        if (this.view == VIEW_SOLAR && this.selectedPlanet >= SolarSystemCatalog.SOLAR_PLANET_COUNT) {
+            this.selectedPlanet = SolarSystemCatalog.EARTH_INDEX;
+            this.selectedMoon = -1;
+        }
         this.analysisSourceSystem = tag.getString("AnalysisSourceSystem");
         this.analysisSourcePlanet = tag.getString("AnalysisSourcePlanet");
         this.analysisTargetSystem = tag.getString("AnalysisTargetSystem");
@@ -1999,6 +2009,13 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
                 ? tag.getInt("LastDiscoveredSystem")
                 : -1;
         this.status = Math.max(STATUS_NONE, Math.min(STATUS_ANALYSIS_FAILED, tag.getInt("Status")));
+        if (this.analyzing && scanningAsteroid == null && "sol".equals(this.analysisTargetSystem)
+                && solarPlanetIndex(this.analysisTargetPlanet) < 0) {
+            this.clearAnalysisSelection();
+            this.analyzing = false;
+            this.analysisProgress = 0;
+            this.status = STATUS_ANALYSIS_FAILED;
+        }
         this.lastIron = Math.max(0, tag.getInt("LastIron"));
         this.lastGold = Math.max(0, tag.getInt("LastGold"));
         this.lastTitanium = Math.max(0, tag.getInt("LastTitanium"));
@@ -2034,6 +2051,14 @@ public final class ObservatoryBlockEntity extends BlockEntity implements MenuPro
         this.screenCatalogScroll = clamp(tag.getInt("ScreenCatalogScroll"), 0, 1_024);
         this.screenCatalogCollapsed = tag.getBoolean("ScreenCatalogCollapsed");
         this.screenAsteroidMode = tag.getBoolean("ScreenAsteroidMode");
+        if (this.screenSelectedSolarPlanet >= SolarSystemCatalog.SOLAR_PLANET_COUNT) {
+            this.screenSelectedSolarPlanet = SolarSystemCatalog.EARTH_INDEX;
+            if (this.screenFocusSystemIndex == -1 && !this.screenAsteroidMode) this.screenStateInitialized = false;
+        }
+        if (this.screenLockedPlanetSystem == -1 && this.screenLockedPlanetIndex >= SolarSystemCatalog.SOLAR_PLANET_COUNT) {
+            this.screenLockedPlanetSystem = Integer.MIN_VALUE;
+            this.screenLockedPlanetIndex = -1;
+        }
         this.screenAsteroid = tag.hasUUID("ScreenAsteroid") ? tag.getUUID("ScreenAsteroid") : null;
         this.screenFlight = tag.hasUUID("ScreenFlight") ? tag.getUUID("ScreenFlight") : null;
         this.screenMassUnit = CelestialMass.Unit.KILOGRAM;

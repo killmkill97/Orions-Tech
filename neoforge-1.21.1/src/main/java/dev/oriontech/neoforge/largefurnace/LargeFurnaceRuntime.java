@@ -5,6 +5,7 @@ import dev.kmutliblock.block.entity.*;
 import dev.kmutliblock.multiblock.*;
 import dev.oriontech.neoforge.ebf.*;
 import dev.oriontech.neoforge.machine.MachineKind;
+import dev.oriontech.neoforge.me.MeLargeFurnace;
 import dev.oriontech.neoforge.machine.ProcessingRecipe;
 import dev.oriontech.neoforge.machine.ProcessingRecipes;
 import dev.oriontech.neoforge.registry.ModItems;
@@ -38,6 +39,7 @@ public final class LargeFurnaceRuntime {
     public static boolean canSwitchMode(ApiMachineControllerBlockEntity c){return batch(c)==null&&dev.oriontech.neoforge.me.MeMultiblocks.activeSelection(c)==null;}
     public static boolean toggleMode(ApiMachineControllerBlockEntity c){if(!canSwitchMode(c))return false;c.getPersistentData().putBoolean(MODE,!alloyMode(c));WAITING.remove(c);c.setChanged();return true;}
     public static void register(){
+        dev.oriontech.neoforge.me.ActiveCrafting.register(ID, MeLargeFurnace.CRAFTING);
         dev.kmutliblock.registry.ApiContent.registerDedicatedController(ID,()->new ItemStack(ModItems.LARGE_FURNACE_CONTROLLER.get()));
         MultiblockRuntimeBehaviors.register(ID,new MultiblockRuntimeBehavior(){
             @Override public Component validateFormation(ServerLevel level,ApiMachineControllerBlockEntity c,Direction facing,StructureDefinition structure){
@@ -75,6 +77,12 @@ public final class LargeFurnaceRuntime {
     public static int maximumParallel(long voltage){return maximumParallel(voltage,2);}
     private static int maximumParallel(long voltage,int powerEach){return powerEach<=0?0:(int)Math.clamp(voltage/powerEach,0,Integer.MAX_VALUE);}
     public static int grade(ApiMachineControllerBlockEntity c){var layout=LAYOUTS.get(c);return layout==null?0:EbfData.grade(layout.coil());}
+    public static boolean canFitOutput(ApiMachineControllerBlockEntity controller, dev.oriontech.neoforge.me.MeDeviceEntity device, ItemStack output) {
+        List<Container> outputs = device.absorb()
+                ? List.of(new dev.oriontech.neoforge.me.MePorts.Items(device, device.data().main, true))
+                : buses(controller, PartRole.ITEM_OUTPUT);
+        return room(outputs, output) >= output.getCount();
+    }
     private static int room(List<net.minecraft.world.Container> buses,ItemStack output){
         long free=0;for(var b:buses)for(int s=0;s<b.getContainerSize();s++){
             if(!dev.oriontech.neoforge.me.MePorts.allows(b,s,output))continue;var held=b.getItem(s);int limit=dev.oriontech.neoforge.me.MePorts.limit(b,output);
@@ -101,16 +109,17 @@ public final class LargeFurnaceRuntime {
     private static void active(ApiMachineControllerBlockEntity c,boolean active){
         var level=c.getLevel();var state=c.getBlockState();if(level!=null&&state.getValue(MachineControllerBlock.ACTIVE)!=active)level.setBlock(c.getBlockPos(),state.setValue(MachineControllerBlock.ACTIVE,active),3);
     }
-    private static boolean startSmelting(ApiMachineControllerBlockEntity c,ServerLevel level,List<EnergyInputHatchBlockEntity> energy,List<net.minecraft.world.Container> ordinaryInputs,List<net.minecraft.world.Container> ordinaryOutputs){
+    private static boolean startSmelting(ApiMachineControllerBlockEntity c,ServerLevel level,List<EnergyInputHatchBlockEntity> energy,MeLargeFurnace.Group group){
         var layout=LAYOUTS.get(c);if(layout==null)return false;
-        WAITING.remove(c);
         int powerLimit=maximumParallel(energy.stream().mapToLong(h->h.maximumInputVoltage(Direction.NORTH)).max().orElse(0));
         long stored=0;for(var h:energy)stored=Math.min(Integer.MAX_VALUE*2L,stored+h.storedEnergy());
         powerLimit=(int)Math.min(powerLimit,stored/2);
-        for(var group:dev.oriontech.neoforge.me.MeLargeFurnace.groups(c,ordinaryInputs,ordinaryOutputs)){var inputs=group.inputs();var outputs=group.outputs();
+        var inputs=group.inputs();var outputs=group.outputs();
         for(var source:inputs)for(int slot=0;slot<source.getContainerSize();slot++){
             var input=source.getItem(slot);if(input.isEmpty()||!permitted(input))continue;
-            var recipe=layout.recipes().getRecipeFor(new SingleRecipeInput(input),level).orElse(null);if(recipe==null)continue;
+            var recipe = group.plan() == null ? layout.recipes().getRecipeFor(new SingleRecipeInput(input),level).orElse(null)
+                    : group.plan().smelting();
+            if (recipe == null || group.spec() != null && !group.spec().inputs().getFirst().key().matches(input)) continue;
             var output=recipe.value().assemble(new SingleRecipeInput(input),level.registryAccess());if(output.isEmpty()||!dev.oriontech.neoforge.recipe.OreCookingRecipes.permitsOutput(input,output,false)||!group.matches(input,output))continue;
             int available=0;for(var b:inputs)for(int s=0;s<b.getContainerSize();s++)if(ItemStack.isSameItemSameComponents(input,b.getItem(s)))available=(int)Math.min(Integer.MAX_VALUE,(long)available+b.getItem(s).getCount());
             int outputLimit=room(outputs,output)/output.getCount();
@@ -126,7 +135,8 @@ public final class LargeFurnaceRuntime {
             var exemplar=input.copyWithCount(1);int remaining=parallel;
             for(var b:inputs)for(int s=0;s<b.getContainerSize()&&remaining>0;s++)if(ItemStack.isSameItemSameComponents(exemplar,b.getItem(s))){int take=Math.min(remaining,b.getItem(s).getCount());b.removeItem(s,take);remaining-=take;}
             c.getPersistentData().put(KEY,tag);BATCHES.put(c,new Batch(tag,output.copy()));WAITING.remove(c);c.setChanged();return true;
-        }}return false;
+        }
+        return false;
     }
     private static List<InputSlot> inputSlots(List<Container> containers){
         var slots=new ArrayList<InputSlot>();
@@ -162,10 +172,19 @@ public final class LargeFurnaceRuntime {
     private static long storedPower(List<EnergyInputHatchBlockEntity> hatches){
         long stored=0;for(var hatch:hatches)stored=Math.min(Long.MAX_VALUE-stored,hatch.storedEnergy())+stored;return stored;
     }
-    private static boolean startAlloy(ApiMachineControllerBlockEntity c,ServerLevel level,List<EnergyInputHatchBlockEntity> energy,List<Container> inputs,List<Container> outputs){
-        WAITING.remove(c);long voltage=energy.stream().mapToLong(h->h.maximumInputVoltage(Direction.NORTH)).max().orElse(0);long stored=storedPower(energy);
-        for(var recipe:ProcessingRecipes.forMachine(MachineKind.ALLOY_SMELTER,level.getRecipeManager(),false)){
-            if(!recipe.fluidsIn().isEmpty()||!recipe.fluidsOut().isEmpty()||recipe.itemsOut().size()!=1||!recipe.chanceOutputs().isEmpty()||!recipe.chanceFluids().isEmpty())continue;
+    public static boolean supportsAlloy(ProcessingRecipe recipe) {
+        return recipe.fluidsIn().isEmpty() && recipe.fluidsOut().isEmpty() && recipe.itemsOut().size() == 1
+                && recipe.chanceOutputs().isEmpty() && recipe.chanceFluids().isEmpty();
+    }
+
+    private static boolean startAlloy(ApiMachineControllerBlockEntity c,ServerLevel level,List<EnergyInputHatchBlockEntity> energy,MeLargeFurnace.Group group){
+        var inputs = group.inputs();
+        var outputs = group.outputs();
+        long voltage=energy.stream().mapToLong(h->h.maximumInputVoltage(Direction.NORTH)).max().orElse(0);long stored=storedPower(energy);
+        var recipes = group.plan() == null ? ProcessingRecipes.forMachine(MachineKind.ALLOY_SMELTER,level.getRecipeManager(),false)
+                : List.of(group.plan().alloy());
+        for(var recipe:recipes){
+            if (!supportsAlloy(recipe)) continue;
             var possible=planInputs(recipe,inputs,Integer.MAX_VALUE);if(possible==null)continue;
             var output=recipe.itemsOut().getFirst();int outputLimit=room(outputs,output)/output.getCount();
             if(outputLimit<1){WAITING.put(c,3);continue;}
@@ -179,6 +198,7 @@ public final class LargeFurnaceRuntime {
             tag.put("output",output.save(level.registryAccess()));tag.putInt("parallel",plan.parallel());
             tag.putInt("total",Math.multiplyExact(plan.parallel(),output.getCount()));
             tag.putInt("duration",duration(recipe.duration(),grade(c)));tag.putInt("progress",0);tag.putInt("power_each",powerEach);
+            group.commit(c);
             for(var take:plan.takes()){
                 var removed=take.container().removeItem(take.slot(),take.count());
                 if(removed.getCount()!=take.count())throw new IllegalStateException("Large furnace alloy input changed during commit");
@@ -193,10 +213,17 @@ public final class LargeFurnaceRuntime {
         if(MachineWorkControl.paused(c)){active(c,false);return;}
         dev.oriontech.neoforge.me.MeLargeFurnace.restore(c);
         var hatches=energy(c);var ordinaryInputs=buses(c,PartRole.ITEM_INPUT);var ordinaryOutputs=buses(c,PartRole.ITEM_OUTPUT);
-        var outputs=dev.oriontech.neoforge.me.MeLargeFurnace.outputs(c,ordinaryOutputs);var batch=batch(c);
-        if(batch==null){boolean started=alloyMode(c)?startAlloy(c,level,hatches,ordinaryInputs,ordinaryOutputs):startSmelting(c,level,hatches,ordinaryInputs,ordinaryOutputs);
-            if(!started){active(c,false);return;}batch=batch(c);outputs=alloyMode(c)?ordinaryOutputs:dev.oriontech.neoforge.me.MeLargeFurnace.outputs(c,ordinaryOutputs);}
-        else if(batch.data().getString("recipe").startsWith("alloy/"))outputs=ordinaryOutputs;
+        var batch = batch(c);
+        if (batch == null) {
+            WAITING.remove(c);
+            for (var group : MeLargeFurnace.groups(c, ordinaryInputs, ordinaryOutputs)) {
+                boolean alloy = group.plan() == null ? alloyMode(c) : group.plan().alloy() != null;
+                if (alloy ? startAlloy(c, level, hatches, group) : startSmelting(c, level, hatches, group)) break;
+            }
+            batch = batch(c);
+            if (batch == null) { active(c,false); return; }
+        }
+        var outputs = MeLargeFurnace.outputs(c, ordinaryOutputs);
         if(dev.oriontech.neoforge.me.MeMultiblocks.missingOrigin(c)){active(c,false);return;}
         if(room(outputs,batch.output())<batch.data().getInt("total")){active(c,false);return;}
         int powerEach=batch.data().contains("power_each")?Math.max(1,batch.data().getInt("power_each")):2;
@@ -228,7 +255,7 @@ public final class LargeFurnaceRuntime {
     public static int status(ApiMachineControllerBlockEntity c){
         if(!c.isFormed())return 2;if(MachineWorkControl.paused(c))return 5;
         var b=batch(c);if(b==null)return WAITING.getOrDefault(c,0);
-        var outputBuses=b.data().getString("recipe").startsWith("alloy/")?buses(c,PartRole.ITEM_OUTPUT):dev.oriontech.neoforge.me.MeLargeFurnace.outputs(c,buses(c,PartRole.ITEM_OUTPUT));
+        var outputBuses=MeLargeFurnace.outputs(c,buses(c,PartRole.ITEM_OUTPUT));
         if(room(outputBuses,b.output())<b.data().getInt("total"))return 3;
         int powerEach=b.data().contains("power_each")?Math.max(1,b.data().getInt("power_each")):2;
         if(maximumParallel(maximumVoltage(c),powerEach)<b.data().getInt("parallel"))return 6;
@@ -240,7 +267,7 @@ public final class LargeFurnaceRuntime {
         long power=(long)powerEach*tag.getInt("parallel");
         var input=ResourceLocation.tryParse(tag.getString("input_id"));
         return new int[]{c.isFormed()?1:0,tag.getInt("progress"),tag.getInt("duration"),tag.getInt("parallel"),maximumParallel(voltage,powerEach),status(c),
-            input==null?0:BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(input)),b==null?0:BuiltInRegistries.ITEM.getId(b.output().getItem()),grade(c),(int)power,(int)(power>>>16),alloyMode(c)?1:0,canSwitchMode(c)?1:0};
+            input==null?0:BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(input)),b==null?0:BuiltInRegistries.ITEM.getId(b.output().getItem()),grade(c),(int)power,(int)(power>>>16),(b == null ? alloyMode(c) : tag.getString("recipe").startsWith("alloy/")) ? 1 : 0,canSwitchMode(c)?1:0};
     }
     /** Jade 등 외부 관찰 UI용 현재 배치 출력 스냅샷. */
     public static ItemStack displayOutput(ApiMachineControllerBlockEntity c){

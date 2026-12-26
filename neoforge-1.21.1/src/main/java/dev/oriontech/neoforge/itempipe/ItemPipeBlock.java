@@ -47,11 +47,16 @@ public final class ItemPipeBlock extends Block implements EntityBlock {
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return needsBlockEntity(state)?new ItemPipeBlockEntity(pos,state):null;}
     public static boolean connects(Level level,BlockPos pos,Direction d){return ItemPipeConnections.hasTarget(level,pos,d);}
     @Override public BlockState getStateForPlacement(BlockPlaceContext context){
-        var state=defaultBlockState();
-        for(var d:Direction.values())if(connects(context.getLevel(),context.getClickedPos(),d))state=state.setValue(PORTS[d.ordinal()],PipePort.AUTO);
-        return state;
+        return PipePlacementItem.initialState(this,context);
     }
-    @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moved){super.onPlace(state,level,pos,old,moved);if(level instanceof ServerLevel server){ItemPipeConnections.apply(server,pos);ItemPipeNetworks.changed(server,pos);}}
+    @Override protected void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moved){
+        super.onPlace(state,level,pos,old,moved);
+        if(level instanceof ServerLevel server){
+            if(!old.is(this) && !moved) PipePlacementItem.placed(server,pos,state);
+            ItemPipeConnections.apply(server,pos);
+            ItemPipeNetworks.changed(server,pos);
+        }
+    }
     @Override protected BlockState updateShape(BlockState state,Direction d,BlockState other,LevelAccessor level,BlockPos pos,BlockPos next){return level instanceof ServerLevel server?ItemPipeConnections.refreshed(server,pos,state):state;}
     @Override protected void neighborChanged(BlockState state,Level level,BlockPos pos,Block neighbor,BlockPos other,boolean moved){if(level instanceof ServerLevel server){ItemPipeConnections.apply(server,pos);ItemPipeNetworks.changed(server,pos);}}
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,net.minecraft.util.RandomSource random){ItemPipeConnections.apply(level,pos);}
@@ -59,6 +64,7 @@ public final class ItemPipeBlock extends Block implements EntityBlock {
         if(level instanceof ServerLevel server){
             ItemPipeNetworks.changed(server,pos);
             if(!state.is(next.getBlock())){
+                PipePlacementItem.removed(server,pos,this);
                 var data = ItemPipeConnectionData.get(server);
                 boolean marked = PipePort.marked(data.at(pos).modes());
                 data.remove(pos);
@@ -77,6 +83,7 @@ public final class ItemPipeBlock extends Block implements EntityBlock {
     public static void interact(PlayerInteractEvent.RightClickBlock event){
         var player=event.getEntity();var level=event.getLevel();var pos=event.getPos();var stack=event.getItemStack();
         if(!(level.getBlockState(pos).getBlock() instanceof ItemPipeBlock pipe)||player.isSpectator()||!player.mayBuild()||!player.mayUseItemAt(pos,event.getFace(),stack)||event.getUseBlock()==net.neoforged.neoforge.common.util.TriState.FALSE)return;
+        if(PipePlacementItem.matches(pipe,stack))return;
         var face=pipe.branch(pos,event.getHitVec());boolean handled=false;
         if(PipeBlock.isWrench(stack)&&event.getUseItem()!=net.neoforged.neoforge.common.util.TriState.FALSE){
             face=player.isShiftKeyDown()?face:PipeBlock.gridDirection(pos,event.getHitVec(),player);
@@ -105,7 +112,11 @@ public final class ItemPipeBlock extends Block implements EntityBlock {
         }
         if(handled){event.setCanceled(true);event.setCancellationResult(InteractionResult.SUCCESS);}
     }
-    @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){if(context instanceof EntityCollisionContext c&&c.getEntity() instanceof Player p&&PipeBlock.showsConnectionGrid(p))return Shapes.block();return physical(state);}
+    @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){
+        if(context instanceof EntityCollisionContext c&&c.getEntity() instanceof Player p
+                &&(PipeBlock.showsConnectionGrid(p)||PipePlacementItem.showsGrid(this,p)))return Shapes.block();
+        return physical(state);
+    }
     @Override protected VoxelShape getCollisionShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){return physical(state);}
     private VoxelShape physical(BlockState state){int mask=0;for(var d:Direction.values())if(port(state,d)!=PipePort.NONE)mask|=1<<d.ordinal();if(shapes[mask]!=null)return shapes[mask];double a=(16-size.pixels)/2D,b=16-a;var shape=box(a,a,a,b,b,b);for(var d:Direction.values())if((mask&1<<d.ordinal())!=0)shape=Shapes.or(shape,switch(d){case DOWN->box(a,0,a,b,a,b);case UP->box(a,b,a,b,16,b);case NORTH->box(a,a,0,b,b,a);case SOUTH->box(a,a,b,b,b,16);case WEST->box(0,a,a,a,b,b);case EAST->box(b,a,a,16,b,b);});return shapes[mask]=shape;}
     @Override public void appendHoverText(ItemStack stack,Item.TooltipContext context,List<Component> lines,TooltipFlag flag){lines.add(Component.translatable("tooltip.orionstech.item_pipe.rate",rate()));lines.add(Component.translatable("tooltip.orionstech.item_pipe.wrench"));}

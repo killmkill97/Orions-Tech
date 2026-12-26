@@ -1,0 +1,26 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:ender_pearl_dust",
+      "count": 8
+    },
+    {
+      "item": "orionstech:end_stone_dust",
+      "count": 32
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 64
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:ender_catalyst",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 600
+}

@@ -1,0 +1,13 @@
+{
+  "experience": 0.7,
+  "type": "orionstech:ore_smelting",
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "orionstech:washed_gallium_ore"
+  },
+  "result": {
+    "count": 4,
+    "id": "orionstech:gallium_ingot"
+  },
+  "category": "misc"
+}

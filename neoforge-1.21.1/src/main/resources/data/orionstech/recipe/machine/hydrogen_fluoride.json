@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:fluorite_dust",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:sulfuric_acid",
+      "amount": 100
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:hydrogen_fluoride",
+      "amount": 100
+    }
+  ],
+  "energy_per_tick": 2048,
+  "duration_ticks": 200
+}

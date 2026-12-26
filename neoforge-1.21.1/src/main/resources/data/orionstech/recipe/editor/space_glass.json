@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "id": "orionstech:space_glass",
+    "count": 4
+  },
+  "pattern": [
+    "ABC",
+    "D F",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "orionstech:space_casing"
+    },
+    "C": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "orionstech:space_casing"
+    },
+    "F": {
+      "item": "orionstech:space_casing"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "H": {
+      "item": "orionstech:space_casing"
+    },
+    "I": {
+      "item": "minecraft:glass"
+    }
+  }
+}

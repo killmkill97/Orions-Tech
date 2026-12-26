@@ -23,6 +23,7 @@ public final class ModSolidCasings {
             ()->new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(1.5F,6F).requiresCorrectToolForDrops()));
     public static final Casing HIGH_STRESS_GLASS=register("high_stress_glass",0xFFFFFFFF,
             ()->new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(1.5F,6F).requiresCorrectToolForDrops()));
+    public static final Casing ELECTROLYTIC_CELL=register("electrolytic_cell",0xFFFFFFFF,ActiveCasingBlock::new);
     static final List<Casing> COMMON_CASINGS=List.of(
             register("steel_solid_casing",MetalTints.STEEL),
             register("corrosion_resistant_aluminum_casing",MetalTints.ALUMINUM),
@@ -74,7 +75,7 @@ public final class ModSolidCasings {
             register("cosmological_parameter_regulator",0xFFFFFFFF),
             register("spacetime_contraction_field_generator",0xFFFFFFFF),
             register("cnc_basement_universe_generator",0xFFFFFFFF));
-    public static final List<Casing> CASINGS=Stream.of(COMMON_CASINGS,List.of(PRESSURE_RESISTANT_GLASS,HIGH_STRESS_GLASS),MOTOR_PARTS,
+    public static final List<Casing> CASINGS=Stream.of(COMMON_CASINGS,List.of(PRESSURE_RESISTANT_GLASS,HIGH_STRESS_GLASS,ELECTROLYTIC_CELL),MOTOR_PARTS,
             List.of(DRONE_CASING,DRONE_LANDING_PAD,DRONE_BEACON),CNC_CASINGS,CNC_MODULES)
             .flatMap(List::stream).toList();
     private static Casing register(String id,int tint){

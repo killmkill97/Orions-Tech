@@ -39,6 +39,7 @@ final class StructureChoices {
             else if (block instanceof EnergyInputHatchBlock b) parts.add(new Part(b,PartRole.ENERGY_INPUT,b.tier(),false));
             else if (block instanceof EnergyOutputHatchBlock b) parts.add(new Part(b,PartRole.ENERGY_OUTPUT,b.tier(),false));
             else if (block instanceof dev.oriontech.neoforge.heat.HeatHatch) parts.add(new Part(block,PartRole.HEAT,NFVoltageTier.EV,false));
+            else if (block instanceof dev.oriontech.neoforge.me.ActiveCraftingModule) parts.add(new Part(block,PartRole.ACTIVE_CRAFTING,NFVoltageTier.EV,false));
             else if (block instanceof dev.oriontech.neoforge.databank.DataAccessHatch hatch) parts.add(new Part(block,hatch.role(),NFVoltageTier.EV,false));
             else if (block instanceof dev.oriontech.neoforge.pressure.PressureHatch b) parts.add(new Part(b,b.role,b.tier,false));
             else if (block instanceof ParallelHatchBlock b) parts.add(new Part(b,PartRole.PARALLEL_HATCH,b.tier(),false));

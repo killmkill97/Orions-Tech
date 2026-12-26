@@ -4,6 +4,9 @@ import dev.oriontech.neoforge.ebf.EbfRuntime;
 import dev.oriontech.neoforge.ebf.TmcBatch;
 import dev.oriontech.neoforge.multiblock.MetalForming;
 import dev.oriontech.neoforge.registry.ModMetalForming;
+import dev.oriontech.neoforge.registry.ModLargeElectrolyzer;
+import dev.oriontech.neoforge.multiblock.RecipeMultiblockOverclockRuntime;
+import dev.oriontech.neoforge.multiblock.InheritedMachineRecipes;
 import dev.oriontech.neoforge.pressure.RecipePressure;
 import dev.oriontech.neoforge.heat.MachineHeat;
 
@@ -130,6 +133,11 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
     private List<BlockPos> partPositions = List.of();
     private List<BlockPos> activeCasings = List.of();
     private List<MeDeviceEntity> meDevices = List.of();
+    private boolean activeCraftingModule;
+
+    public boolean hasActiveCraftingModule() {
+        return formed && activeCraftingModule;
+    }
 
     public List<MeDeviceEntity> meDevices() {
         return this.meDevices;
@@ -139,6 +147,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         // The same coordinates can now contain different blocks. Commit both lists together.
         if (thermal != null && positions.isEmpty()) thermal.detach();
         this.partPositions = positions;
+        if (positions.isEmpty()) activeCraftingModule = false;
         if (positions.isEmpty() && level instanceof ServerLevel server) recipePressure.bind(server, List.of(), null);
         if (compressor!=null && level instanceof ServerLevel server) compressor.bind(server,positions);
         if (bank != null && level instanceof ServerLevel server) bank.bind(server, positions);
@@ -243,7 +252,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         this.bank = dev.oriontech.neoforge.registry.ModDataBank.ID.equals(id) ? new dev.oriontech.neoforge.databank.DataBank(this) : null;
         this.thermal = bank != null ? new MachineHeat(this, 200, 300)
                 : ModMetalForming.ID.equals(id) ? new MachineHeat(this, MetalForming.NORMAL)
-                : EbfRuntime.TMC.equals(id) ? new MachineHeat(this) : null;
+                : (EbfRuntime.TMC.equals(id) || ModLargeElectrolyzer.ID.equals(id)) ? new MachineHeat(this) : null;
         // Formation can replace the thermal body when the configured capacity changes.
         if (thermal != null) sensors = sensors.withHeat(() -> thermal.body.heat());
         if (compressor != null) sensors = sensors.withPressure(ControlSensors.Pressure.PEAK_OUTPUT, compressor::highestPressure);
@@ -579,6 +588,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         this.formedDefinition = selected.id();
         this.formedStructureId = selectedStructure.id();
         this.variables.migrate(selected.variables());
+        this.activeCraftingModule = last.partCounts().getOrDefault(PartRole.ACTIVE_CRAFTING, 0) > 0;
         this.replaceParts(last.partPositions());
         if (thermal != null) thermal.bind(level, selected, last.partPositions());
         boolean pressurePorts = selectedStructure.allowedParts().contains(PartRole.PRESSURE_INPUT)
@@ -635,7 +645,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
                 this.setActive(false);
                 return;
             }
-            if (EbfRuntime.isTmc(this) || ModMetalForming.ID.equals(formedDefinition)) {
+            if (EbfRuntime.isTmc(this) || RecipeMultiblockOverclockRuntime.supportsParallel(formedDefinition)) {
                 if (this.activeRecipeSnapshot == null)
                     this.activeRecipeSnapshot = TmcBatch.scale(active, this.batchParallel);
                 active = this.activeRecipeSnapshot;
@@ -646,7 +656,7 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         }
 
         MultiblockRecipe candidate = this.findMultiblockRecipe(level);
-        if (candidate != null && (EbfRuntime.isTmc(this) || ModMetalForming.ID.equals(formedDefinition))) {
+        if (candidate != null && (EbfRuntime.isTmc(this) || RecipeMultiblockOverclockRuntime.supportsParallel(formedDefinition))) {
             var batch = TmcBatch.plan(this, candidate, probe -> {
                 this.batchParallel = probe.copies();
                 try {
@@ -754,6 +764,9 @@ public final class ApiMachineControllerBlockEntity extends BlockEntity implement
         boolean forming = ModMetalForming.ID.equals(this.formedDefinition);
         if (forming && !defaultPressureReady) return null;
         var candidates = forming ? MetalForming.candidates(this, this.itemBuses(level, PartRole.ITEM_INPUT))
+                : ModLargeElectrolyzer.ID.equals(formedDefinition) && !MeMultiblocks.hasDevices(this)
+                ? InheritedMachineRecipes.electrolyzerCandidates(this.itemBuses(level, PartRole.ITEM_INPUT),
+                        this.fluidHatches(level, PartRole.FLUID_INPUT))
                 : MultiblockRecipeRegistry.forMultiblock(this.formedDefinition);
         for (MultiblockRecipe recipe : candidates) {
             if (!(recipe.pressure() == null ? defaultPressureReady : recipePressure.available(recipe, 1))) continue;

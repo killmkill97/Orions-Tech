@@ -75,6 +75,13 @@ public final class ClipboardFilters {
         var lookup = be.getLevel().registryAccess();
         int conflicts = 0;
         var items = data.getCompound("items");
+        if (be instanceof SingleMachineBlockEntity machine
+                && machine.kind() == dev.oriontech.neoforge.machine.MachineKind.CHEMICAL_REACTOR
+                && items.getInt("size") == 5) {
+            items = items.copy();
+            SlotFilters.expandReactorInputs(items);
+            items.putInt("size", machine.getContainerSize());
+        }
         int count = Math.min(itemCount(be), items.getInt("size"));
         if (count > 0) {
             // Clear old filters inside the shared range without scanning empty virtual bus slots.

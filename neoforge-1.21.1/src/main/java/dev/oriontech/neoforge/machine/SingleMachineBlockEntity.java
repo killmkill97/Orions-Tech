@@ -439,6 +439,13 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
             module.load(tag.getCompound("MachineModule"),registries);
         }
         ContainerHelper.loadAllItems(tag, items, registries);
+        if (kind == MachineKind.CHEMICAL_REACTOR && tag.getInt("MachineItemInputs") < 3) {
+            // Move the three existing outputs past the new input, from last to first.
+            for (int slot = 4; slot >= 2; slot--) items.set(slot + 1, items.get(slot));
+            items.set(2, ItemStack.EMPTY);
+            dev.oriontech.neoforge.filter.SlotFilters.expandReactorInputs(this);
+            if (controls != null) controls.expandReactorInputs();
+        }
         var storedTanks=tag.getList("MachineFluids",net.minecraft.nbt.Tag.TAG_COMPOUND);
         // 구형 반응기의 출력 2..4를 새 입력칸 뒤의 3..5로 옮긴다. 원본 NBT는 유지한다.
         if(kind==MachineKind.CHEMICAL_REACTOR&&(!tag.contains("MachineFluidInputs")||tag.getInt("MachineFluidInputs")==2)){
@@ -512,6 +519,7 @@ public final class SingleMachineBlockEntity extends BaseContainerBlockEntity
         if(controls!=null)tag.put("ControlFaces",controls.save());
         if(module!=null) tag.put("MachineModule",module.save(registries));
         ContainerHelper.saveAllItems(tag, items, registries);
+        if (kind == MachineKind.CHEMICAL_REACTOR) tag.putInt("MachineItemInputs", kind.itemInputs());
         tag.put("MachineFluids",fluids.save(registries));
         tag.putInt("MachineFluidInputs",kind.fluidInputs());
         if (legacyMixerInputs != null) {

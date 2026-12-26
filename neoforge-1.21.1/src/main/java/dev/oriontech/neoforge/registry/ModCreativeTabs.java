@@ -21,6 +21,7 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.TIN_INGOT.get()))
             .displayItems((parameters, output) -> {
                 for(var entry:dev.oriontech.neoforge.me.MeHatches.ENTRIES)output.accept(entry.item().get());
+                output.accept(dev.oriontech.neoforge.me.MeHatches.ACTIVE_MODULE_ITEM.get());
                 output.accept(dev.oriontech.neoforge.voidstorage.VoidStorage.ITEM.get());
                 output.accept(dev.oriontech.neoforge.isolator.CausalIsolator.ITEM.get());
                 output.accept(ModS7Core.ITEM.get());
@@ -100,6 +101,7 @@ public final class ModCreativeTabs {
                 ModRotors.ROTORS.values().forEach(rotor -> output.accept(rotor.get()));
                 output.accept(ModDronePort.ITEM.get());
                 output.accept(ModDronePort.HATCH_ITEM.get());
+                output.accept(ModLargeElectrolyzer.ITEM.get());
                 output.accept(ModFluidDrill.ITEM.get());output.accept(ModTower.ITEM.get());output.accept(ModPrecisionLaserEngraver.ITEM.get());output.accept(ModVacuumCooler.ITEM.get());output.accept(ModS7Entities.ITEM.get());output.accept(ModCnc.ITEM.get());output.accept(ModLargeChemicalReactor.ITEM.get());output.accept(ModMetalForming.ITEM.get()); for(var fluid:ModPetroleum.PRODUCTS)output.accept(fluid.bucket().get());
                 for(var casing:ModSolidCasings.CASINGS)output.accept(casing.item().get());
                 output.accept(ModLaserPrecisionBlocks.LASER_SAFETY_GLASS_ITEM.get());
@@ -111,6 +113,10 @@ public final class ModCreativeTabs {
                 for(var hatch:ModBronzeHatches.HATCHES)output.accept(hatch.item().get());
                 output.accept(ModOreProcessing.RAW_COAL.get());output.accept(ModOreProcessing.RAW_SULFUR.get());
                 output.accept(ModOreProcessing.RAW_REDSTONE.get());
+                for(var ore:ModPlanetOres.ORES)output.accept(ore.item().get());
+                output.accept(ModOreProcessing.RAW_ILMENITE.get());
+                output.accept(ModOreProcessing.RAW_CHROMIUM.get());
+                output.accept(ModOreProcessing.RAW_MANGANESE.get());
                 output.accept(ModOreProcessing.RAW_MAGNESIUM.get());
                 output.accept(ModOreProcessing.RAW_PLATINUM.get());
                 output.accept(ModOreProcessing.RAW_ZIRCONIUM.get());

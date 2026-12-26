@@ -13,7 +13,7 @@ public final class MineralChunks {
         @Override protected boolean removeEldestEntry(Map.Entry<Key,boolean[]> entry){return size()>128;}
     };
     public enum Density {
-        LOW(4,16),MEDIUM(8,24),HIGH(16,32);
+        LOW(4,16),MEDIUM(8,24),HIGH(16,32),ULTRA(32,64);
         public final int min,max;
         Density(int min,int max){this.min=min;this.max=max;}
         public String translation(){return "mineral.orionstech.density."+name().toLowerCase(Locale.ROOT);}
@@ -24,19 +24,34 @@ public final class MineralChunks {
         var result=new ArrayList<ResourceLocation>();
         for(String ore:List.of("coal","copper","iron","gold","redstone","lapis","diamond","emerald"))result.add(ResourceLocation.withDefaultNamespace(ore+"_ore"));
         // 희귀 광맥은 같은 확률로 무한 채굴하는 기본 광물 청크에서 제외한다.
-        for(var ore:ModOres.ORES)if(ore.rarity()==1)result.add(ore.stone().getId());
+        for(var ore:ModOres.ORES)if(ore.veins()>0 && ore.rarity()==1)result.add(ore.stone().getId());
         result.add(ModSulfurOre.STONE.getId());result.add(dev.oriontech.neoforge.registry.ModNeodymium.ORE.getId());return List.copyOf(result);
     }
     private static long mix(long n){n=(n^(n>>>30))*0xbf58476d1ce4e5b9L;n=(n^(n>>>27))*0x94d049bb133111ebL;return n^(n>>>31);}
     private static long hash(long seed,long x,long z,long salt){return mix(seed^mix(x+0x9e3779b97f4a7c15L)^Long.rotateLeft(mix(z+salt),27)^salt);}
     public static Density density(long value){int roll=(int)Long.remainderUnsigned(value,7);return roll<4?Density.LOW:roll<6?Density.MEDIUM:Density.HIGH;}
+    private static Density density(long value, int abundance) {
+        if (abundance == 3) {
+            int roll = (int) Long.remainderUnsigned(value, 10);
+            return roll < 1 ? Density.LOW : roll < 4 ? Density.MEDIUM : roll < 9 ? Density.HIGH : Density.ULTRA;
+        }
+        if (abundance == 2) {
+            int roll = (int) Long.remainderUnsigned(value, 4);
+            return roll == 0 ? Density.LOW : roll < 3 ? Density.MEDIUM : Density.HIGH;
+        }
+        return density(value);
+    }
     public static Deposit query(long seed,int x,int z,List<ResourceLocation> ores){
+        return query(seed,x,z,ores,Map.of());
+    }
+    static Deposit query(long seed,int x,int z,List<ResourceLocation> ores,Map<ResourceLocation,Integer> abundance){
         if(ores.isEmpty())throw new IllegalArgumentException("Empty mineral pool");
         var key=new Key(seed,Math.floorDiv(x,TILE),Math.floorDiv(z,TILE));boolean[] tile;
         synchronized(CACHE){tile=CACHE.computeIfAbsent(key,MineralChunks::build);}
         if(!tile[Math.floorMod(z,TILE)*TILE+Math.floorMod(x,TILE)])return null;
         long ore=hash(seed,x,z,0x510e527fade682d1L),grade=hash(seed,x,z,0x1f83d9abfb41bd6bL);
-        return new Deposit(ores.get((int)Long.remainderUnsigned(ore,ores.size())),density(grade));
+        var selected = ores.get((int)Long.remainderUnsigned(ore,ores.size()));
+        return new Deposit(selected,density(grade,abundance.getOrDefault(selected,1)));
     }
     private static boolean[] build(Key key){
         int count=SIDE*SIDE;var eligible=new boolean[count];Arrays.fill(eligible,true);var selected=new boolean[count];var winners=new boolean[count];var ranks=new long[count];

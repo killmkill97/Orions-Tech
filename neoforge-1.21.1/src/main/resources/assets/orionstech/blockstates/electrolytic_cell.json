@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "orionstech:block/electrolytic_cell"
+    },
+    "lit=true": {
+      "model": "orionstech:block/electrolytic_cell_active"
+    }
+  }
+}

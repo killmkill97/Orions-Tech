@@ -31,13 +31,18 @@ public final class SpaceTravelSkyRenderer {
         double seconds = ((double)level.getGameTime() + partialTick) / 20.0;
         var station = stationFrame(rocket, seconds, partialTick);
         if (station != null) view = station.view(view);
-        var scene = scene(rocket, seconds, partialTick, station);
+        // A dimension change may deliver the rider before the vehicle and its route.
+        // Keep the star field until synchronization instead of flashing an unrelated Earth.
+        boolean waiting = rocket == null ? mc.player != null && mc.player.tickCount < 40
+                : rocket.spaceTravelRoute().isEmpty() && rocket.flightId() != null;
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         try (var renderer = new PlanetRenderer(view, projection, seconds)) {
             renderer.background();
+            if (waiting) return;
+            var scene = scene(rocket, seconds, partialTick, station);
             if (scene.target != null) SpaceTravelHud.track(view, projection, scene.target.relative, scene.target.radius);
             for (var body : scene.bodies) {
                 renderer.draw(body.model, body.relative, body.radius, body.light, body.color, 1, body.marker);
@@ -59,7 +64,8 @@ public final class SpaceTravelSkyRenderer {
         boolean arriving = t > 0.5;
         double offset = arriving ? t - 1 : t;
         int duration = rocket.spaceTravelDurationTicks();
-        double span = arriving ? SpaceTravelTrajectory.approachSpan(duration) : Math.min(0.1, 100.0 / duration);
+        // Limit the rotating reference frame to part of one station orbit even on long routes.
+        double span = Math.min(SpaceTravelTrajectory.planetSpan(duration), 600.0 / duration);
         return OrbitSkyRenderer.handoff(arriving ? route.destination() : route.origin(),
                 seconds, Math.abs(offset) / span, offset * duration);
     }

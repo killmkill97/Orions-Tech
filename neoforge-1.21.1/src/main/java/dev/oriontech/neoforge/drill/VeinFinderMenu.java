@@ -17,7 +17,7 @@ public final class VeinFinderMenu extends AbstractContainerMenu {
     public VeinFinderMenu(int id,Inventory inv,RegistryFriendlyByteBuf buffer){this(id,inv,buffer.readEnum(InteractionHand.class),buffer.readUUID(),VeinFinderData.read(buffer));}
     public VeinFinderMenu(int id,Inventory inv,InteractionHand hand,java.util.UUID session,VeinFinderData survey){
         super(ModMenus.VEIN_FINDER.get(),id);this.hand=hand;this.survey=survey;this.session=session;owner=inv==null?null:inv.player;
-        dimension=owner!=null?owner.level().dimension():survey.overworld()?net.minecraft.world.level.Level.OVERWORLD:null;
+        dimension=owner!=null?owner.level().dimension():null;
     }
     public VeinFinderData survey(){return survey;}
     public boolean receive(java.util.UUID token,VeinFinderData update){if(!session.equals(token))return false;survey=update;return true;}

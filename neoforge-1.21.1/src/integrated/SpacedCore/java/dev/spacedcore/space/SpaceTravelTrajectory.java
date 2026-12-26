@@ -56,8 +56,13 @@ public final class SpaceTravelTrajectory {
     }
 
     public static Vec3 routeDirection(PlanetaryTravelRoute route, long gameTime, float partialTick, double progress, boolean linear) {
+        return routeDirection(route, gameTime, partialTick, progress, linear, 200);
+    }
+
+    public static Vec3 routeDirection(PlanetaryTravelRoute route, long gameTime, float partialTick,
+                                      double progress, boolean linear, int duration) {
         return route == null ? destinationDirection(gameTime, partialTick)
-                : flight(route, ((double)gameTime + partialTick) * SECONDS_PER_TICK, progress, linear).heading();
+                : flight(route, ((double)gameTime + partialTick) * SECONDS_PER_TICK, progress, linear, duration).heading();
     }
 
     /** One block of camera movement is one metre. Only relative vectors go to the GPU. */
@@ -71,8 +76,9 @@ public final class SpaceTravelTrajectory {
         return flight(route, seconds, progress, linear, 200);
     }
 
-    public static double approachSpan(int duration) {
-        return Math.min(0.45, 100.0 / Math.max(1, duration));
+    /** A longer flight gets a longer horizon transition, leaving room for cruise at both ends. */
+    public static double planetSpan(int duration) {
+        return Math.min(0.45, Math.sqrt(72.0 / Math.max(1, duration)));
     }
 
     public static Flight flight(PlanetaryTravelRoute route, double seconds, double progress, boolean linear, int duration) {
@@ -88,34 +94,40 @@ public final class SpaceTravelTrajectory {
             }
             return new Flight(center, center, center.add(0, height, 0), heading);
         }
-        var flight = course(route, seconds).sample(progress, linear);
-        // Keep the planet below the station while the ship turns into its approach.
-        if (progress < 0.1 && OrbitDimensions.isOrbit(route.origin().dimension())) {
-            return alignToOrbit(flight, flight.origin(), progress * 10, false);
+        double t = Math.clamp(progress, 0.0, 1.0);
+        Course course = course(route, seconds);
+        boolean arrival = t > 0.5;
+        double remaining = arrival ? 1 - t : t;
+        double span = planetSpan(duration);
+        if (arrival && !OrbitDimensions.isOrbit(route.destination().dimension())) {
+            return course.surfaceArrival(route.destination(), remaining, span, linear);
         }
-        if (OrbitDimensions.isOrbit(route.destination().dimension())) {
-            double remaining = Math.clamp(1 - progress, 0, 1);
-            double span = approachSpan(duration);
-            if (remaining < Math.max(0.1, span)) {
-                flight = alignToOrbit(flight, flight.destination(), remaining / Math.max(0.1, span), true);
-                if (remaining < span) {
-                    // Blend angular radius, not kilometres. Even an AU-long course must meet
-                    // the station sky at the exact orbital altitude before the handoff.
-                    var target = route.destination();
-                    double radius = PlanetModel.forBody(target).radiusOr(target.radiusEarths());
-                    if (!(radius > 0)) return flight;
-                    double dock = radius + OrbitDimensions.ALTITUDE_METRES;
-                    Vec3 offset = flight.observer().subtract(flight.destination());
-                    double far = Math.asin(radius / Math.max(dock, offset.length()));
-                    double near = Math.asin(radius / dock);
-                    double angle = near + (far - near) * ease(remaining / span);
-                    double distance = radius / Math.sin(angle);
-                    return new Flight(flight.origin(), flight.destination(),
-                            flight.destination().add(offset.normalize().scale(distance)), flight.heading());
-                }
-            }
+        Flight flight = course.sample(t, linear);
+        if (remaining >= span) return flight;
+
+        // Move the observer, keeping the catalog positions fixed. Interpolate the apparent
+        // radius so the first few kilometres do not dominate an interplanetary crossing.
+        var body = arrival ? route.destination() : route.origin();
+        Vec3 center = arrival ? flight.destination() : flight.origin();
+        Vec3 offset = flight.observer().subtract(center);
+        double blend = ease(remaining / span);
+        double radius = PlanetModel.forBody(body).radiusOr(body.radiusEarths());
+        double boundary = clearance(body, arrival ? 2_000 : 8_000);
+        double distance = Math.max(boundary, offset.length());
+        if (radius > 0) {
+            double near = Math.asin(radius / boundary);
+            double far = Math.asin(radius / distance);
+            distance = radius / Math.sin(near + (far - near) * blend);
         }
-        return flight;
+
+        // Leave vertically and roll into the course, or level out for a station.
+        double angle = blend * Math.PI / 2;
+        double sin = Math.sin(angle), cos = Math.cos(angle);
+        Vec3 radial = offset.normalize().scale(sin).add(0, cos, 0).normalize();
+        Vec3 heading = arrival
+                ? levelHeading(flight.heading(), 1 - blend)
+                : flight.heading().scale(sin).add(0, cos, 0).normalize();
+        return new Flight(flight.origin(), flight.destination(), center.add(radial.scale(distance)), heading);
     }
 
     private static Vec3 levelHeading(Vec3 heading, double blend) {
@@ -123,15 +135,6 @@ public final class SpaceTravelTrajectory {
         Vec3 horizontal = heading.horizontalDistanceSqr() < 1.0e-12
                 ? new Vec3(0, 0, 1) : new Vec3(heading.x, 0, heading.z).normalize();
         return heading.lerp(horizontal, blend).normalize();
-    }
-
-    private static Flight alignToOrbit(Flight flight, Vec3 center, double t, boolean arrival) {
-        Vec3 delta = flight.observer().subtract(center);
-        double angle = ease(Math.clamp(t, 0.0, 1.0)) * Math.PI / 2;
-        Vec3 direction = delta.normalize().scale(Math.sin(angle)).add(0, Math.cos(angle), 0).normalize();
-        Vec3 heading = arrival ? levelHeading(flight.heading(), 1 - ease(Math.clamp(t, 0.0, 1.0)))
-                : flight.heading().scale(Math.sin(angle)).add(0, Math.cos(angle), 0).normalize();
-        return new Flight(flight.origin(), flight.destination(), center.add(direction.scale(delta.length())), heading);
     }
 
     private static double ease(double t) {
@@ -165,6 +168,37 @@ public final class SpaceTravelTrajectory {
     }
 
     private record Course(Vec3 from, Vec3 to, SolarRoutePath path, double start, double length) {
+        Flight surfaceArrival(PlanetaryTravelRoute.Body body, double remaining, double span, boolean linear) {
+            // Stay on the solar detour until the last straight leg.
+            double boundary = clearance(body, 2_000);
+            if (path.tangentEnd != null && length > 0) {
+                span = Math.min(span, (path.lastLength - boundary) / length);
+            }
+            if (remaining >= span || length == 0) return sample(1 - remaining, linear);
+
+            // Aim at the centre throughout entry. Grow the apparent disc right through
+            // the handoff instead of easing to a stop above the destination's pole.
+            Flight entry = sample(1 - span, linear);
+            Vec3 inward = to.subtract(entry.observer());
+            double radius = PlanetModel.forBody(body).radiusOr(body.radiusEarths());
+            double startDistance = Math.max(boundary, inward.length());
+            double t = 1 - remaining / span;
+            double distance;
+            if (radius > 0) {
+                double far = Math.asin(radius / startDistance);
+                double near = Math.asin(radius / boundary);
+                // Match the incoming angular speed where possible, without overshooting.
+                double slope = linear ? 1 : 30 * span * span * (1 - span) * (1 - span);
+                double angularSpeed = Math.tan(far) * length * span * slope / startDistance;
+                double growth = (near - far) * t * t + Math.min(angularSpeed, near - far) * t * (1 - t);
+                distance = radius / Math.sin(far + growth);
+            } else {
+                distance = startDistance + (boundary - startDistance) * t;
+            }
+            Vec3 heading = inward.normalize();
+            return new Flight(from, to, to.subtract(heading.scale(distance)), heading);
+        }
+
         Flight sample(double progress, boolean linear) {
             if (length == 0) return new Flight(from, to, from.add(0, start, 0), DESTINATION_DIRECTION);
             double t = Math.clamp(progress, 0.0, 1.0);

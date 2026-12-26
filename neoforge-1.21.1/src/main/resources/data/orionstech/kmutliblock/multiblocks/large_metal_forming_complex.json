@@ -78,7 +78,8 @@
       "energy_input",
       "heat_hatch",
       "pressure_input",
-      "parallel_hatch"
+      "parallel_hatch",
+      "active_crafting_module"
     ],
     "key_allowed": {
       "A": [
@@ -87,7 +88,8 @@
         "energy_input",
         "heat_hatch",
         "pressure_input",
-        "parallel_hatch"
+        "parallel_hatch",
+        "active_crafting_module"
       ]
     },
     "minimum_blocks": {
@@ -100,7 +102,8 @@
       "pressure_input": 1
     },
     "maximum": {
-      "parallel_hatch": 1
+      "parallel_hatch": 1,
+      "active_crafting_module": 1
     }
   },
   "variables": {

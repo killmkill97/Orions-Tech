@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "orionstech:block/active_crafting_module"
+    },
+    "facing=east": {
+      "model": "orionstech:block/active_crafting_module",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "orionstech:block/active_crafting_module",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "orionstech:block/active_crafting_module",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "orionstech:block/active_crafting_module",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "orionstech:block/active_crafting_module",
+      "x": 90
+    }
+  }
+}

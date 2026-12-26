@@ -1,0 +1,28 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:polyethylene_plate",
+      "count": 1
+    },
+    {
+      "item": "orionstech:copper_foil",
+      "count": 2
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:sulfuric_acid",
+      "amount": 500
+    }
+  ],
+  "item_outputs": [
+    {
+      "item": "orionstech:copper_clad_laminate",
+      "count": 1
+    }
+  ],
+  "energy_per_tick": 1024,
+  "duration_ticks": 160
+}

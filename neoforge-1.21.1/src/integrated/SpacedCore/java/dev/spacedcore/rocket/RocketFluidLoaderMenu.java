@@ -30,7 +30,7 @@ public final class RocketFluidLoaderMenu extends AbstractContainerMenu {
             @Override public int get(int index) {
                 return switch (index) {
                     case MODE -> loader.loading() ? 1 : 0;
-                    case KIND -> loader instanceof RocketEnergyLoader ? 2 : loader.fluidLoader() ? 1 : 0;
+                    case KIND -> loader instanceof RocketEnergyLoader ? 2 : loader.fluidLoader() ? 1 : loader.oxidizerLoader() ? 3 : 0;
                     case FLUID -> NFContent.clientFluidId(loader.storedFluid());
                     case AMOUNT -> loader.storedFuel();
                     case STATUS -> loader.status().ordinal();
@@ -60,6 +60,7 @@ public final class RocketFluidLoaderMenu extends AbstractContainerMenu {
 
     public boolean loading() { return data.get(MODE) == 1; }
     public boolean fluidLoader() { return data.get(KIND) == 1; }
+    public boolean oxidizerLoader() { return data.get(KIND) == 3; }
     public boolean energyLoader() { return data.get(KIND) == 2; }
     public long energy(boolean capacity) {
         long value = 0;

@@ -93,14 +93,13 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     private static final double SPACE_TRAVEL_STAGING_Y = 480.0D;
     private static final double INTERPLANETARY_ENTRY_Y = 480.0D;
     private static final int PASSENGER_WORLD_TIMEOUT_TICKS = 20 * 30;
-    // Satellite deployment is a short, deterministic local flight after the
-    // normal launch fuel check has passed.
-    private static final int SATELLITE_ASCENT_TICKS = 80;
     private static final int SATELLITE_INSTALL_TICKS = 20 * 20;
     private static final double SATELLITE_ORBIT_Y = 480.0D;
     private static final int SATELLITE_STAGE_ASCENDING = 1;
     private static final int SATELLITE_STAGE_INSTALLING = 2;
     private static final EntityDataAccessor<CompoundTag> STRUCTURE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    // One burn unit pairs 0.5 mB of fuel with 0.25 mB of liquid oxygen.
+    private static final EntityDataAccessor<Integer> OXIDIZER = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FUEL = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> BURNING = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
@@ -152,9 +151,11 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     private static final EntityDataAccessor<String> CRUISE_SPEED = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> CRUISE_PROGRESS = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Long> CRUISE_ETA_SECONDS = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.LONG);
-    private int tanks;
+    private int tanks, oxidizerTanks;
     private int creativeTanks;
     private boolean creativeEngine;
+    private boolean ionPowered;
+    private final IonDrive ion = new IonDrive();
     private double cruiseMetresPerTick = Double.POSITIVE_INFINITY;
     private double routeMetres;
     private double travelledMetres;
@@ -184,14 +185,23 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     private double satelliteDeploymentRadiusEarths;
     private BigInteger satelliteDeploymentMassKilograms = BigInteger.ZERO;
     private boolean satelliteDeploymentRejected;
+    private boolean crashedOnSurface;
     private boolean satelliteFlightMode;
     private boolean satelliteReturnFreefall;
     private int satelliteFlightStage;
     private int satelliteFlightTicks;
-    private double satelliteFlightLaunchY;
+    private double launchY;
+    private int ascentTicks;
+    private long maximumFlightSecondsOxidizer = Long.MIN_VALUE;
     private long maximumFlightSecondsFuel = Long.MIN_VALUE;
     private int maximumFlightSecondsStructural = -1;
-    private int maximumFlightSecondsEngines = -1;
+    private int maximumFlightSecondsLimit = -1;
+    private int maximumFlightSecondsGravity;
+    private int maximumFlightSecondsFraction;
+    private ResourceKey<Level> gravityDimension;
+    private int gravityScale;
+    // The same fraction is owed in half-mB of fuel and quarter-mB of oxygen.
+    private int burnFraction;
     private double maximumFlightSecondsCache;
     private java.util.Optional<PlanetaryTravelRoute> cachedRoute;
 
@@ -263,14 +273,14 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         finishItinerary(false);
     }
 
-    private void finishItinerary(boolean destroyed) {
+    private void finishItinerary(boolean rescueCrew) {
         if (!(level() instanceof ServerLevel level)) return;
-        if (itinerary == null && !(destroyed && isVehicle())) return;
+        if (itinerary == null && !(rescueCrew && isVehicle())) return;
         FreightTraffic.remove(level.getServer(), getUUID());
         if (orbitalFlight()) OrbitScenes.finish(this);
         if (itinerary != null && itinerary.building() && !stationBuilt) OrbitalStations.cancel(level.getServer(), flightId());
         var flights = OrbitalFlights.get(level.getServer());
-        if (destroyed) flights.rescue(level.getServer(), this);
+        if (rescueCrew) flights.rescue(level.getServer(), this);
         else flights.finish(flightId(), this);
         itinerary(null);
         preparedArrival = waitingForDock = stationBuilt = false;
@@ -290,6 +300,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STRUCTURE, new CompoundTag());
         builder.define(FUEL, 0);
+        builder.define(OXIDIZER, 0);
         builder.define(ITINERARY, new CompoundTag());
         builder.define(ORBIT_STAGE, 0);
         builder.define(CRUISE_SPEED, RocketSpeed.MAX);
@@ -327,9 +338,10 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         freight.capacity = 0;
         List<BlockPos> engineList = new ArrayList<>(), seatList = new ArrayList<>();
         columns.clear();
-        tanks = 0;
+        tanks = oxidizerTanks = 0;
         creativeTanks = 0;
         creativeEngine = false;
+        ionPowered = false;
         AABB bounds = null;
         for (RocketStructure.Part part : parts) {
             BlockPos pos = part.pos();
@@ -337,11 +349,13 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             bounds = bounds == null ? cube : bounds.minmax(cube);
             if (part.state().getBlock() instanceof dev.oriontech.neoforge.substation.block.SubstationBatteryBlock cell)
                 freight.capacity += Math.min(Long.MAX_VALUE - freight.capacity, cell.capacity());
+            if (part.state().is(NFContent.ION_DRIVE.get())) ionPowered = true;
             if (NFContent.isRocketEngine(part.state())) engineList.add(pos);
             if (part.state().is(NFContent.CREATIVE_ROCKET_ENGINE.get())) creativeEngine = true;
             if (part.state().is(NFContent.CREATIVE_ROCKET_FUEL_TANK.get())) creativeTanks++;
             if (part.state().is(NFContent.ROCKET_SEAT.get())) seatList.add(pos);
             if (part.state().is(NFContent.ROCKET_FUEL_TANK.get())) tanks++;
+            if (part.state().is(NFContent.ROCKET_OXIDIZER_TANK.get())) oxidizerTanks++;
             int[] profile = columns.computeIfAbsent(new BlockPos(pos.getX(), 0, pos.getZ()), ignored -> new int[]{pos.getY(), pos.getY() + 1});
             profile[0] = Math.min(profile[0], pos.getY());
             profile[1] = Math.max(profile[1], pos.getY() + 1);
@@ -391,6 +405,13 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     public boolean guidedFlight() { return entityData.get(GUIDED); }
     public int spaceTravelTicks() { return entityData.get(SPACE_TRAVEL_TICKS); }
     public int spaceTravelDurationTicks() { return Math.max(1, entityData.get(SPACE_TRAVEL_DURATION)); }
+    /** Limit virtual station updates to the local part of the journey. */
+    public int stationSceneTicks() {
+        int window = 100 * (ionPowered ? IonDrive.SPEED_DIVISOR : 1);
+        int duration = spaceTravelDurationTicks();
+        return Math.max(1, Math.min(window, (int) (duration * SpaceTravelTrajectory.planetSpan(duration))));
+    }
+
     public long spaceTravelSecondsRemaining() {
         long cruise = entityData.get(CRUISE_ETA_SECONDS);
         if (cruise >= 0) return cruise;
@@ -405,26 +426,15 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         double dockY = guidanceTarget.pos().getY() + 1 - (arrivingInOrbit() ? localBounds.minY : 0);
         long landing = freightLandingTicks(GUIDED_LANDING_START_HEIGHT, GUIDED_LANDING_START_HEIGHT);
         long approach = arrivingInOrbit()
-                ? (long)Math.ceil(APPROACH_DISTANCE / INTERPLANETARY_SPEED_CAP) + STATION_HOVER_TICKS + STATION_TURN_TICKS + landing
-                : (long)Math.ceil(Math.sqrt(2 * Math.max(0, INTERPLANETARY_ENTRY_Y - dockY - GUIDED_LANDING_START_HEIGHT) / RocketFlight.GRAVITY)) + landing;
+                ? (long)Math.ceil(APPROACH_DISTANCE / (speedScale() * INTERPLANETARY_SPEED_CAP)) + STATION_HOVER_TICKS + STATION_TURN_TICKS + landing
+                : freefallTicks(INTERPLANETARY_ENTRY_Y - dockY - GUIDED_LANDING_START_HEIGHT, surfaceEntrySpeed()) + landing;
         if (guidanceStage == 1 || guidanceStage == 6) {
             boolean interplanetary = isInterplanetaryTarget(guidanceTarget);
             long cruise = interplanetary ? Math.max(0, spaceTravelSecondsRemaining()) : 0;
-            if (!interplanetary) approach += (long)Math.ceil(position().subtract(guidedTarget()).horizontalDistance() / 0.8);
+            if (!interplanetary) approach += (long)Math.ceil(position().subtract(guidedTarget()).horizontalDistance() / (speedScale() * 0.8));
             ticks = cruise > (Long.MAX_VALUE - approach - 10000) / 20 ? Long.MAX_VALUE : cruise * 20 + approach;
             if (guidanceStage == 1) {
-                double distance = Math.max(0, guidanceLiftY - getY());
-                double cap = interplanetary ? INTERPLANETARY_SPEED_CAP : 0.8;
-                double speed = Math.max(0.05, creativeEngine ? Math.min(cap, cruiseMetresPerTick) : getDeltaMovement().y);
-                long lift = 0;
-                while (!creativeEngine && distance > 0 && lift < 10000) {
-                    double progress = Math.clamp((guidanceLiftY - distance - satelliteFlightLaunchY)
-                            / Math.max(1, guidanceLiftY - satelliteFlightLaunchY), 0.0, 1.0);
-                    speed = Math.min(cap, creativeEngine ? cruiseMetresPerTick
-                            : speed + 0.08 * (0.4 + 0.6 * RocketFlight.logarithmicEaseIn(progress)));
-                    distance -= Math.max(0.0001, speed); lift++;
-                }
-                if (creativeEngine) lift = (long)Math.ceil(Math.max(0, guidanceLiftY - getY()) / Math.min(cap, cruiseMetresPerTick));
+                long lift = remainingAscentTicks();
                 ticks = ticks > Long.MAX_VALUE - lift ? Long.MAX_VALUE : ticks + lift;
             }
             phase = guidanceStage == 1 ? FreightTraffic.Phase.ASCENDING : FreightTraffic.Phase.CRUISING;
@@ -433,7 +443,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             double dz = guidanceTarget.pos().getZ() + 0.5 - localBounds.getCenter().z - getZ();
             double distance = Math.hypot(dx, dz); long movement = 0;
             while (distance > 1.0e-5 && movement < 10000) {
-                distance -= Math.min(distance, INTERPLANETARY_SPEED_CAP * Math.sqrt(Math.min(1, distance / BRAKING_DISTANCE))); movement++;
+                distance -= Math.min(distance, speedScale() * INTERPLANETARY_SPEED_CAP * Math.sqrt(Math.min(1, distance / BRAKING_DISTANCE))); movement++;
             }
             ticks = movement + Math.max(0, STATION_HOVER_TICKS + STATION_TURN_TICKS - stationTurnTicks) + landing;
             phase = FreightTraffic.Phase.APPROACH;
@@ -442,24 +452,23 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             ticks = guidanceStage == 7 ? approach : freightLandingTicks(Math.min(height, GUIDED_LANDING_START_HEIGHT),
                     guidanceStage == 5 ? Math.max(1, guidanceLandingDistance) : GUIDED_LANDING_START_HEIGHT);
             if (guidanceStage == 4) {
-                double distance = Math.max(0, height - GUIDED_LANDING_START_HEIGHT), velocity = Math.max(0, -getDeltaMovement().y);
-                ticks += (long)Math.ceil((Math.sqrt(velocity * velocity + 2 * RocketFlight.GRAVITY * distance) - velocity) / RocketFlight.GRAVITY);
+                ticks += freefallTicks(height - GUIDED_LANDING_START_HEIGHT, Math.max(0, -getDeltaMovement().y));
             }
             phase = FreightTraffic.Phase.LANDING;
         } else {
             double distance = position().distanceTo(guidedTarget());
-            long movement = (long)Math.ceil(distance / (creativeEngine ? Math.min(0.8, cruiseMetresPerTick) : Math.max(0.25, getDeltaMovement().length())));
+            long movement = (long)Math.ceil(distance / (creativeEngine ? Math.min(0.8, cruiseMetresPerTick) : Math.max(speedScale() * 0.25, getDeltaMovement().length())));
             ticks = movement > Long.MAX_VALUE - landing ? Long.MAX_VALUE : movement + landing;
             phase = FreightTraffic.Phase.APPROACH;
         }
         return new FreightTraffic.Estimate(Math.max(1, Math.ceilDiv(ticks, 20)), phase);
     }
-    private static long freightLandingTicks(double height, double initial) {
+    private long freightLandingTicks(double height, double initial) {
         long ticks = 0;
         while (height > 0 && ticks < 10000) {
             double speed = GUIDED_LANDING_FINAL_SPEED + (GUIDED_LANDING_INITIAL_SPEED - GUIDED_LANDING_FINAL_SPEED)
                     * RocketFlight.logarithmicEaseOut(Math.clamp(height / Math.max(1, initial), 0.0, 1.0));
-            height -= Math.min(height, speed); ticks++;
+            height -= Math.min(height, speedScale() * speed); ticks++;
         }
         return ticks + 1;
     }
@@ -485,6 +494,27 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         return items == null ? ItemStack.EMPTY : items.get(slot % RocketCargoBayBlockEntity.SLOT_COUNT);
     }
     public int capacity() { return tanks * RocketFlight.TANK_CAPACITY; }
+    public int oxidizerCapacity() { return oxidizerTanks * RocketFlight.TANK_CAPACITY; }
+    public int oxidizerUnits() { return entityData.get(OXIDIZER); }
+    public boolean ionPowered() { return ionPowered; }
+    public List<BlockPos> enginePositions() { return engines; }
+    public long xenonUnits() { return ion.units(); }
+    int fuelFraction() { return ionPowered ? ion.fraction() : burnFraction; }
+    public long fuelMillibuckets() {
+        long units = ionPowered ? xenonUnits() : fuelUnits();
+        return Math.max(0, units - (fuelFraction() == 0 ? 0 : 1)) / (ionPowered ? IonDrive.TICKS_PER_MB : 2);
+    }
+    public net.minecraft.world.level.material.Fluid fuelType() {
+        return ionPowered ? dev.oriontech.neoforge.registry.ModFluids.XENON.get() : NFContent.ROCKET_FUEL.fluid().get();
+    }
+    public boolean drivePowered() {
+        return !ionPowered || freight.energy() >= (long) engines.size() * IonDrive.FE_PER_TICK;
+    }
+    public boolean hasOxidizer() { return ionPowered || hasInfiniteFuel() || oxidizerUnits() > 0; }
+    private boolean canThrust() {
+        if (ionPowered) return drivePowered() && hasFuel();
+        return hasOxidizer() && (freight.forced || hasFuel());
+    }
     public long fuelUnits() { return entityData.get(FUEL); }
     public RocketFlight.Phase phase() { return RocketFlight.Phase.values()[Math.clamp(entityData.get(PHASE), 0, RocketFlight.Phase.values().length - 1)]; }
     public boolean burning() { return entityData.get(BURNING); }
@@ -493,7 +523,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     public int satelliteInstallationTicksRemaining() {
         if (!satelliteFlightMode || !satelliteDeploymentPending) return 0;
         if (satelliteFlightStage == SATELLITE_STAGE_ASCENDING) {
-            return Math.max(0, SATELLITE_ASCENT_TICKS - satelliteFlightTicks) + SATELLITE_INSTALL_TICKS;
+            return remainingAscentTicks() + SATELLITE_INSTALL_TICKS;
         }
         if (satelliteFlightStage == SATELLITE_STAGE_INSTALLING) {
             return Math.max(0, SATELLITE_INSTALL_TICKS - satelliteFlightTicks);
@@ -529,7 +559,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     }
 
     public boolean hasInfiniteFuel() { return creativeTanks > 0; }
-    public boolean hasFuel() { return hasInfiniteFuel() || fuelUnits() > 0; }
+    public boolean hasFuel() { return hasInfiniteFuel() || (ionPowered ? ion.hasFuel(engines.size(), localGravity()) : fuelUnits() > 0); }
     public boolean hasCreativeEngine() { return creativeEngine; }
     public String cruiseSpeed() { return entityData.get(CRUISE_SPEED); }
 
@@ -543,8 +573,17 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         if (asteroidMission != null) asteroidMission.updateSpeed(this);
     }
 
+    private double speedScale() { return ionPowered ? 1.0 / IonDrive.SPEED_DIVISOR : 1.0; }
+    private int remainingAscentTicks() { return Math.max(0, RocketFlight.ASCENT_TICKS - ascentTicks); }
+
+    private void beginAscent() {
+        launchY = getY();
+        ascentTicks = 0;
+    }
+
     /** Mission planners supply their normal engine time and a physical route length in metres. */
     public long travelTicks(double distanceMetres, long normalTicks) {
+        if (ionPowered) return IonDrive.travelTime(normalTicks);
         if (!hasCreativeEngine()) return Math.max(1L, normalTicks);
         double step = level().isClientSide ? RocketSpeed.parse(cruiseSpeed()) / 20.0 : cruiseMetresPerTick;
         return RocketSpeed.travelTicks(distanceMetres, step);
@@ -571,33 +610,59 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         entityData.set(CRUISE_ETA_SECONDS, seconds);
     }
 
+    int localGravity() {
+        var dimension = level().dimension();
+        // The transit dimension has no surface. Keep the departure burn rate until arrival.
+        if (dimension.equals(DynamicPlanetDimensionManager.spaceTravelDimensionKey())) {
+            var route = spaceTravelRoute().orElse(null);
+            if (route != null) dimension = route.origin().dimension();
+        }
+        if (!dimension.equals(gravityDimension)) {
+            gravityDimension = dimension;
+            gravityScale = RocketGravity.at(level().getServer(), dimension);
+        }
+        return gravityScale;
+    }
+
+    int liftLimit() {
+        return creativeEngine ? Integer.MAX_VALUE : RocketGravity.liftLimit(engines.size(), ionPowered, localGravity());
+    }
+
     private boolean withinLiftLimit() {
-        return creativeEngine || RocketFlight.canLift(weightBlocks(), engines.size());
+        int weight = weightBlocks();
+        return weight > 0 && weight <= liftLimit();
     }
 
     public int weightBlocks() {
         return parts.size() - creativeTanks + fuelWeightBlocks();
     }
     public int fuelWeightBlocks() {
-        return hasInfiniteFuel() ? 0 : RocketFlight.fuelWeightBlocks(fuelUnits());
+        if (ionPowered) return ion.weight();
+        return hasInfiniteFuel() ? 0 : RocketFlight.propellantWeightBlocks(fuelUnits(), oxidizerUnits(), burnFraction);
     }
     public double maximumFlightSeconds() {
+        if (ionPowered) return withinLiftLimit() ? ion.remainingTicks(engineCount(), freight.energy(), hasInfiniteFuel(), localGravity()) / 20.0 : 0;
         if (hasInfiniteFuel()) return withinLiftLimit() ? Double.POSITIVE_INFINITY : 0;
         long fuel = fuelUnits();
         int structural = parts.size();
-        int engineCount = creativeEngine ? Integer.MAX_VALUE : engines.size();
-        if (fuel != maximumFlightSecondsFuel
+        int limit = liftLimit();
+        if (fuel != maximumFlightSecondsFuel || oxidizerUnits() != maximumFlightSecondsOxidizer
                 || structural != maximumFlightSecondsStructural
-                || engineCount != maximumFlightSecondsEngines) {
+                || limit != maximumFlightSecondsLimit || burnFraction != maximumFlightSecondsFraction
+                || localGravity() != maximumFlightSecondsGravity) {
             maximumFlightSecondsFuel = fuel;
+            maximumFlightSecondsOxidizer = oxidizerUnits();
             maximumFlightSecondsStructural = structural;
-            maximumFlightSecondsEngines = engineCount;
-            maximumFlightSecondsCache = RocketFlight.maximumFlightSeconds(structural, engineCount, fuel);
+            maximumFlightSecondsLimit = limit;
+            maximumFlightSecondsFraction = burnFraction;
+            maximumFlightSecondsGravity = localGravity();
+            maximumFlightSecondsCache = RocketFlight.maximumFlightSeconds(structural, limit, fuel, oxidizerUnits(),
+                    burnFraction, maximumFlightSecondsGravity);
         }
         return maximumFlightSecondsCache;
     }
     public boolean canTestFlight() {
-        return !flying() && (freight.forced || hasFuel()) && withinLiftLimit();
+        return !flying() && canThrust() && withinLiftLimit();
     }
     public boolean canDisassemble() { return !flying() && asteroidMission == null && !isRemoved() && !parts.isEmpty(); }
     public boolean miningAsteroid() { return asteroidMission != null; }
@@ -619,7 +684,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     long miningStageSeconds() {
         if (!miningAsteroid() || satelliteReturnFreefall) return 0;
         if (satelliteFlightStage == SATELLITE_STAGE_ASCENDING) {
-            return Math.ceilDiv(SATELLITE_ASCENT_TICKS - satelliteFlightTicks, 20);
+            return Math.ceilDiv(remainingAscentTicks(), 20);
         }
         return asteroidMission.secondsLeft();
     }
@@ -650,7 +715,9 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         if (dispatchPaused) return "paused";
         if (!RocketLinkerItem.unassigned(linker)) return "linker";
         if (miningDrills == 0 || cargoBays.isEmpty()) return "equipment";
-        if (!force && !hasFuel()) return "fuel";
+        if (!drivePowered()) return "drive_power";
+        if ((!force || ionPowered) && !hasFuel()) return ionPowered ? "xenon" : "fuel";
+        if (!hasOxidizer()) return "oxidizer";
         if (!withinLiftLimit()) return "lift";
         for (var bay : cargoBays.values()) for (ItemStack stack : bay) if (!stack.isEmpty()) return "unload";
         return "ready";
@@ -760,7 +827,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         satelliteReturnFreefall = false;
         satelliteFlightStage = satelliteFlightMode ? SATELLITE_STAGE_ASCENDING : 0;
         satelliteFlightTicks = 0;
-        satelliteFlightLaunchY = getY();
+        beginAscent();
         guidanceTarget = linkedTarget;
         configureCourse(source, travelRoute);
         guidanceStage = guidanceTarget == null ? 0 : 1;
@@ -783,8 +850,11 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         routeMetres = creativeEngine && route != null && !route.isSurfaceTransfer()
                 ? route.distanceMetres(source.getServer(), source.getGameTime() / 20.0) : 0;
         if (routeMetres > 0) updateCruiseDuration();
-        else setSpaceTravelDurationTicks(route == null ? DEFAULT_SPACE_TRAVEL_DURATION_TICKS
-                : route.travelDurationTicks(source.getServer()));
+        else {
+            int duration = route == null ? DEFAULT_SPACE_TRAVEL_DURATION_TICKS : route.travelDurationTicks(source.getServer());
+            setSpaceTravelDurationTicks(ionPowered ? (int) Math.min(Integer.MAX_VALUE,
+                    IonDrive.travelTime(Math.max(MIN_SPACE_TRAVEL_DURATION_TICKS, duration))) : duration);
+        }
     }
 
 
@@ -829,7 +899,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         // A deployment must use the same launch-fuel prerequisite as every
         // other rocket flight.  Leave the satellite in the cargo bay when the
         // rocket has not been fueled.
-        if (!freight.forced && !hasFuel()) return;
+        if (!canThrust()) return;
         var launchBody = deploymentBody(server);
         if (launchBody == null) return;
         if (SpaceSavedData.get(server).satelliteCount(
@@ -901,11 +971,14 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             return;
         }
         if (satelliteFlightStage == SATELLITE_STAGE_ASCENDING) {
-            int tick = Math.min(SATELLITE_ASCENT_TICKS, ++satelliteFlightTicks);
-            double progress = tick / (double) SATELLITE_ASCENT_TICKS;
-            double nextY = satelliteFlightLaunchY
-                    + (SATELLITE_ORBIT_Y - satelliteFlightLaunchY)
-                    * RocketFlight.logarithmicEaseIn(progress);
+            // Legacy missions may resume mid-ascent with no oxidizer tank.
+            if (!canThrust()) {
+                if (asteroidMission != null) asteroidMission.recall();
+                beginOrbitalLanding();
+                return;
+            }
+            if (ionPowered) spendFlightFuel(availableFlightFuel());
+            double nextY = RocketFlight.ascentY(launchY, SATELLITE_ORBIT_Y, ++ascentTicks);
             entityData.set(PHASE, RocketFlight.Phase.ASCENDING.ordinal());
             entityData.set(BURNING, !engines.isEmpty());
             setOrientation(new Vec3(0.0D, 1.0D, 0.0D));
@@ -913,7 +986,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             setDeltaMovement(Vec3.ZERO);
             resetFallDistance();
             hasImpulse = true;
-            if (tick >= SATELLITE_ASCENT_TICKS) {
+            if (ascentTicks >= RocketFlight.ASCENT_TICKS) {
                 setPos(getX(), SATELLITE_ORBIT_Y, getZ());
                 satelliteFlightStage = SATELLITE_STAGE_INSTALLING;
                 satelliteFlightTicks = 0;
@@ -965,13 +1038,17 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         entityData.set(BURNING, false);
         setOrientation(new Vec3(0.0D, 1.0D, 0.0D));
         double distance = Math.max(0.0D, getY() - groundY);
-        boolean canBrake = freight.forced || hasFuel();
+        boolean canBrake = canThrust();
         if (canBrake && distance <= GUIDED_LANDING_START_HEIGHT && distance > 0.0D) {
+            if (ionPowered) {
+                spendFlightFuel(availableFlightFuel());
+                entityData.set(BURNING, true);
+            }
             double ratio = Math.clamp(distance / GUIDED_LANDING_START_HEIGHT, 0.0D, 1.0D);
             velocity = -Math.min(
-                    GUIDED_LANDING_FINAL_SPEED
+                    speedScale() * (GUIDED_LANDING_FINAL_SPEED
                             + (GUIDED_LANDING_INITIAL_SPEED - GUIDED_LANDING_FINAL_SPEED)
-                            * RocketFlight.logarithmicEaseOut(ratio),
+                            * RocketFlight.logarithmicEaseOut(ratio)),
                     distance
             );
             nextY = getY() + velocity;
@@ -979,6 +1056,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         if (nextY <= groundY) {
             if (crashOnHardLanding(velocity, groundY)) return;
             satelliteReturnFreefall = false;
+            entityData.set(BURNING, false);
             flushMinedCargo();
             if (asteroidMission != null && level() instanceof ServerLevel server) {
                 if (automaticMission) RocketLinkerItem.finishMission(linker, asteroidMission.target());
@@ -1376,8 +1454,31 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                     || phase() == RocketFlight.Phase.READY && Math.abs(getY() - (pad.y() + 1)) < 0.01);
     }
 
+    public int fillOxidizer(int available) {
+        if (ionPowered) return 0;
+        if (hasInfiniteFuel() || level().isClientSide || flying() || available <= 0) return 0;
+        int accepted = (int) Math.min(available, (oxidizerCapacity() * 4L - oxidizerUnits()) / 4);
+        if (accepted > 0) {
+            freight.activity();
+            entityData.set(OXIDIZER, oxidizerUnits() + accepted * 4);
+        }
+        return accepted;
+    }
+
+    public int drainOxidizer(int requested) {
+        if (hasInfiniteFuel() || level().isClientSide || flying() || requested <= 0) return 0;
+        int drained = Math.min(requested, Math.max(0, oxidizerUnits() - (burnFraction == 0 ? 0 : 1)) / 4);
+        entityData.set(OXIDIZER, oxidizerUnits() - drained * 4);
+        return drained;
+    }
+
     public int fillFuel(int available) {
         if (hasInfiniteFuel() || level().isClientSide || flying()) return 0;
+        if (ionPowered) {
+            int filled = ion.fill(Math.max(0, available), capacity());
+            if (filled > 0) freight.activity();
+            return filled;
+        }
         int accepted = (int) Math.min(Math.max(0, available), (capacity() * 2L - fuelUnits()) / 2);
         if (accepted > 0) freight.activity();
         entityData.set(FUEL, (int) (fuelUnits() + accepted * 2L));
@@ -1386,7 +1487,8 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
 
     public int drainFuel(int requested) {
         if (hasInfiniteFuel() || level().isClientSide || flying() || requested <= 0) return 0;
-        int drained = (int) Math.min(requested, fuelUnits() / 2L);
+        if (ionPowered) return ion.drain(requested);
+        int drained = (int) Math.min(requested, fuelMillibuckets());
         entityData.set(FUEL, (int) (fuelUnits() - drained * 2L));
         return drained;
     }
@@ -1455,7 +1557,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     public Quaternionf renderRotation(float partialTick) {
         if (level().dimension().equals(DynamicPlanetDimensionManager.spaceTravelDimensionKey())) {
             return tilt(SpaceTravelTrajectory.routeDirection(spaceTravelRoute().orElse(null),
-                    level().getGameTime(), partialTick, spaceTravelProgress(partialTick), creativeEngine));
+                    level().getGameTime(), partialTick, spaceTravelProgress(partialTick), creativeEngine, spaceTravelDurationTicks()));
         }
         return guidedFlight() && flying() ? tilt(renderDirection()) : new Quaternionf();
     }
@@ -1506,7 +1608,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                 Vec3 next = position().lerp(lerpTarget, 1.0 / lerpSteps--);
                 setPos(next.x, next.y, next.z);
             }
-            if (burning()) {
+            if (burning() && !ionPowered) {
                 Vec3 center = renderCenter();
                 Quaternionf rotation = new Quaternionf().rotationTo(
                         new Vector3f(0.0F, 1.0F, 0.0F),
@@ -1616,16 +1718,9 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                 tickVerticalFlight();
                 return;
             }
-            double launchY = itinerary != null ? satelliteFlightLaunchY
-                    : pad == null ? Math.min(getY(), guidanceLiftY) : pad.y() + 1.0D;
-            double liftDistance = Math.max(1.0D, guidanceLiftY - launchY);
-            double liftProgress = Math.clamp((getY() - launchY) / liftDistance, 0.0D, 1.0D);
-            double liftStep = 0.08D * (0.4D + 0.6D * RocketFlight.logarithmicEaseIn(liftProgress));
-            double speedCap = isInterplanetaryTarget(guidanceTarget) ? INTERPLANETARY_SPEED_CAP : 0.8D;
-            double velocity = Math.min(speedCap, creativeEngine ? cruiseMetresPerTick : getDeltaMovement().y + liftStep);
-            double nextY = getY() + velocity;
-            if (nextY >= guidanceLiftY) {
-                nextY = guidanceLiftY;
+            double nextY = RocketFlight.ascentY(launchY, guidanceLiftY, ++ascentTicks);
+            double velocity = nextY - getY();
+            if (ascentTicks >= RocketFlight.ASCENT_TICKS) {
                 if (isInterplanetaryTarget(guidanceTarget)) {
                     spendFlightFuel(used);
                     entityData.set(BURNING, false);
@@ -1660,7 +1755,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         if (surfaceGuidance && targetAtOrBelowCurrentHeight && horizontalDistance <= 0.75D) {
             if (remaining.y < -0.75D) {
                 setPos(target.x, getY(), target.z);
-                beginGuidedFreefall();
+                beginGuidedFreefall(0);
                 tickGuidedFreefall();
             } else {
                 finishGuidedFlight(target);
@@ -1699,8 +1794,8 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                 ? getDeltaMovement().normalize()
                 : new Vec3(0.0D, 1.0D, 0.0D);
         Vec3 direction = current.lerp(desired, 0.035D).normalize();
-        double speedCap = isInterplanetaryTarget(guidanceTarget) ? INTERPLANETARY_SPEED_CAP : 0.8D;
-        double speed = Math.min(speedCap, creativeEngine ? cruiseMetresPerTick : Math.max(0.25D, getDeltaMovement().length() + 0.01D));
+        double speedCap = speedScale() * (isInterplanetaryTarget(guidanceTarget) ? INTERPLANETARY_SPEED_CAP : 0.8D);
+        double speed = Math.min(speedCap, creativeEngine ? cruiseMetresPerTick : Math.max(speedScale() * 0.25D, getDeltaMovement().length() + speedScale() * speedScale() * 0.01D));
         Vec3 velocity = direction.scale(Math.min(speed, distance));
         spendFlightFuel(used);
         entityData.set(BURNING, true);
@@ -1830,13 +1925,30 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         return amount - remaining;
     }
 
+    private long burnCost() {
+        return (long) Math.max(1, ionPowered ? engineCount() : weightBlocks()) * localGravity();
+    }
+
     private long availableFlightFuel() {
-        int cost = Math.max(1, weightBlocks());
-        return hasInfiniteFuel() || freight.forced ? cost : Math.min(fuelUnits(), cost);
+        long cost = burnCost();
+        if (ionPowered) return canThrust() ? cost : 0;
+        if (hasInfiniteFuel()) return cost;
+        long units = freight.forced ? oxidizerUnits() : Math.min(fuelUnits(), oxidizerUnits());
+        return Math.clamp(units * RocketGravity.EARTH - burnFraction, 0L, cost);
     }
 
     private void spendFlightFuel(long used) {
-        if (!hasInfiniteFuel()) entityData.set(FUEL, (int) Math.max(0, fuelUnits() - used));
+        if (used <= 0) return;
+        if (ionPowered) {
+            ion.burn(engineCount(), freight, hasInfiniteFuel(), localGravity());
+            return;
+        }
+        if (hasInfiniteFuel()) return;
+        long total = burnFraction + used;
+        int debited = (int) (total / RocketGravity.EARTH);
+        burnFraction = (int) (total % RocketGravity.EARTH);
+        entityData.set(FUEL, (int) Math.max(0, fuelUnits() - debited));
+        entityData.set(OXIDIZER, oxidizerUnits() - debited);
     }
 
     private boolean usesSurfaceGuidance() {
@@ -1884,7 +1996,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         setOrientation(SpaceTravelTrajectory.routeDirection(
                 spaceTravelRoute().orElse(null),
                 level().getGameTime(),
-                0.0F, spaceTravelProgress(0), creativeEngine
+                0.0F, spaceTravelProgress(0), creativeEngine, spaceTravelDurationTicks()
         ));
         setDeltaMovement(Vec3.ZERO);
         resetFallDistance();
@@ -1896,11 +2008,13 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                 return;
             }
             double left = routeMetres > 0 ? (routeMetres - travelledMetres) / transitStep() : spaceTravelDurationTicks() - currentTick;
-            if (!preparedArrival && left <= 100 && level() instanceof ServerLevel source) {
+            // An ion approach can outlast the 120-tick destination ticket.
+            int lead = arrivingInOrbit() && !freight.active() ? stationSceneTicks() : 100;
+            if (left <= lead && (!preparedArrival || currentTick % 80 == 0) && level() instanceof ServerLevel source) {
                 ServerLevel destination = OrbitDimensions.ensure(source.getServer(), guidanceTarget.dimension());
                 if (destination != null) {
                     OrbitalFlights.prepare(destination, guidanceTarget, flightId());
-                    if (arrivingInOrbit()) OrbitScenes.prepare(this, destination, guidanceTarget.pos(), true);
+                    if (!preparedArrival && arrivingInOrbit()) OrbitScenes.prepare(this, destination, guidanceTarget.pos(), true);
                     preparedArrival = true;
                 }
             }
@@ -2008,7 +2122,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             guidanceStage = 6;
         } else {
             guidanceStage = 1;
-            satelliteFlightLaunchY = getY();
+            beginAscent();
             guidanceLiftY = getY() + HANDOFF_HEIGHT;
             setDeltaMovement(Vec3.ZERO);
             entityData.set(PHASE, RocketFlight.Phase.ASCENDING.ordinal());
@@ -2196,7 +2310,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             setOrientation(SpaceTravelTrajectory.routeDirection(
                     spaceTravelRoute().orElse(null),
                     level().getGameTime(),
-                    0.0F
+                    0.0F, spaceTravelProgress(0), creativeEngine, spaceTravelDurationTicks()
             ));
         } else if (guidanceStage == 7) {
             entityData.set(GUIDED, true);
@@ -2417,10 +2531,19 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
     /** Offset from the dock, shared by the virtual station and the physical dimension transfer. */
     public Vec3 stationApproachOffset(double extraDistance) {
         var route = spaceTravelRoute().orElse(null);
-        Vec3 heading = SpaceTravelTrajectory.routeDirection(route, level().getGameTime(), 0, 1, creativeEngine);
+        Vec3 heading = SpaceTravelTrajectory.routeDirection(route, level().getGameTime(), 0, 1, creativeEngine, spaceTravelDurationTicks());
         Vec3 forward = heading.horizontalDistanceSqr() < 1.0e-12 ? new Vec3(0, 0, 1)
                 : new Vec3(heading.x, 0, heading.z).normalize();
         return forward.scale(-APPROACH_DISTANCE - extraDistance).add(0, GUIDED_LANDING_START_HEIGHT, 0);
+    }
+
+    private double surfaceEntrySpeed() {
+        return speedScale() * INTERPLANETARY_SPEED_CAP;
+    }
+
+    private static long freefallTicks(double distance, double velocity) {
+        double finalSpeed = Math.sqrt(velocity * velocity + 2 * RocketFlight.GRAVITY * Math.max(0, distance));
+        return (long)Math.ceil((finalSpeed - velocity) / RocketFlight.GRAVITY);
     }
 
     private void beginArrival() {
@@ -2431,7 +2554,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             resetFallDistance();
         } else {
             setPos(getX(), INTERPLANETARY_ENTRY_Y, getZ());
-            beginGuidedFreefall();
+            beginGuidedFreefall(surfaceEntrySpeed());
         }
         holdFlightChunk();
         hasImpulse = true;
@@ -2446,6 +2569,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             setPos(target.x, getY(), target.z);
             setDeltaMovement(Vec3.ZERO);
             resetFallDistance();
+            entityData.set(BURNING, false);
             if (++stationTurnTicks <= STATION_HOVER_TICKS) return;
             int turning = stationTurnTicks - STATION_HOVER_TICKS;
             if (turning > STATION_TURN_TICKS) {
@@ -2460,8 +2584,17 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
             hasImpulse = true;
             return;
         }
+        if (ionPowered) {
+            long burn = availableFlightFuel();
+            if (burn == 0) {
+                beginGuidedFreefall(0);
+                return;
+            }
+            spendFlightFuel(burn);
+            entityData.set(BURNING, true);
+        }
         Vec3 forward = delta.scale(1 / distance);
-        double speed = INTERPLANETARY_SPEED_CAP * Math.sqrt(Math.min(1, distance / BRAKING_DISTANCE));
+        double speed = speedScale() * INTERPLANETARY_SPEED_CAP * Math.sqrt(Math.min(1, distance / BRAKING_DISTANCE));
         Vec3 step = forward.scale(Math.min(speed, distance));
         setOrientation(forward);
         setPos(position().add(step));
@@ -2529,11 +2662,11 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                 .add(0.0D, SURFACE_GUIDANCE_VERTICAL_TILT, 0.0D);
     }
 
-    private void beginGuidedFreefall() {
+    private void beginGuidedFreefall(double downwardSpeed) {
         guidanceStage = 4;
         entityData.set(PHASE, RocketFlight.Phase.COASTING.ordinal());
         entityData.set(BURNING, false);
-        setDeltaMovement(Vec3.ZERO);
+        setDeltaMovement(0, -downwardSpeed, 0);
         resetFallDistance();
     }
 
@@ -2544,7 +2677,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         entityData.set(BURNING, false);
         if (usesSurfaceGuidance()) easeOrientationUpright();
         double landingStartY = target.y + GUIDED_LANDING_START_HEIGHT;
-        if (nextY <= landingStartY && (freight.forced || hasFuel())) {
+        if (nextY <= landingStartY && canThrust()) {
             setPos(getX(), landingStartY, getZ());
             beginGuidedLanding(target);
             tickGuidedLanding();
@@ -2567,7 +2700,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         entityData.set(BURNING, false);
         guidanceLandingDistance = Math.max(1.0D, getY() - target.y);
         setOrientation(new Vec3(0.0D, 1.0D, 0.0D));
-        setDeltaMovement(0.0D, -GUIDED_LANDING_INITIAL_SPEED, 0.0D);
+        setDeltaMovement(0.0D, -speedScale() * GUIDED_LANDING_INITIAL_SPEED, 0.0D);
         resetFallDistance();
     }
 
@@ -2591,7 +2724,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         double fallSpeed = GUIDED_LANDING_FINAL_SPEED
                 + (GUIDED_LANDING_INITIAL_SPEED - GUIDED_LANDING_FINAL_SPEED)
                 * RocketFlight.logarithmicEaseOut(remainingRatio);
-        double velocity = -Math.min(fallSpeed, remainingHeight);
+        double velocity = -Math.min(speedScale() * fallSpeed, remainingHeight);
         spendFlightFuel(used);
         entityData.set(BURNING, true);
         setOrientation(new Vec3(0.0D, 1.0D, 0.0D));
@@ -2671,17 +2804,18 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
 
     private void tickVerticalFlight() {
         double groundY = groundY();
+        long available = availableFlightFuel();
+        boolean ascending = phase() == RocketFlight.Phase.ASCENDING;
+        if (ascending) ascentTicks++;
+        double scale = ascending ? 1.0D : speedScale();
+        double previous = getDeltaMovement().y / scale;
         RocketFlight.Step step = RocketFlight.step(
-                getY(), getDeltaMovement().y, groundY, weightBlocks(), hasInfiniteFuel() || freight.forced ? Math.max(weightBlocks(), fuelUnits()) : fuelUnits(), phase()
+                getY(), previous, groundY, burnCost(), available, phase(), launchY, ascentTicks
         );
-        if (!hasInfiniteFuel()) entityData.set(FUEL, (int) Math.min(fuelUnits(), step.fuelUnits()));
+        spendFlightFuel(available - step.fuelUnits());
         entityData.set(PHASE, step.phase().ordinal());
         entityData.set(BURNING, step.burning());
-        double velocity = step.velocity();
-        if (creativeEngine && step.phase() == RocketFlight.Phase.ASCENDING && step.burning()) {
-            double maxAscent = Math.sqrt(2 * RocketFlight.NET_ACCELERATION * Math.max(1, RocketFlight.TARGET_Y - groundY));
-            velocity = Math.min(cruiseMetresPerTick, maxAscent);
-        }
+        double velocity = scale == 1.0D ? step.velocity() : (previous + (step.velocity() - previous) * scale) * scale;
         double nextY = getY() + velocity;
         if (velocity < 0 && nextY <= groundY) {
             nextY = groundY;
@@ -2702,6 +2836,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
                 entityData.set(BURNING, false);
             }
             if (nextY >= RocketFlight.TARGET_Y && phase() == RocketFlight.Phase.ASCENDING) {
+                velocity = 0;
                 entityData.set(PHASE, RocketFlight.Phase.COASTING.ordinal());
                 entityData.set(BURNING, false);
             }
@@ -2721,9 +2856,12 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
 
     /** A dry touchdown is safe up to the normal guided approach speed. */
     private boolean crashOnHardLanding(double verticalVelocity, double groundY) {
-        if (freight.forced || hasFuel() || verticalVelocity >= -GUIDED_LANDING_INITIAL_SPEED || !(level() instanceof ServerLevel)) {
+        if (canThrust() || verticalVelocity >= -GUIDED_LANDING_INITIAL_SPEED || !(level() instanceof ServerLevel)) {
             return false;
         }
+        // A surface impact ends the flight locally. Keep riders mounted through the explosion.
+        crashedOnSurface = groundY >= level().getMinBuildHeight()
+                && !level().dimension().equals(DynamicPlanetDimensionManager.spaceTravelDimensionKey());
         setPos(getX(), groundY, getZ());
         Vec3 center = position().add(localBounds.getCenter());
         releaseFlightChunk();
@@ -2794,7 +2932,7 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
 
     @Override
     public void remove(RemovalReason reason) {
-        if (reason.shouldDestroy() && !isRemoved()) finishItinerary(true);
+        if (reason.shouldDestroy() && !isRemoved()) finishItinerary(!crashedOnSurface);
         if (reason.shouldDestroy() && asteroidMission != null && level() instanceof ServerLevel server) {
             SpaceSavedData.asteroidBelt(server).release(getUUID());
         }
@@ -2869,7 +3007,10 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         freight.save(freightTag);
         tag.put("Freight", freightTag);
         if (!flying() && ticketChunk != null) tag.putLong("DockChunk", ticketChunk.toLong());
+        if (ionPowered) tag.putLong("XenonUnits", ion.units());
+        tag.putInt("BurnFraction", fuelFraction());
         tag.putLong("FuelUnits", fuelUnits());
+        tag.putInt("OxidizerUnits", oxidizerUnits());
         tag.putInt("FlightPhase", phase().ordinal());
         tag.putDouble("VerticalVelocity", getDeltaMovement().y);
         tag.putInt("OxygenSaturation", oxygenSaturation);
@@ -2887,7 +3028,8 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         tag.putBoolean("SatelliteReturnFreefall", satelliteReturnFreefall);
         tag.putInt("SatelliteFlightStage", satelliteFlightStage);
         tag.putInt("SatelliteFlightTicks", satelliteFlightTicks);
-        tag.putDouble("SatelliteFlightLaunchY", satelliteFlightLaunchY);
+        tag.putDouble("SatelliteFlightLaunchY", launchY);
+        tag.putInt("AscentTicks", ascentTicks);
         tag.putBoolean("SatelliteHidden", satelliteHidden());
     }
 
@@ -2928,12 +3070,12 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         satelliteFlightTicks = Math.clamp(
                 tag.getInt("SatelliteFlightTicks"),
                 0,
-                Math.max(SATELLITE_ASCENT_TICKS, SATELLITE_INSTALL_TICKS)
+                SATELLITE_INSTALL_TICKS
         );
-        satelliteFlightLaunchY = tag.contains("SatelliteFlightLaunchY", Tag.TAG_DOUBLE)
+        launchY = tag.contains("SatelliteFlightLaunchY", Tag.TAG_DOUBLE)
                 ? tag.getDouble("SatelliteFlightLaunchY")
                 : getY();
-        if (!Double.isFinite(satelliteFlightLaunchY)) satelliteFlightLaunchY = getY();
+        if (!Double.isFinite(launchY)) launchY = getY();
         entityData.set(SATELLITE_HIDDEN, tag.getBoolean("SatelliteHidden") && satelliteFlightMode);
         NonNullList<ItemStack> linkerItems = NonNullList.withSize(1, ItemStack.EMPTY);
         if (tag.contains("Linker", Tag.TAG_COMPOUND)) {
@@ -2983,8 +3125,18 @@ public final class RocketEntity extends Entity implements MenuProvider, IMenuPro
         entityData.set(ATTITUDE_PITCH, attitudePitch);
         setRot(attitudeYaw, attitudePitch);
         entityData.set(STRUCTURE, writeStructure(false));
+        int fraction = Math.clamp(tag.getInt("BurnFraction"), 0, RocketGravity.EARTH - 1);
+        burnFraction = ionPowered ? 0 : fraction;
+        ion.restore(ionPowered ? tag.getLong("XenonUnits") : 0, fraction, capacity());
         entityData.set(FUEL, (int) Math.clamp(tag.getLong("FuelUnits"), 0, capacity() * 2L));
+        entityData.set(OXIDIZER, Math.clamp(tag.getInt("OxidizerUnits"), 0, oxidizerCapacity() * 4));
         entityData.set(PHASE, Math.clamp(tag.getInt("FlightPhase"), 0, RocketFlight.Phase.values().length - 1));
+        ascentTicks = Math.clamp(tag.getInt("AscentTicks"), 0, RocketFlight.ASCENT_TICKS);
+        if (!tag.contains("AscentTicks") && phase() == RocketFlight.Phase.ASCENDING) {
+            double targetY = satelliteFlightMode ? SATELLITE_ORBIT_Y
+                    : guidanceStage == 1 ? guidanceLiftY : RocketFlight.TARGET_Y;
+            ascentTicks = RocketFlight.resumeAscent(launchY, targetY, getY());
+        }
         double velocity = tag.getDouble("VerticalVelocity");
         if (Double.isFinite(velocity)) setDeltaMovement(0, velocity, 0);
     }

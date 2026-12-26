@@ -1,0 +1,8 @@
+{
+  "type": "orionstech:ore_washing_byproduct",
+  "machine": "electrolyzer",
+  "ore": "aluminum",
+  "item": "orionstech:crushed_raw_fluorite",
+  "count": 1,
+  "chance": 0.8
+}

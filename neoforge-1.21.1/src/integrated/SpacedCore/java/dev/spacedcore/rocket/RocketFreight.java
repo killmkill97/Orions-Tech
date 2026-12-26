@@ -1,7 +1,11 @@
 package dev.spacedcore.rocket;
 
+import dev.oriontech.neoforge.drone.DispatchRules;
 import dev.oriontech.neoforge.drone.DispatchRules.*;
+import dev.spacedcore.block.RocketLoaderBlock;
+import dev.spacedcore.registry.NFContent;
 import dev.spacedcore.snet.Logistics;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -82,23 +86,63 @@ public final class RocketFreight {
         return total;
     }
 
-    private boolean pending(Logistics station, ItemStack item, FluidStack fluid) {
-        return switch (station.unload.remainder(item, fluid)) {
+    // A relay can forward cargo without unloading it. Inspect only loaded block entities
+    // around this pad, and wait if any relevant chunk is not yet available.
+    private Remainder unlistedCargo(Logistics station, Block loader) {
+        if (!station.alwaysReturn || !(rocket.level() instanceof ServerLevel level)) return Remainder.WAIT;
+        var pad = rocket.pad();
+        if (pad == null) return Remainder.WAIT;
+        for (int cx = (pad.minX() - 1) >> 4; cx <= (pad.maxX() + 1) >> 4; cx++) {
+            for (int cz = (pad.minZ() - 1) >> 4; cz <= (pad.maxZ() + 1) >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) return Remainder.WAIT;
+                for (var be : chunk.getBlockEntities().values()) {
+                    var state = be.getBlockState();
+                    if (!state.is(loader) || RocketLoaderBlock.isLoading(state)) continue;
+                    var pos = be.getBlockPos();
+                    int dx = Math.max(pad.minX() - pos.getX(), pos.getX() - pad.maxX());
+                    int dz = Math.max(pad.minZ() - pos.getZ(), pos.getZ() - pad.maxZ());
+                    if (Math.max(0, dx) + Math.max(0, dz) + Math.abs(pos.getY() - pad.y()) != 1
+                            || pos.getY() < pad.y()) continue;
+                    var result = RocketStructure.findPad(level, pos, true);
+                    if (result.status() == RocketStructure.Status.UNLOADED || pad.equals(result.pad())) return Remainder.WAIT;
+                }
+            }
+        }
+        return Remainder.RETURN;
+    }
+
+    private boolean pending(Logistics station, ItemStack item, FluidStack fluid, Remainder fallback) {
+        return switch (station.unload.remainder(item, fluid, fallback)) {
             case WAIT -> true;
             case RETRY -> unloadTicks < 40;
             case RETURN -> false;
         };
     }
 
+    // An ion ship's cells power its engines. Only explicit FE rules treat them as freight.
+    private boolean energyIsCargo(DispatchRules rules) {
+        if (!rocket.ionPowered()) return true;
+        for (var rule : rules.slots) {
+            if (rule != null && rule.resource().energy()) return true;
+        }
+        return false;
+    }
+
     private boolean unloadPending(Logistics station) {
-        if (energy > 0 && pending(station, null, null)) return true;
+        if (energy > 0 && energyIsCargo(station.unload) && pending(station, null, null, Remainder.WAIT)) return true;
+        Remainder items = null, fluids = null;
         for (int i = 0; i < rocket.cargoSlotCount(); i++) {
             var stack = rocket.cargoItem(i);
-            if (!stack.isEmpty() && pending(station, stack, null)) return true;
+            if (stack.isEmpty()) continue;
+            if (items == null) items = unlistedCargo(station, NFContent.ROCKET_ITEM_LOADER.get());
+            if (pending(station, stack, null, items)) return true;
         }
         for (int i = 0; i < rocket.fluidTankGroupCount(); i++) {
             var fluid = rocket.fluidTankGroupFluid(i);
-            if (!fluid.isEmpty() && pending(station, null, fluid)) return true;
+            if (fluid.isEmpty()) continue;
+            if (fluids == null) fluids = unlistedCargo(station, NFContent.ROCKET_FLUID_LOADER.get());
+            if (pending(station, null, fluid, fluids)) return true;
         }
         return false;
     }
@@ -112,7 +156,7 @@ public final class RocketFreight {
             unloaded = true;
         }
         if (arriving && station.alwaysReturn) return true;
-        if (!station.host.force && !rocket.hasInfiniteFuel() && rocket.fuelUnits() / 2 < station.minFuel) return false;
+        if (!station.host.force && !rocket.hasInfiniteFuel() && rocket.fuelMillibuckets() < station.minFuel) return false;
         boolean specified = false, any = false;
         for (var rule : station.departure.slots) {
             if (rule == null) continue;
@@ -122,7 +166,7 @@ public final class RocketFreight {
             any |= enough;
         }
         if (specified) return any;
-        if (energy > 0) return true;
+        if (energy > 0 && !rocket.ionPowered()) return true;
         for (int i = 0; i < rocket.cargoSlotCount(); i++) if (!rocket.cargoItem(i).isEmpty()) return true;
         for (int i = 0; i < rocket.fluidTankGroupCount(); i++) if (!rocket.fluidTankGroupFluid(i).isEmpty()) return true;
         return false;
@@ -132,6 +176,11 @@ public final class RocketFreight {
         if (rocket.flying()) return 0;
         var station = station();
         if (station == null) return requested;
+        if (item == null && fluid == null && rocket.ionPowered()) {
+            // Never refill a cell while the receiving dock is trying to drain it.
+            if (arriving && !unloaded && energyIsCargo(station.unload)) return 0;
+            if (!energyIsCargo(station.departure) || arriving && station.alwaysReturn) return requested;
+        }
         if (arriving && (!unloaded || station.alwaysReturn)) return 0;
         if (!station.departure.exact) return requested;
         long allowed = requested;
@@ -149,7 +198,14 @@ public final class RocketFreight {
     boolean mayUnload(ItemStack item, FluidStack fluid) {
         if (rocket.flying()) return false;
         var station = station();
-        return station == null || arriving && !unloaded && station.unload.remainder(item, fluid) != Remainder.RETURN;
+        if (station == null) return true;
+        if (item == null && fluid == null && !energyIsCargo(station.unload)) return false;
+        return arriving && !unloaded && station.unload.remainder(item, fluid) != Remainder.RETURN;
+    }
+
+    void consumeDriveEnergy(long amount) {
+        if (amount <= 0 || energy < amount) throw new IllegalStateException("Invalid ion drive energy debit");
+        energy -= amount;
     }
 
     public long energy() { return energy; }

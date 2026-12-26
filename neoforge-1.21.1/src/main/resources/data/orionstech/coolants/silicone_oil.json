@@ -1,0 +1,7 @@
+{
+  "fluid": "orionstech:silicone_oil",
+  "thermal_conductivity": 0.15,
+  "specific_heat_capacity": 1.5,
+  "minimum_temperature": -40,
+  "maximum_temperature": 250
+}

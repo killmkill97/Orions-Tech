@@ -128,8 +128,7 @@ public final class VoidBubbleDistortion {
             float influenceRadius=holeRadius*3F;
             BlockPos pos=wormhole.getBlockPos();Vec3 center=Vec3.atCenterOf(pos);
             if(center.distanceToSqr(camera)>128*128||!event.getFrustum().isVisible(new AABB(pos).inflate(influenceRadius)))continue;
-            BlockHitResult hit=mc.level.clip(new ClipContext(camera,center,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mc.player));
-            if(hit.getType()!=HitResult.Type.MISS&&!hit.getBlockPos().equals(pos))continue;
+            // The center may be hidden while the halo is visible. Test each pixel against scene depth.
             Vector3f relative=new Vector3f((float)(center.x-camera.x),(float)(center.y-camera.y),(float)(center.z-camera.z));
             float centerDepth=-modelView.transformPosition(new Vector3f(relative)).z;
             addWorldWormhole(lenses,transform,new Vec3(relative.x,relative.y,relative.z),right,holeRadius,influenceRadius,centerDepth,near,far);
@@ -207,8 +206,9 @@ public final class VoidBubbleDistortion {
         float radius=Math.abs(outer.x/outer.w-p.x/p.w)*w*.5F;
         float innerRadius=Math.abs(inner.x/inner.w-p.x/p.w)*w*.5F;
         if(radius<1||x+radius<0||x-radius>w||y+radius<0||y-radius>h)return;
+        // The distortion extends laterally beyond the portal, not towards the camera through walls.
         result.add(new Lens(x,y,Math.min(radius,Math.max(w,h)),true,
-                Math.min(.95F,innerRadius/Math.max(radius,.001F)),true,centerDepth,influenceRadius,near,far,false));
+                Math.min(.95F,innerRadius/Math.max(radius,.001F)),true,centerDepth,holeRadius,near,far,false));
     }
     private static float nearPlane(Matrix4f projection) {
         float denominator=projection.m22()-1F;

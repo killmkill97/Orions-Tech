@@ -15,7 +15,8 @@ import net.neoforged.neoforge.registries.*;
 public final class Pressure {
     private static final int EV_SMALL_RATING=4000;
     public static final DeferredBlock<PressurePipe> PIPE=ModBlocks.BLOCKS.register("chromoly_steel_pipe",()->new PressurePipe(25));
-    public static final DeferredItem<BlockItem> PIPE_ITEM=ModItems.ITEMS.registerSimpleBlockItem("chromoly_steel_pipe",PIPE);
+    public static final DeferredItem<BlockItem> PIPE_ITEM=ModItems.ITEMS.register("chromoly_steel_pipe",
+            () -> new dev.oriontech.neoforge.pipe.PipePlacementItem(PIPE.get()));
     public record Port(NFVoltageTier tier,String size,PartRole role,DeferredBlock<PressureHatch> block,DeferredItem<BlockItem> item) {}
     public static final List<Port> PORTS=registerPorts();
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<PressureHatch.Entity>> ENTITY=

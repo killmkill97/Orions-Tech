@@ -1,0 +1,24 @@
+{
+  "type": "orionstech:machine",
+  "machine": "chemical_reactor",
+  "item_inputs": [
+    {
+      "item": "orionstech:carbon_dust",
+      "count": 1
+    }
+  ],
+  "fluid_inputs": [
+    {
+      "fluid": "orionstech:hydrogen",
+      "amount": 2000
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "fluid": "orionstech:methane",
+      "amount": 1000
+    }
+  ],
+  "energy_per_tick": 512,
+  "duration_ticks": 400
+}

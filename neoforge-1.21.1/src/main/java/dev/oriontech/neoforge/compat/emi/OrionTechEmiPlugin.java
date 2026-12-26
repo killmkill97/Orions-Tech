@@ -13,6 +13,9 @@ import dev.oriontech.neoforge.drone.DroneScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import dev.emi.emi.api.widget.WidgetHolder;
+import dev.emi.emi.api.widget.SlotWidget;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import dev.oriontech.neoforge.client.ModGuiStyle;
 import dev.oriontech.neoforge.client.FluidTooltip;
 import dev.oriontech.neoforge.ebf.EbfRuntime;
@@ -26,6 +29,7 @@ import dev.oriontech.neoforge.client.MachineProgress;
 import dev.oriontech.neoforge.client.VoltageMachineScreen;
 import dev.oriontech.neoforge.client.SlotFilterClient;
 import dev.oriontech.neoforge.machine.MachineKind;
+import dev.oriontech.neoforge.registry.ModLargeElectrolyzer;
 import dev.oriontech.neoforge.machine.MachineRecipe;
 import dev.oriontech.neoforge.machine.MachineRecipes;
 import dev.oriontech.neoforge.OrionTechNeoForge;
@@ -58,6 +62,7 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) { registry.removeRecipes(recipe->recipe instanceof dev.emi.emi.recipe.EmiCookingRecipe&&recipe.getInputs().stream().flatMap(i->i.getEmiStacks().stream()).anyMatch(stack->dev.oriontech.neoforge.recipe.MetalDustSmelting.blocked(stack.getItemStack(),true)));
         MachineFillHandler.register(registry);
+        CoolantEmi.register(registry);
         registry.addGenericExclusionArea((screen, add) -> {
             var lock = SlotFilterClient.filterBounds(screen);
             if (lock != null) add.accept(new Bounds(lock.left()-1, lock.top()-1, lock.width()+2, lock.height()+2));
@@ -147,18 +152,25 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
             return recipe.getInputs().stream().flatMap(i->i.getEmiStacks().stream()).anyMatch(s->!dev.oriontech.neoforge.recipe.OreCookingRecipes.permitsOutput(s.getItemStack(),output,true));
         });
         for (var product : ModPetroleum.PRODUCTS) {
-            String alias = switch (product.id()) {
-                case "styrene_butadiene_rubber" -> "sbr";
-                case "polyethylene" -> "pe";
-                case "polypropylene" -> "pp";
-                default -> null;
+            List<String> aliases = switch (product.id()) {
+                case "styrene_butadiene_rubber" -> List.of("sbr");
+                case "polyethylene" -> List.of("pe");
+                case "polypropylene" -> List.of("pp");
+                case "polytetrafluoroethylene" -> List.of("테플론", "Teflon", "PTFE");
+                default -> List.of();
             };
-            if (alias == null) continue;
-            registry.addAlias(EmiStack.of(product.fluid().get()), Component.literal(alias));
-            registry.addAlias(EmiStack.of(product.bucket().get()), Component.literal(alias));
-            if (product == ModPetroleum.SBR) {
-                registry.addAlias(EmiStack.of(ModItems.SBR_BAR.get()), Component.literal(alias));
-                registry.addAlias(EmiStack.of(ModItems.SBR_PLATE.get()), Component.literal(alias));
+            for (String alias : aliases) {
+                var name = Component.literal(alias);
+                registry.addAlias(EmiStack.of(product.fluid().get()), name);
+                registry.addAlias(EmiStack.of(product.bucket().get()), name);
+                if (product == ModPetroleum.SBR) {
+                    registry.addAlias(EmiStack.of(ModItems.SBR_BAR.get()), name);
+                    registry.addAlias(EmiStack.of(ModItems.SBR_PLATE.get()), name);
+                } else if (product.id().equals("polytetrafluoroethylene")) {
+                    registry.addAlias(EmiStack.of(ModItems.POLYTETRAFLUOROETHYLENE_BAR.get()), name);
+                    registry.addAlias(EmiStack.of(ModItems.POLYTETRAFLUOROETHYLENE_PLATE.get()), name);
+                    registry.addAlias(EmiStack.of(ModItems.POLYTETRAFLUOROETHYLENE_FOIL.get()), name);
+                }
             }
         }
         registry.removeEmiStacks(stack -> stack.getId() != null
@@ -176,7 +188,7 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
             registry.addRecipe(new EbfDisplay(EbfRuntime.TMC.equals(display.recipe().multiblockId())?tmcCategory:ebfCategory,display));
         AsteroidEmi.register(registry);
         StructureEmi.register(registry);
-        LargeFurnaceEmi.register(registry); TowerEmi.register(registry); LargeChemicalReactorEmi.register(registry); registerMetalForming(registry); PrecisionLaserEngraverEmi.register(registry); dev.oriontech.neoforge.compat.emi.VacuumCoolerEmi.register(registry);
+        LargeFurnaceEmi.register(registry); TowerEmi.register(registry); LargeChemicalReactorEmi.register(registry); registerMetalForming(registry); registerLargeElectrolyzer(registry); PrecisionLaserEngraverEmi.register(registry); dev.oriontech.neoforge.compat.emi.VacuumCoolerEmi.register(registry);
         registry.addCategory(CATEGORY);
         registry.addWorkstation(CATEGORY, CONTROLLER);
         for(var holder:registry.getRecipeManager().getAllRecipesFor(dev.oriontech.neoforge.registry.ModGenerators.STEAM_FURNACE_TYPE.get()))
@@ -332,6 +344,18 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
         }
     }
 
+    private static void registerLargeElectrolyzer(EmiRegistry registry) {
+        var icon = EmiStack.of(ModLargeElectrolyzer.ITEM.get());
+        var category = new EmiRecipeCategory(ModLargeElectrolyzer.ID, icon);
+        registry.addCategory(category);
+        registry.addWorkstation(category, icon);
+        var kind = MachineKind.ELECTROLYZER;
+        for (var source : dev.oriontech.neoforge.machine.ProcessingRecipes.forMachine(kind, registry.getRecipeManager(), true)) {
+            var entry = dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.electrolyzer(source);
+            registry.addRecipe(new ProcessingDisplay(category, kind, source, entry));
+        }
+    }
+
     private static void registerMetalForming(EmiRegistry registry) {
         var icon = EmiStack.of(dev.oriontech.neoforge.registry.ModMetalForming.ITEM.get());
         var category = new EmiRecipeCategory(dev.oriontech.neoforge.registry.ModMetalForming.ID, icon);
@@ -342,6 +366,23 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
                 var entry = dev.oriontech.neoforge.multiblock.InheritedMachineRecipes.forming(source, mode);
                 registry.addRecipe(new ProcessingDisplay(category, mode, source, entry));
             }
+        }
+    }
+
+    private static final class NonConsumedSlot extends SlotWidget {
+        NonConsumedSlot(EmiIngredient ingredient, int x, int y) {
+            super(ingredient, x, y);
+        }
+
+        @Override public void drawOverlay(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+            super.drawOverlay(graphics, mouseX, mouseY, delta);
+            var bounds = getBounds();
+            var pose = graphics.pose();
+            pose.pushPose();
+            pose.translate(bounds.x() + 1, bounds.y() + bounds.height() - 6, 250);
+            pose.scale(0.5F, 0.5F, 1);
+            graphics.drawString(Minecraft.getInstance().font, "NC", 0, 0, 0xFFFF0000, false);
+            pose.popPose();
         }
     }
 
@@ -402,6 +443,13 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
             return inheritedRecipe != null && dev.oriontech.neoforge.registry.ModMetalForming.ID.equals(inheritedRecipe.multiblockId());
         }
         @Override public int getDisplayHeight(){return layout().infoY()+48+(inheritedRecipe == null ? 0 : forming() ? 24 : 12)+(recipe.chanceOutputs().isEmpty()?0:14)+((Math.max(0,recipe.itemsOut().size()+recipe.chanceOutputs().size()-layout().itemOutputs())+7)/8)*20;}
+        private static SlotWidget addInput(WidgetHolder widgets, EmiIngredient stack,
+                dev.oriontech.neoforge.machine.MachineLayout.Point point, boolean retained) {
+            int x = point.x() - 1, y = point.y() - 1;
+            var slot = retained ? widgets.add(new NonConsumedSlot(stack, x, y)) : widgets.addSlot(stack, x, y);
+            return slot.drawBack(false);
+        }
+
         private void addItemOutput(WidgetHolder widgets,EmiStack stack,int index){
             var layout=layout();
             if(index<layout.itemOutputs()){
@@ -425,16 +473,14 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
             widgets.addText(Component.translatable("screen.orionstech.machine.output"),116,16,0xFF404040,false);
             for(int i=0;i<recipe.itemsIn().size();i++){
                 var p=layout.item(i);
-                var slot=widgets.addSlot(inputs.get(i),p.x()-1,p.y()-1).drawBack(false);
+                var slot=addInput(widgets, inputs.get(i), p, !environment && !recipe.itemsIn().get(i).consumed());
                 if(environment)slot.appendTooltip(hint);
-                else if(!recipe.itemsIn().get(i).consumed())widgets.addText(Component.literal("NC"),p.x()+18,p.y()+4,0xFF404040,false);
             }
             for(int i=0;i<recipe.fluidIngredients().size();i++){
                 var p=layout.fluid(i);var fluid=recipe.fluidIngredients().get(i);
-                var slot=widgets.addSlot(inputs.get(recipe.itemsIn().size()+i),p.x()-1,p.y()-1).drawBack(false);
+                var slot=addInput(widgets, inputs.get(recipe.itemsIn().size()+i), p, !environment && !fluid.consumed());
                 if(fluid.tag()==null)slot.appendTooltip(FluidTooltip.temperature(fluid.exact()));
                 if(environment)slot.appendTooltip(hint);
-                else if(!fluid.consumed())widgets.addText(Component.literal("NC"),p.x()+18,p.y()+4,0xFF404040,false);
             }
             for(int i=0;i<recipe.itemsOut().size();i++)addItemOutput(widgets,outputs.get(i),i);
             for(int i=0;i<recipe.fluidsOut().size();i++){var p=layout.fluid(layout.fluidInputs()+i);widgets.addSlot(outputs.get(recipe.itemsOut().size()+i),p.x()-1,p.y()-1).drawBack(false).recipeContext(this).appendTooltip(FluidTooltip.temperature(recipe.fluidsOut().get(i)));}
@@ -460,6 +506,9 @@ public final class OrionTechEmiPlugin implements EmiPlugin {
                 widgets.addText(Component.translatable("container.orionstech." + kind.id()), 8, getDisplayHeight()-24, 0xFF404040, false);
                 widgets.addText(Component.translatable("emi.orionstech.forming.stats",
                         inheritedRecipe.parallelCosts().pressureMark(), inheritedRecipe.parallelCosts().heatMark()), 8, getDisplayHeight()-12, 0xFF404040, false);
+            } else if (inheritedRecipe != null && ModLargeElectrolyzer.ID.equals(inheritedRecipe.multiblockId())) {
+                widgets.addText(Component.translatable("emi.orionstech.large_electrolyzer.heat",
+                        ModLargeElectrolyzer.HEAT_PER_TICK), 8, getDisplayHeight()-12, 0xFF404040, false);
             } else if (inheritedRecipe != null)
                 widgets.addText(Component.translatable("emi.orionstech.lcr.base_coil"), 8, getDisplayHeight()-12, 0xFF404040, false);
             var energyWidget=new RecipeEnergyWidget(layout.infoY(),consumption);widgets.add(energyWidget);

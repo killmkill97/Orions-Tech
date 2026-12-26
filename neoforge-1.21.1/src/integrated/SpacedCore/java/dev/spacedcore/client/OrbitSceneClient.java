@@ -11,7 +11,6 @@ import dev.spacedcore.network.OrbitScenePayload;
 import dev.spacedcore.network.OrbitScenePayload.Kind;
 import dev.spacedcore.rocket.RocketEntity;
 import dev.spacedcore.space.DynamicPlanetDimensionManager;
-import dev.spacedcore.space.SpaceTravelTrajectory;
 import java.util.ArrayDeque;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -102,7 +101,7 @@ public final class OrbitSceneClient {
             release();
             return;
         }
-        if (transit && departure != null && (progress > 0.5 || progress * rocket.spaceTravelDurationTicks() >= 100)) {
+        if (transit && departure != null && (progress > 0.5 || progress * rocket.spaceTravelDurationTicks() >= rocket.stationSceneTicks())) {
             departure.close();
             departure = null;
         }
@@ -112,7 +111,7 @@ public final class OrbitSceneClient {
         boolean arrival = progress > 0.5;
         StationView view = arrival ? destination : departure;
         if (view == null || !(arrival ? rocket.arrivingInOrbit() : rocket.departingOrbit())) return;
-        double span = SpaceTravelTrajectory.approachSpan(rocket.spaceTravelDurationTicks());
+        double span = (double) rocket.stationSceneTicks() / rocket.spaceTravelDurationTicks();
         double elapsed = (arrival ? 1 - progress : progress) / span;
         if (elapsed >= 1) return;
         // Preserve the world-space station position at the boundary, then accelerate it to a point.

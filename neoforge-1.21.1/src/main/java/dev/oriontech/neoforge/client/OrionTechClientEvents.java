@@ -1,6 +1,7 @@
 package dev.oriontech.neoforge.client;
 
 import dev.oriontech.common.OrionTech;
+import dev.kmutliblock.client.CasingCamouflageModel;
 import dev.kmutliblock.registry.ApiContent;
 import dev.oriontech.neoforge.substation.Substation;
 import dev.oriontech.neoforge.substation.client.SubstationScreen;
@@ -55,6 +56,8 @@ public final class OrionTechClientEvents {
         for(var wire:dev.gridengineering.registry.ModContent.wireItems())if(dev.oriontech.neoforge.registry.ModHvParts.needsCustomWireTint(wire.getId().getPath()))event.register(solidTint(dev.oriontech.neoforge.registry.ModHvParts.wireTint(wire.getId().getPath())),wire.get());
         event.register(solidTint(dev.oriontech.neoforge.registry.ModOreProcessing.source("redstone").tint()),dev.oriontech.neoforge.registry.ModOreProcessing.RAW_REDSTONE.get());
         for(var form:dev.oriontech.neoforge.registry.ModOreProcessing.FORMS)event.register((stack,index)->index==0?form.ore().tint():WHITE,form.item().get());
+        for(var ore:dev.oriontech.neoforge.registry.ModPlanetOres.ORES)
+            event.register((stack,index)->index==0?ore.tint():WHITE,ore.item().get());
         for(var ore:dev.oriontech.neoforge.registry.ModOres.ORES)event.register((stack,index)->index==0?ore.tint():WHITE,ore.stoneItem().get(),ore.deepslateItem().get(),ore.raw().get(),ore.crushed().get());
         for(var hatch:dev.oriontech.neoforge.registry.ModBronzeHatches.HATCHES)event.register((stack,index)->index==0?dev.oriontech.neoforge.material.MetalTints.BRONZE:WHITE,hatch.item().get());
         // GE는 면별 0~5와 인벤토리 6을 사용하므로 모든 틴트 인덱스에 재질색을 준다.
@@ -100,7 +103,7 @@ public final class OrionTechClientEvents {
         event.register(solidTint(0xFF343434), ModItems.COAL_DUST.get());
         event.register(solidTint(0xFFE5D452), ModItems.SULFUR_DUST.get());
         for(var metal:ModMetalStorage.METALS)event.register((stack,index)->index==0?metal.tint():WHITE,metal.item().get());
-        event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(),ModItems.CREOSOTE_BUCKET.get(), ModItems.LIQUID_RUBBER_BUCKET.get(), ModItems.OXYGEN_BUCKET.get(), ModItems.NITROGEN_BUCKET.get(), ModItems.HYDROGEN_BUCKET.get(), ModItems.ARGON_BUCKET.get(), ModItems.CHLORINE_BUCKET.get());
+        event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(),ModItems.CREOSOTE_BUCKET.get(), ModItems.LIQUID_RUBBER_BUCKET.get(), ModItems.OXYGEN_BUCKET.get(), ModItems.NITROGEN_BUCKET.get(), ModItems.HYDROGEN_BUCKET.get(), ModItems.ARGON_BUCKET.get(), ModItems.XENON_BUCKET.get(), ModItems.CHLORINE_BUCKET.get());
         event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(),ModItems.LIQUID_GLASS_BUCKET.get());
         event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(),ModItems.LIQUID_AIR_BUCKET.get());
         event.register(solidTint(0xFFDDF7F7),ModItems.GLASS_DUST.get(),ModItems.GLASS_PLATE.get());
@@ -176,9 +179,11 @@ public final class OrionTechClientEvents {
         event.register((state,level,pos,index)->index==0?dev.oriontech.neoforge.material.MetalTints.STAINLESS_STEEL:WHITE,dev.oriontech.neoforge.registry.ModLongDistance.INTEGRATED_TERMINAL.get(),dev.oriontech.neoforge.registry.ModLongDistance.INTEGRATED_PIPE.get());
         for(var pipe:dev.oriontech.neoforge.registry.ModItemPipes.PIPES)event.register((state,level,pos,index)->itemPipeTint(pipe.material().color(),index),pipe.block().get());
         for(var wire:dev.gridengineering.registry.ModContent.wireItems())if(dev.oriontech.neoforge.registry.ModHvParts.needsCustomWireTint(wire.getId().getPath()))event.register((state,level,pos,index)->dev.oriontech.neoforge.registry.ModHvParts.wireTint(wire.getId().getPath()),wire.get().getBlock());
+        for(var ore:dev.oriontech.neoforge.registry.ModPlanetOres.ORES)
+            event.register((state,level,pos,index)->index==0?ore.tint():WHITE,ore.block().get());
         for(var ore:dev.oriontech.neoforge.registry.ModOres.ORES)event.register((state,level,pos,index)->index==0?ore.tint():WHITE,ore.stone().get(),ore.deepslate().get());
         int bronze=dev.oriontech.neoforge.material.MetalTints.BRONZE;
-        for(var hatch:dev.oriontech.neoforge.registry.ModBronzeHatches.HATCHES)event.register((state,level,pos,index)->index==0?casingCamouflageTint(level,pos,index,bronze):WHITE,hatch.block().get());
+        for(var hatch:dev.oriontech.neoforge.registry.ModBronzeHatches.HATCHES)event.register((state,level,pos,index)->casingCamouflageTint(level,pos,index,index==0?bronze:WHITE),hatch.block().get());
         for(var entry:dev.oriontech.neoforge.me.MeHatches.ENTRIES)event.register((state,level,pos,index)->casingCamouflageTint(level,pos,index,WHITE),entry.block().get());
         registerCamouflagedHatchTints(event);
         for(var wire:dev.oriontech.neoforge.registry.ModWires.WIRES)event.register((state,level,pos,index)->dev.oriontech.neoforge.material.MetalTints.CUPRONICKEL,wire.block().get());
@@ -186,7 +191,8 @@ public final class OrionTechClientEvents {
         for(var frame:dev.oriontech.neoforge.registry.ModFrames.FRAMES)event.register((state,level,pos,index)->frame.tint(),frame.block().get());
         event.register((state,level,pos,index)->dev.oriontech.neoforge.material.MetalTints.INCONEL_718,dev.oriontech.neoforge.registry.ModBlocks.TMC_CONTROLLER.get());
         event.register((s,l,pos,i)->dev.oriontech.neoforge.material.MetalTints.CHROMOLY_STEEL,Pressure.PIPE.get(),dev.oriontech.neoforge.registry.ModAirCompressor.BLOCK.get());
-        event.register((s,l,pos,i)->casingCamouflageTint(l,pos,i,WHITE),Heat.HATCH.get(), dev.spacedcore.registry.NFContent.SNET_HATCH.get(), dev.oriontech.neoforge.registry.ModDataBank.INPUT.get(), dev.oriontech.neoforge.registry.ModDataBank.OUTPUT.get());
+        event.register((s,l,pos,i)->casingCamouflageTint(l,pos,i,WHITE),Heat.HATCH.get(), dev.spacedcore.registry.NFContent.SNET_HATCH.get(), dev.oriontech.neoforge.registry.ModDataBank.INPUT.get(), dev.oriontech.neoforge.registry.ModDataBank.OUTPUT.get(),
+                dev.oriontech.neoforge.me.MeHatches.ACTIVE_MODULE.get());
         event.register((s,l,pos,i)->heatPipeTint(i), Heat.PIPE.get());
         for(var port:Pressure.PORTS)event.register((s,l,pos,i)->casingCamouflageTint(l,pos,i,WHITE),port.block().get());
         event.register((state, level, pos, index) -> index == 1 ? MetalTints.MAGNALIUM : MetalTints.STAINLESS_STEEL,
@@ -225,9 +231,7 @@ public final class OrionTechClientEvents {
     private static int casingCamouflageTint(net.minecraft.world.level.BlockAndTintGetter level,
                                              net.minecraft.core.BlockPos pos,int tintIndex,int fallback) {
         if(level==null||pos==null)return fallback;
-        var entity=level.getBlockEntity(pos);
-        var casing=entity instanceof dev.kmutliblock.block.entity.CasingCamouflagedHatchBlockEntity hatch?hatch.multiblockCasingState():
-                entity instanceof dev.oriontech.neoforge.me.MeDeviceEntity device?device.multiblockCasingState():null;
+        var casing=CasingCamouflageModel.hatchCasing(level,pos);
         return casing==null?fallback:Minecraft.getInstance().getBlockColors().getColor(casing,level,pos,tintIndex);
     }
 

@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "casing": "orionstech:block/astronomical_casing",
+    "casing": "orionstech:block/ev_casing",
     "particle": "#casing",
     "overlay": "orionstech:block/machine_front/data_hatch",
     "access": "orionstech:block/machine_front/data_access_output"

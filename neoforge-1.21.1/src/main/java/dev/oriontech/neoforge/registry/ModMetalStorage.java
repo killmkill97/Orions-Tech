@@ -20,6 +20,7 @@ public final class ModMetalStorage {
         register("rhodium",MetalTints.RHODIUM),
         register("platinum",MetalTints.PLATINUM),
         register("palladium",MetalTints.PALLADIUM),
+        register("gallium",MetalTints.GALLIUM),
         register("rhodium_platinum",MetalTints.RHODIUM_PLATINUM),
         register("battery_alloy",MetalTints.BATTERY_ALLOY),
         register("inconel_718",MetalTints.INCONEL_718),
@@ -32,7 +33,8 @@ public final class ModMetalStorage {
         register("silumin",MetalTints.SILUMIN),
         register("naval_brass",MetalTints.NAVAL_BRASS),
         register("manganese_steel",MetalTints.MANGANESE_STEEL),
-        register("nichrome",MetalTints.NICHROME),register("magnesium",MetalTints.MAGNESIUM));
+        register("nichrome",MetalTints.NICHROME),register("magnesium",MetalTints.MAGNESIUM),
+        register("ender_pearl",ModHvParts.ENDER_PEARL));
     private static Metal register(String name,int tint){
         var block=ModBlocks.BLOCKS.register(name+"_block",()->new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3F,6F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
         var item=ModItems.ITEMS.register(name+"_block",()->new BlockItem(block.get(),new Item.Properties()));

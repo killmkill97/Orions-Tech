@@ -1,0 +1,13 @@
+{
+  "type": "orionstech:ore_blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "orionstech:washed_fluorite_ore"
+  },
+  "result": {
+    "id": "orionstech:fluorite_dust",
+    "count": 2
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

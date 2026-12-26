@@ -68,8 +68,12 @@ public final class DispatchRules {
     public boolean exact;
     public boolean onboard;
 
-    // A specific rule overrides a matching tag. Unlisted cargo always waits.
     public Remainder remainder(ItemStack item, FluidStack fluid) {
+        return remainder(item, fluid, Remainder.WAIT);
+    }
+
+    // A specific rule overrides a matching tag. The caller decides how to handle unlisted cargo.
+    public Remainder remainder(ItemStack item, FluidStack fluid, Remainder fallback) {
         Remainder tagMode = null;
         for (var rule : slots) {
             if (rule == null) continue;
@@ -78,7 +82,7 @@ public final class DispatchRules {
             if (!key.tag()) return rule.remainder;
             if (tagMode == null) tagMode = rule.remainder;
         }
-        return tagMode == null ? Remainder.WAIT : tagMode;
+        return tagMode == null ? fallback : tagMode;
     }
 
     public CompoundTag save() {

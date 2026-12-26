@@ -1,0 +1,7 @@
+{
+  "parent": "spaced_core:block/rocket_fuel_tank_none",
+  "textures": {
+    "0": "orionstech:block/rocket_oxidizer_tank_none",
+    "particle": "orionstech:block/rocket_oxidizer_tank_none"
+  }
+}
